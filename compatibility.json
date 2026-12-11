@@ -2347,13 +2347,19 @@
       "id": "crewlink",
       "name": "OpenSim Crewlink",
       "legacy_id": "SharedCockpit",
-      "stage": "migration-required",
+      "stage": "ported-integration-tested",
       "legacy_dependencies": {
         "required": [],
         "optional": []
       },
       "target_dependencies": [
         "OpenSimCore"
+      ],
+      "module": "OpenSimCrewlink",
+      "acceptance_pending": [
+        "Clean stock HTTP and MySQL installation",
+        "Existing production schema upgrade",
+        "Visual verification with default theme"
       ],
       "source_files": 13,
       "source_fingerprint": "718142713a9afb3aae9f64045617f3ae660609abad3b677aae4537c4bac6f4b1",
@@ -2364,13 +2370,19 @@
       "id": "cabin",
       "name": "OpenSim Cabin",
       "legacy_id": "PaxExperience",
-      "stage": "migration-required",
+      "stage": "ported-integration-tested",
       "legacy_dependencies": {
         "required": [],
         "optional": []
       },
       "target_dependencies": [
         "OpenSimCore"
+      ],
+      "module": "OpenSimCabin",
+      "acceptance_pending": [
+        "Clean stock HTTP and MySQL installation",
+        "Existing production schema upgrade",
+        "Visual verification with default theme"
       ],
       "source_files": 9,
       "source_fingerprint": "0c1d715964438e87b5d95f8bc3adac53816defdc9edfbd1045911e4b620bf0bf",
@@ -2459,13 +2471,19 @@
       "id": "academy",
       "name": "OpenSim Academy",
       "legacy_id": "TypeRatingExams",
-      "stage": "migration-required",
+      "stage": "ported-integration-tested",
       "legacy_dependencies": {
         "required": [],
         "optional": []
       },
       "target_dependencies": [
         "OpenSimCore"
+      ],
+      "module": "OpenSimAcademy",
+      "acceptance_pending": [
+        "Clean stock HTTP and MySQL installation",
+        "Existing production schema upgrade",
+        "Visual verification with default theme"
       ],
       "source_files": 18,
       "source_fingerprint": "f25061e2f6c386f5a043bf29e6857568d3af278be78225110e6d88f92a0ab7bd",

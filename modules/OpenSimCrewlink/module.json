@@ -1,0 +1,19 @@
+{
+  "name": "OpenSimCrewlink",
+  "alias": "opensimcrewlink",
+  "description": "Crew pairing for stock phpVMS",
+  "keywords": [
+    "opensim",
+    "phpvms"
+  ],
+  "priority": 0,
+  "providers": [
+    "Modules\\OpenSimCrewlink\\Providers\\SharedCockpitServiceProvider"
+  ],
+  "aliases": {},
+  "files": [],
+  "requires": [
+    "OpenSimCore"
+  ],
+  "version": "0.1.0-dev"
+}

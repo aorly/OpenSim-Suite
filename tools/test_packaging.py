@@ -16,7 +16,8 @@ class PackagingTests(unittest.TestCase):
             result = builder.build(target)
             self.assertEqual('foundation-only', result['status'])
             with zipfile.ZipFile(target) as archive:
-                self.assertTrue(all(n.startswith('modules/OpenSimCore/') for n in archive.namelist()))
+                self.assertTrue(all(n.startswith('OpenSimCore/') for n in archive.namelist()))
+                self.assertIn('OpenSimCore/module.json', archive.namelist())
                 self.assertFalse(any(n.endswith(('.sqlite', '.db', '.env')) for n in archive.namelist()))
             with self.assertRaises(ValueError):
                 builder.build(target)
@@ -27,6 +28,18 @@ class PackagingTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 builder.build(target, full=True)
             self.assertFalse(target.exists())
+
+    def test_feature_packages_and_path_guard(self):
+        with tempfile.TemporaryDirectory() as directory:
+            for name in ['OpenSimCrewlink','OpenSimAcademy','OpenSimCabin']:
+                target=Path(directory)/(name+'.zip')
+                result=builder.build(target,module=name)
+                self.assertEqual('development-port',result['status'])
+                with zipfile.ZipFile(target) as archive:
+                    self.assertIn(name+'/module.json',archive.namelist())
+                    self.assertTrue(all(p.startswith(name+'/') for p in archive.namelist()))
+            with self.assertRaises(ValueError):
+                builder.build(Path(directory)/'invalid.zip',module='../JetsGoTheme')
 
 
 if __name__ == '__main__':

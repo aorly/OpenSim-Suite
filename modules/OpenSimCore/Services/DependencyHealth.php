@@ -8,9 +8,10 @@ class DependencyHealth
     {
         $rows = [];
         foreach ($catalogue['modules'] as $entry) {
-            $module = $lookup($entry['legacy_id']);
+            $module = $lookup($entry['module'] ?? $entry['legacy_id']);
             $missing = [];
-            foreach ($entry['legacy_dependencies']['required'] ?? [] as $dependency) {
+            $required = isset($entry['module']) ? $entry['target_dependencies'] : ($entry['legacy_dependencies']['required'] ?? []);
+            foreach ($required as $dependency) {
                 $candidate = $lookup($dependency);
                 if (!$candidate || !$candidate->isEnabled()) {
                     $missing[] = $dependency;

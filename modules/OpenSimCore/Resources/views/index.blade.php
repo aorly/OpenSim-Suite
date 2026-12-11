@@ -10,9 +10,9 @@
     <p>Uses your phpVMS airport catalogue. No AIRAC module or navigation database is included.</p>
     <ul>@foreach($airportCapabilities as $capability => $available)<li>{{ str_replace('_', ' ', $capability) }}: {{ $available ? 'Available' : 'Not supplied' }}</li>@endforeach</ul>
     <h2>Migration catalogue</h2>
-    <p>Installed legacy modules are not proof of stock compatibility. Dependencies below describe the current implementation; excluded dependencies must be replaced before release.</p>
-    <div class="table-responsive"><table class="table"><thead><tr><th>Feature</th><th>Compatibility ID</th><th>Installed state</th><th>Missing legacy dependencies</th><th>Migration status</th></tr></thead><tbody>
-    @foreach($modules as $module)<tr><td>{{ $module['name'] }}</td><td>{{ $module['legacy_id'] }}</td><td>{{ !$module['installed'] ? 'Not installed' : ($module['enabled'] ? 'Enabled' : 'Disabled') }}</td><td>{{ implode(', ', $module['missing_dependencies']) ?: 'None declared missing' }}</td><td>{{ $module['stage'] }}</td></tr>@endforeach
+    <p>Installation does not prove stock compatibility. Ported modules show suite dependencies; remaining entries show legacy dependencies that still need extraction.</p>
+    <div class="table-responsive"><table class="table"><thead><tr><th>Feature</th><th>Module ID</th><th>Installed state</th><th>Missing dependencies</th><th>Migration status</th></tr></thead><tbody>
+    @foreach($modules as $module)<tr><td>{{ $module['name'] }}</td><td>{{ $module['module'] ?? $module['legacy_id'] }}</td><td>{{ !$module['installed'] ? 'Not installed' : ($module['enabled'] ? 'Enabled' : 'Disabled') }}</td><td>{{ implode(', ', $module['missing_dependencies']) ?: 'None declared missing' }}</td><td>{{ $module['stage'] }}</td></tr>@endforeach
     </tbody></table></div>
 </div></section>
 @endsection

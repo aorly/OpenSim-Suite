@@ -1,0 +1,19 @@
+{
+  "name": "OpenSimCabin",
+  "alias": "opensimcabin",
+  "description": "Simulated cabin feedback from accepted phpVMS reports",
+  "keywords": [
+    "opensim",
+    "phpvms"
+  ],
+  "priority": 0,
+  "providers": [
+    "Modules\\OpenSimCabin\\Providers\\PaxExperienceServiceProvider"
+  ],
+  "aliases": {},
+  "files": [],
+  "requires": [
+    "OpenSimCore"
+  ],
+  "version": "0.1.0-dev"
+}

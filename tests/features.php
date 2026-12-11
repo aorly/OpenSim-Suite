@@ -1,0 +1,126 @@
+<?php
+// Isolated integration checks using stock phpVMS classes and SQLite fixtures.
+// Does not replace clean-install HTTP/MySQL acceptance.
+$stock = $argv[1] ?? throw new RuntimeException('Pass stock phpVMS root');
+require $stock.'/vendor/autoload.php';
+spl_autoload_register(function($class) {
+    if(str_starts_with($class, 'Modules\\OpenSim')) {
+        $file = __DIR__.'/../modules/'.str_replace('\\','/',substr($class,8)).'.php';
+        if(is_file($file)) require $file;
+    }
+});
+function verify($condition, $message) { if(!$condition) throw new RuntimeException($message); }
+$app = new Illuminate\Foundation\Application($stock);
+Illuminate\Container\Container::setInstance($app);
+Illuminate\Support\Facades\Facade::setFacadeApplication($app);
+$app->instance('config',new Illuminate\Config\Repository([
+    'app'=>['key'=>'base64:'.base64_encode(str_repeat('x',32)), 'locale'=>'en','name'=>'Fixture Airline'],
+    'database'=>['default'=>'sqlite','connections'=>['sqlite'=>['driver'=>'sqlite','database'=>':memory:','prefix'=>'','foreign_key_constraints'=>true]]],
+    'view'=>['paths'=>[$stock.'/resources/views/layouts/seven',$stock.'/resources/views'], 'compiled'=>sys_get_temp_dir()],
+    'cache'=>['default'=>'array','stores'=>['array'=>['driver'=>'array']]],
+    'hashing'=>['driver'=>'bcrypt'],
+    'session'=>['driver'=>'array','path'=>'/','domain'=>null,'secure'=>false],
+    'auth'=>['defaults'=>['guard'=>'web'],'guards'=>['web'=>['driver'=>'session','provider'=>'users']], 'providers'=>['users'=>['driver'=>'eloquent','model'=>App\Models\User::class]]],
+]));
+$app->instance('request',Illuminate\Http\Request::create('http://localhost'));
+foreach([
+    Illuminate\Events\EventServiceProvider::class, Illuminate\Routing\RoutingServiceProvider::class,
+    Illuminate\Database\DatabaseServiceProvider::class, Illuminate\Filesystem\FilesystemServiceProvider::class,
+    Illuminate\View\ViewServiceProvider::class, Illuminate\Translation\TranslationServiceProvider::class,
+    Illuminate\Validation\ValidationServiceProvider::class, Illuminate\Cache\CacheServiceProvider::class,
+    Illuminate\Session\SessionServiceProvider::class, Illuminate\Auth\AuthServiceProvider::class,
+    Illuminate\Hashing\HashServiceProvider::class, Illuminate\Cookie\CookieServiceProvider::class,
+    Modules\OpenSimCore\Providers\OpenSimCoreServiceProvider::class,
+    Modules\OpenSimCrewlink\Providers\SharedCockpitServiceProvider::class,
+    Modules\OpenSimAcademy\Providers\TypeRatingExamsServiceProvider::class,
+    Modules\OpenSimCabin\Providers\PaxExperienceServiceProvider::class,
+] as $provider) $app->register($provider);
+$app->boot();
+verify(app('view')->exists('app') && app('view')->exists('admin.app'), 'Stock frontend and admin layouts resolve');
+verify(Illuminate\Support\Facades\Schema::getTableListing()===[], 'Provider boot must not create tables');
+foreach(glob(__DIR__.'/../modules/*/Database/migrations/*.php') as $path) {
+    $migration=require $path; $migration->up(); $migration->up();
+}
+verify(Illuminate\Support\Facades\DB::table('type_rating_exams')->count()===0,'No airline-specific exams seeded');
+Illuminate\Support\Facades\Schema::create('typeratings', function($t){$t->increments('id');$t->string('name');$t->string('type');$t->boolean('active')->default(true);});
+Illuminate\Support\Facades\Schema::create('typerating_user', function($t){$t->unsignedInteger('typerating_id');$t->unsignedInteger('user_id');});
+Illuminate\Support\Facades\Schema::create('users',function($t){$t->increments('id');$t->string('name');$t->integer('flight_time')->default(0);$t->softDeletes();});
+Illuminate\Support\Facades\DB::table('users')->insert(['id'=>1,'name'=>'Host']);
+Illuminate\Support\Facades\Schema::create('pireps',function($t){
+    $t->string('id')->primary();$t->unsignedInteger('user_id');$t->integer('state');$t->string('flight_number');
+    $t->string('dpt_airport_id');$t->string('arr_airport_id');$t->float('landing_rate')->nullable();$t->integer('score')->nullable();
+    $t->integer('planned_flight_time')->nullable();$t->integer('flight_time')->nullable();$t->timestamp('submitted_at')->nullable();$t->softDeletes();
+});
+Illuminate\Support\Facades\Schema::create('pirep_field_values',function($t){$t->increments('id');$t->string('pirep_id');$t->string('slug');$t->integer('source');$t->string('value');});
+foreach($app['router']->getRoutes() as $route) {
+    $action=$route->getActionName();
+    if(!str_contains($action,'OpenSim')) continue;
+    verify(in_array('auth',$route->gatherMiddleware()),'Route must require login: '.$route->uri());
+    if(preg_match('/destroy|cancel|accept|submit|store|update|purge/i',$action)) {
+        verify(!in_array('GET',$route->methods()),'Mutation over GET: '.$action);
+    }
+}
+verify(count(app(Modules\OpenSimCore\Services\CapabilityRegistry::class)->available())===3,'Three capabilities registered');
+$app->instance('modules',new class {
+    public function find($name){return $name==='SharedCockpit' ? new class {public function isEnabled(){return true;}} : null;}
+});
+try {app(Modules\OpenSimCore\Services\FeatureActivation::class)->assertNoLegacyModule('SharedCockpit');throw new RuntimeException('Conflict accepted');} catch(LogicException $expected) {}
+
+// Role checks are controlled test doubles; business models and persistence are stock.
+class PilotFixture extends App\Models\User {
+    public function hasRole(string|array|BackedEnum $name, mixed $team=null, bool $requireAll=false):bool {return false;}
+    public function can($abilities,$arguments=[]) {return false;}
+}
+$host=new PilotFixture; $host->setRawAttributes(['id'=>1,'name'=>'Host']);
+$guest=new PilotFixture; $guest->setRawAttributes(['id'=>2,'name'=>'Guest']);
+$other=new PilotFixture; $other->setRawAttributes(['id'=>3,'name'=>'Other']);
+$service=Modules\OpenSimCrewlink\Services\SharedCockpitService::class;
+$listing=$service::createListing(['dpt_airport_id'=>'EGLL','arr_airport_id'=>'LFPG','aircraft_type'=>'A320','simulator'=>'MSFS','connection_tool'=>'Voice','departure_time'=>'2026-12-12 12:00:00'], $host);
+verify($service::getStats()['active_pilots']===1,'Real host count, no synthetic pilots');
+$application=$service::submitRequest($listing->id,[], $guest);
+try {$service::submitRequest($listing->id,[],$guest);throw new LogicException('Duplicate request accepted');}catch(Exception $e){verify(!($e instanceof LogicException),'Duplicate request prevented');}
+try {$service::acceptRequest($listing->id,$application->id,$other);throw new LogicException('Non-owner accepted');}catch(Exception $e){verify(!($e instanceof LogicException),'Ownership enforced');}
+$paired=$service::acceptRequest($listing->id,$application->id,$host);
+verify($paired->status==='paired' && (int)$paired->paired_user_id===2,'Pairing accepted atomically');
+$service::cancelListing($listing->id,$host);
+verify($application->fresh()->status==='declined','Cancellation reconciles requests');
+
+$exam=Modules\OpenSimAcademy\Models\Exam::create(['title'=>'Fixture exam','aircraft_icao'=>'A320','pass_percentage'=>80,'time_limit_mins'=>10,'is_active'=>true]);
+$question=Modules\OpenSimAcademy\Models\ExamQuestion::create(['exam_id'=>$exam->id,'question'=>'Fixture question','option_a'=>'A','option_b'=>'B','option_c'=>'C','option_d'=>'D','correct_option'=>'A','order'=>1]);
+$controller=new Modules\OpenSimAcademy\Http\Controllers\ExamController;
+Illuminate\Support\Facades\Auth::setUser($host);
+$request=Illuminate\Http\Request::create('/exams/take/'.$exam->id,'GET',[],[],[],['HTTP_ACCEPT'=>'application/json']);
+$response=$controller->take($request,$exam)->getData(true);
+verify(!array_key_exists('correct_option',$response['questions'][0]),'Answers not disclosed before submission');
+$award=app(Modules\OpenSimAcademy\Services\QualificationAward::class);
+Illuminate\Support\Facades\DB::table('typeratings')->insert(['id'=>1,'name'=>'Fixture rating','type'=>'A320','active'=>1]);
+$exam->update(['typerating_id'=>1]);
+$result=['score'=>1,'total_questions'=>1,'percentage'=>100,'passed'=>true,'answers'=>[],'completed_at'=>now('UTC')];
+$award->record($exam,$host,$result);$award->record($exam,$host,$result);
+verify(Illuminate\Support\Facades\DB::table('typerating_user')->count()===1,'Retakes do not duplicate qualifications');
+$before=Modules\OpenSimAcademy\Models\ExamAttempt::count();
+Illuminate\Support\Facades\DB::table('typeratings')->where('id',1)->update(['active'=>0]);
+try{$award->record($exam,$host,$result);throw new LogicException('Disabled rating accepted');}catch(Symfony\Component\HttpKernel\Exception\HttpException $expected){}
+verify(Modules\OpenSimAcademy\Models\ExamAttempt::count()===$before,'Failed award rolls back attempt');
+$exam->update(['is_active'=>false]);
+verify($controller->take($request,$exam)->getStatusCode()===404,'Inactive exam unavailable');
+
+Illuminate\Support\Facades\DB::table('pireps')->insert(['id'=>'fixture-report','user_id'=>1,'state'=>App\Models\Enums\PirepState::ACCEPTED,'flight_number'=>'123','dpt_airport_id'=>'EGLL','arr_airport_id'=>'LFPG','landing_rate'=>-180]);
+$report=App\Models\Pirep::findOrFail('fixture-report');
+$cabin=Modules\OpenSimCabin\Services\PaxExperienceService::class;
+$review=$cabin::getOrCreateReviewForPirep($report);
+verify($cabin::getOrCreateReviewForPirep($report)->id===$review->id,'Cabin retries reuse the source review');
+verify($review->pax_count===null && $review->cargo_weight===null,'Missing load is not invented');
+Illuminate\Support\Facades\Auth::setUser($guest);
+try{(new Modules\OpenSimCabin\Http\Controllers\PaxExperienceController)->apiFlight($report->id);throw new LogicException('Other pilot report disclosed');}catch(Symfony\Component\HttpKernel\Exception\HttpException $expected){verify($expected->getStatusCode()===403,'Other pilot report denied');}
+
+$compiler=$app['blade.compiler'];$views=0;
+foreach(glob(__DIR__.'/../modules/*/Resources/views') as $directory) {
+    foreach(new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory,FilesystemIterator::SKIP_DOTS)) as $file) {
+        if(!str_ends_with($file,'.blade.php')) continue;
+        $source=file_get_contents($file);
+        verify(!preg_match('/layouts\.JetsGo|theme_helpers|jetsgo-[^\s]+\.(css|js)/',$source),'Theme dependency: '.$file);
+        token_get_all($compiler->compileString($source), TOKEN_PARSE);$views++;
+    }
+}
+echo "PASS stock provider boot without DDL, repeatable migrations, route guards, legacy conflict, crew lifecycle/ownership, exam visibility, award rollback, cabin idempotency/privacy and {$views} Blade templates. HTTP/MySQL acceptance remains separate.\n";
