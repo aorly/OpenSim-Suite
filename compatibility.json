@@ -2393,7 +2393,7 @@
       "id": "logbook",
       "name": "OpenSim Logbook",
       "legacy_id": "PilotLogbook",
-      "stage": "migration-required",
+      "stage": "ported-integration-tested",
       "legacy_dependencies": {
         "required": [
           "JetsGoTheme"
@@ -2402,6 +2402,12 @@
       },
       "target_dependencies": [
         "OpenSimCore"
+      ],
+      "module": "OpenSimLogbook",
+      "acceptance_pending": [
+        "Clean stock HTTP and MySQL installation",
+        "Existing production schema upgrade",
+        "Visual verification with default theme"
       ],
       "source_files": 7,
       "source_fingerprint": "ef98eac14136f456871ace273b2b6ed3de9e3c8c139487de1d9ed1ed9b2eb121",
@@ -2443,13 +2449,19 @@
       "id": "atlas",
       "name": "OpenSim Atlas",
       "legacy_id": "PilotPassport",
-      "stage": "migration-required",
+      "stage": "ported-integration-tested",
       "legacy_dependencies": {
         "required": [],
         "optional": []
       },
       "target_dependencies": [
         "OpenSimCore"
+      ],
+      "module": "OpenSimAtlas",
+      "acceptance_pending": [
+        "Clean stock HTTP and MySQL installation",
+        "Existing production schema upgrade",
+        "Visual verification with default theme"
       ],
       "source_files": 7,
       "source_fingerprint": "75ac692f7111e81a4b94b35c7737cf70f70f7df88ae8bc44e7d7b4aa027ce2eb",

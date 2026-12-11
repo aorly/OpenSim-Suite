@@ -1,0 +1,19 @@
+{
+  "name": "OpenSimAtlas",
+  "alias": "opensimatlas",
+  "description": "Pilot Passport for stock phpVMS",
+  "keywords": [
+    "opensim",
+    "phpvms"
+  ],
+  "active": 1,
+  "order": 25,
+  "providers": [
+    "Modules\\OpenSimAtlas\\Providers\\PilotPassportServiceProvider"
+  ],
+  "aliases": {},
+  "files": [],
+  "requires": [
+    "OpenSimCore"
+  ]
+}

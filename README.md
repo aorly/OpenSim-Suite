@@ -2,7 +2,7 @@
 
 Standard phpVMS first. React optional. No AIRAC module or navigation dataset bundled.
 
-This is **not the full suite**. OpenSimCore and three feature ports are available for development testing. The remaining 13 feature entries in `suite.json` still require migration. Production installation is not yet validated.
+This is **not the full suite**. OpenSimCore and five feature ports are available for development testing. The remaining 11 feature entries in `suite.json` still require migration. Production installation is not yet validated.
 
 | Module | Development status |
 | --- | --- |
@@ -10,8 +10,10 @@ This is **not the full suite**. OpenSimCore and three feature ports are availabl
 | OpenSimCrewlink | Shared cockpit pairing, stock Blade pages, migrations and ownership checks |
 | OpenSimAcademy | Administrator-configured exams, certificates and transactional linked-qualification awards |
 | OpenSimCabin | Estimated cabin feedback, stock Blade pages, private report access and repeatable generation |
+| OpenSimLogbook | Accepted flight history, aircraft and monthly summaries; points are optional |
+| OpenSimAtlas | Passport stamps from accepted reports and suggestions from today’s operating calendar |
 
-These ports use phpVMS's `app`/`admin.app` layouts. No JetsGo theme files, operator assets or core patches are required by these three modules. Existing operational table names are retained; legacy modules must be disabled before enabling their replacements. Rollback deliberately preserves historical data. Academy configuration starts empty, and passing an exam only grants an explicitly linked, active type rating.
+These ports use phpVMS's `app`/`admin.app` layouts. No JetsGo theme files, operator assets or core patches are required by these five modules. Existing operational table names are retained; legacy modules must be disabled before enabling their replacements. Rollback deliberately preserves historical data. Academy configuration starts empty, and passing an exam only grants an explicitly linked, active type rating.
 
 This repository is independent of the ACARS module. Architecture and migration instructions are intended for this repository's Wiki; the draft pages have not been published. `suite.json` records the feature migration status and `compatibility.json` contains the current source audit.
 

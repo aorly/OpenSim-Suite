@@ -1,0 +1,19 @@
+{
+  "name": "OpenSimLogbook",
+  "alias": "opensimlogbook",
+  "description": "Pilot Logbook for stock phpVMS",
+  "keywords": [
+    "opensim",
+    "phpvms"
+  ],
+  "active": 1,
+  "order": 20,
+  "providers": [
+    "Modules\\OpenSimLogbook\\Providers\\PilotLogbookServiceProvider"
+  ],
+  "aliases": {},
+  "files": [],
+  "requires": [
+    "OpenSimCore"
+  ]
+}

@@ -26,13 +26,15 @@ $app->instance('request',Illuminate\Http\Request::create('http://localhost'));
 foreach([
     Illuminate\Events\EventServiceProvider::class, Illuminate\Routing\RoutingServiceProvider::class,
     Illuminate\Database\DatabaseServiceProvider::class, Illuminate\Filesystem\FilesystemServiceProvider::class,
-    Illuminate\View\ViewServiceProvider::class, Illuminate\Translation\TranslationServiceProvider::class,
+    Illuminate\Pagination\PaginationServiceProvider::class, Illuminate\View\ViewServiceProvider::class, Illuminate\Translation\TranslationServiceProvider::class,
     Illuminate\Validation\ValidationServiceProvider::class, Illuminate\Cache\CacheServiceProvider::class,
     Illuminate\Session\SessionServiceProvider::class, Illuminate\Auth\AuthServiceProvider::class,
     Illuminate\Hashing\HashServiceProvider::class, Illuminate\Cookie\CookieServiceProvider::class,
     Modules\OpenSimCore\Providers\OpenSimCoreServiceProvider::class,
     Modules\OpenSimCrewlink\Providers\SharedCockpitServiceProvider::class,
     Modules\OpenSimAcademy\Providers\TypeRatingExamsServiceProvider::class,
+    Modules\OpenSimAtlas\Providers\PilotPassportServiceProvider::class,
+    Modules\OpenSimLogbook\Providers\PilotLogbookServiceProvider::class,
     Modules\OpenSimCabin\Providers\PaxExperienceServiceProvider::class,
 ] as $provider) $app->register($provider);
 $app->boot();
@@ -60,7 +62,7 @@ foreach($app['router']->getRoutes() as $route) {
         verify(!in_array('GET',$route->methods()),'Mutation over GET: '.$action);
     }
 }
-verify(count(app(Modules\OpenSimCore\Services\CapabilityRegistry::class)->available())===3,'Three capabilities registered');
+verify(count(app(Modules\OpenSimCore\Services\CapabilityRegistry::class)->available())===5,'Five capabilities registered');
 $app->instance('modules',new class {
     public function find($name){return $name==='SharedCockpit' ? new class {public function isEnabled(){return true;}} : null;}
 });
@@ -113,6 +115,8 @@ verify($cabin::getOrCreateReviewForPirep($report)->id===$review->id,'Cabin retri
 verify($review->pax_count===null && $review->cargo_weight===null,'Missing load is not invented');
 Illuminate\Support\Facades\Auth::setUser($guest);
 try{(new Modules\OpenSimCabin\Http\Controllers\PaxExperienceController)->apiFlight($report->id);throw new LogicException('Other pilot report disclosed');}catch(Symfony\Component\HttpKernel\Exception\HttpException $expected){verify($expected->getStatusCode()===403,'Other pilot report denied');}
+
+require __DIR__.'/pilot-history.php';
 
 $compiler=$app['blade.compiler'];$views=0;
 foreach(glob(__DIR__.'/../modules/*/Resources/views') as $directory) {
