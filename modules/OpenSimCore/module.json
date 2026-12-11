@@ -1,0 +1,14 @@
+{
+  "name": "OpenSimCore",
+  "alias": "opensimcore",
+  "description": "OpenSim Suite capability registry and stock phpVMS integration foundation",
+  "version": "0.1.0-dev",
+  "active": 1,
+  "order": 1,
+  "providers": [
+    "Modules\\OpenSimCore\\Providers\\OpenSimCoreServiceProvider"
+  ],
+  "aliases": {},
+  "files": [],
+  "requires": []
+}

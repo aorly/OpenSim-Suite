@@ -1,0 +1,270 @@
+{
+  "schema": 1,
+  "name": "OpenSim Suite",
+  "version": "0.1.0-dev",
+  "target": {
+    "phpvms": "7.0.13",
+    "php": ">=8.1",
+    "frontend": "Blade",
+    "react": "optional adapter"
+  },
+  "excluded": [
+    "AiracManager",
+    "FreeRoute",
+    "DisposableBasic",
+    "DisposableSpecial",
+    "DisposableAirports",
+    "VMSAcars",
+    "Vacentral",
+    "Awards",
+    "Sample"
+  ],
+  "modules": [
+    {
+      "id": "operations",
+      "name": "OpenSim Operations",
+      "legacy_id": "JetsGoTheme",
+      "stage": "migration-required",
+      "legacy_dependencies": {
+        "required": [],
+        "optional": [
+          "JetsGoAssignments",
+          "JetsGoDispatch",
+          "JetsGoFleet",
+          "JetsGoJumpseat",
+          "JetsGoTransfers"
+        ]
+      },
+      "target_dependencies": [
+        "OpenSimCore"
+      ],
+      "migration_note": "Extract points, maintenance and operations from theme; retain visual theme as an optional adapter."
+    },
+    {
+      "id": "roster",
+      "name": "OpenSim Roster",
+      "legacy_id": "JetsGoAssignments",
+      "stage": "migration-required",
+      "legacy_dependencies": {
+        "required": [
+          "JetsGoTheme"
+        ],
+        "optional": []
+      },
+      "target_dependencies": [
+        "OpenSimCore"
+      ]
+    },
+    {
+      "id": "dispatch",
+      "name": "OpenSim Dispatch",
+      "legacy_id": "JetsGoDispatch",
+      "stage": "migration-required",
+      "legacy_dependencies": {
+        "required": [],
+        "optional": [
+          "AiracManager"
+        ]
+      },
+      "target_dependencies": [
+        "OpenSimCore"
+      ]
+    },
+    {
+      "id": "hangar",
+      "name": "OpenSim Hangar",
+      "legacy_id": "JetsGoFleet",
+      "stage": "migration-required",
+      "legacy_dependencies": {
+        "required": [
+          "JetsGoTheme"
+        ],
+        "optional": []
+      },
+      "target_dependencies": [
+        "OpenSimCore"
+      ]
+    },
+    {
+      "id": "deadhead",
+      "name": "OpenSim Deadhead",
+      "legacy_id": "JetsGoJumpseat",
+      "stage": "migration-required",
+      "legacy_dependencies": {
+        "required": [
+          "JetsGoTheme"
+        ],
+        "optional": []
+      },
+      "target_dependencies": [
+        "OpenSimCore"
+      ]
+    },
+    {
+      "id": "reposition",
+      "name": "OpenSim Reposition",
+      "legacy_id": "JetsGoTransfers",
+      "stage": "migration-required",
+      "legacy_dependencies": {
+        "required": [
+          "JetsGoTheme"
+        ],
+        "optional": []
+      },
+      "target_dependencies": [
+        "OpenSimCore"
+      ]
+    },
+    {
+      "id": "charter",
+      "name": "OpenSim Charter",
+      "legacy_id": "CharterBoard",
+      "stage": "migration-required",
+      "legacy_dependencies": {
+        "required": [
+          "JetsGoTheme",
+          "JetsGoDispatch",
+          "JetsGoFleet",
+          "AiracManager"
+        ],
+        "optional": [
+          "FreeRoute"
+        ]
+      },
+      "target_dependencies": [
+        "OpenSimCore"
+      ]
+    },
+    {
+      "id": "standplan",
+      "name": "OpenSim Standplan",
+      "legacy_id": "GateAssignment",
+      "stage": "migration-required",
+      "legacy_dependencies": {
+        "required": [
+          "AiracManager"
+        ],
+        "optional": []
+      },
+      "target_dependencies": [
+        "OpenSimCore"
+      ]
+    },
+    {
+      "id": "loadsheet",
+      "name": "OpenSim Loadsheet",
+      "legacy_id": "CargoLoad",
+      "stage": "migration-required",
+      "legacy_dependencies": {
+        "required": [
+          "FreeRoute"
+        ],
+        "optional": []
+      },
+      "target_dependencies": [
+        "OpenSimCore"
+      ]
+    },
+    {
+      "id": "challenges",
+      "name": "OpenSim Challenges",
+      "legacy_id": "VAEvents",
+      "stage": "migration-required",
+      "legacy_dependencies": {
+        "required": [],
+        "optional": [
+          "FreeRoute",
+          "Awards"
+        ]
+      },
+      "target_dependencies": [
+        "OpenSimCore"
+      ]
+    },
+    {
+      "id": "crewlink",
+      "name": "OpenSim Crewlink",
+      "legacy_id": "SharedCockpit",
+      "stage": "migration-required",
+      "legacy_dependencies": {
+        "required": [],
+        "optional": []
+      },
+      "target_dependencies": [
+        "OpenSimCore"
+      ]
+    },
+    {
+      "id": "cabin",
+      "name": "OpenSim Cabin",
+      "legacy_id": "PaxExperience",
+      "stage": "migration-required",
+      "legacy_dependencies": {
+        "required": [],
+        "optional": []
+      },
+      "target_dependencies": [
+        "OpenSimCore"
+      ]
+    },
+    {
+      "id": "logbook",
+      "name": "OpenSim Logbook",
+      "legacy_id": "PilotLogbook",
+      "stage": "migration-required",
+      "legacy_dependencies": {
+        "required": [
+          "JetsGoTheme"
+        ],
+        "optional": []
+      },
+      "target_dependencies": [
+        "OpenSimCore"
+      ]
+    },
+    {
+      "id": "atlas",
+      "name": "OpenSim Atlas",
+      "legacy_id": "PilotPassport",
+      "stage": "migration-required",
+      "legacy_dependencies": {
+        "required": [],
+        "optional": []
+      },
+      "target_dependencies": [
+        "OpenSimCore"
+      ]
+    },
+    {
+      "id": "academy",
+      "name": "OpenSim Academy",
+      "legacy_id": "TypeRatingExams",
+      "stage": "migration-required",
+      "legacy_dependencies": {
+        "required": [],
+        "optional": []
+      },
+      "target_dependencies": [
+        "OpenSimCore"
+      ]
+    },
+    {
+      "id": "acars",
+      "name": "OpenSim ACARS",
+      "legacy_id": "JetsGoAcars",
+      "stage": "migration-required",
+      "legacy_dependencies": {
+        "required": [],
+        "optional": []
+      },
+      "target_dependencies": [
+        "OpenSimCore"
+      ]
+    }
+  ],
+  "foundation": {
+    "module": "OpenSimCore",
+    "stage": "stock-boot-tested",
+    "feature_acceptance": "pending"
+  }
+}

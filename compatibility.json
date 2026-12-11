@@ -1,0 +1,2549 @@
+{
+  "schema": 1,
+  "target": {
+    "phpvms": "7.0.13",
+    "php": ">=8.1",
+    "frontend": "Blade",
+    "react": "optional adapter"
+  },
+  "modules": [
+    {
+      "id": "operations",
+      "name": "OpenSim Operations",
+      "legacy_id": "JetsGoTheme",
+      "stage": "migration-required",
+      "legacy_dependencies": {
+        "required": [],
+        "optional": [
+          "JetsGoAssignments",
+          "JetsGoDispatch",
+          "JetsGoFleet",
+          "JetsGoJumpseat",
+          "JetsGoTransfers"
+        ]
+      },
+      "target_dependencies": [
+        "OpenSimCore"
+      ],
+      "migration_note": "Extract points, maintenance and operations from theme; retain visual theme as an optional adapter.",
+      "source_files": 111,
+      "source_fingerprint": "40eb6bd36c89406b854e369fe82e83e21f1f59850b8792eea2cccd45ea494e31",
+      "detected_modules": [
+        "AiracManager",
+        "CargoLoad",
+        "CharterBoard",
+        "DisposableSpecial",
+        "FreeRoute",
+        "GateAssignment",
+        "JetsGoAssignments",
+        "JetsGoDispatch",
+        "JetsGoFleet",
+        "JetsGoJumpseat",
+        "JetsGoTransfers",
+        "PilotLogbook",
+        "PilotPassport",
+        "SharedCockpit",
+        "TypeRatingExams",
+        "VAEvents"
+      ],
+      "findings": [
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/Admin/AdminController.php",
+          "line": 67,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/Admin/AdminController.php",
+          "line": 121,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/Admin/AdminController.php",
+          "line": 122,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/Admin/AdminController.php",
+          "line": 171,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/Admin/AdminController.php",
+          "line": 172,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/Admin/AdminController.php",
+          "line": 252,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/Admin/AdminController.php",
+          "line": 253,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/Admin/DefectAdminController.php",
+          "line": 18,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/Admin/DefectAdminController.php",
+          "line": 29,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/Admin/MaintenanceAdminController.php",
+          "line": 52,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/Admin/MaintenanceAdminController.php",
+          "line": 182,
+          "kind": "module-reference",
+          "target": "VAEvents"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/Admin/MaintenanceAdminController.php",
+          "line": 183,
+          "kind": "module-reference",
+          "target": "VAEvents"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/Admin/MaintenanceAdminController.php",
+          "line": 186,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/Admin/MaintenanceBaseController.php",
+          "line": 33,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/Admin/MaintenanceBaseController.php",
+          "line": 100,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/Admin/PilotPointsAdminController.php",
+          "line": 35,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/AdventureController.php",
+          "line": 28,
+          "kind": "module-reference",
+          "target": "CharterBoard"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/AdventureController.php",
+          "line": 30,
+          "kind": "module-reference",
+          "target": "CharterBoard"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/AdventureController.php",
+          "line": 36,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/AdventureController.php",
+          "line": 92,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/AdventureController.php",
+          "line": 99,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/AdventureController.php",
+          "line": 156,
+          "kind": "module-reference",
+          "target": "CharterBoard"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/AdventureController.php",
+          "line": 157,
+          "kind": "module-reference",
+          "target": "VAEvents"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/AdventureController.php",
+          "line": 159,
+          "kind": "module-reference",
+          "target": "SharedCockpit"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/AdventureController.php",
+          "line": 160,
+          "kind": "module-reference",
+          "target": "CharterBoard"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/AdventureController.php",
+          "line": 161,
+          "kind": "module-reference",
+          "target": "VAEvents"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/AdventureController.php",
+          "line": 162,
+          "kind": "module-reference",
+          "target": "SharedCockpit"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/AdventureController.php",
+          "line": 163,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/AdventureController.php",
+          "line": 174,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/AdventureController.php",
+          "line": 232,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/AdventureController.php",
+          "line": 323,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/BriefingController.php",
+          "line": 8,
+          "kind": "non-stock-class",
+          "target": "App\\Services\\MissionBriefingService"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/BriefingController.php",
+          "line": 33,
+          "kind": "module-reference",
+          "target": "DisposableSpecial"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/BriefingController.php",
+          "line": 35,
+          "kind": "module-reference",
+          "target": "DisposableSpecial"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/BriefingController.php",
+          "line": 47,
+          "kind": "module-reference",
+          "target": "GateAssignment"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/BriefingController.php",
+          "line": 49,
+          "kind": "module-reference",
+          "target": "GateAssignment"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/BriefingController.php",
+          "line": 52,
+          "kind": "module-reference",
+          "target": "GateAssignment"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/BriefingController.php",
+          "line": 63,
+          "kind": "module-reference",
+          "target": "AiracManager"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/BriefingController.php",
+          "line": 64,
+          "kind": "module-reference",
+          "target": "AiracManager"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/BriefingController.php",
+          "line": 68,
+          "kind": "module-reference",
+          "target": "AiracManager"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/BriefingController.php",
+          "line": 91,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/DefectController.php",
+          "line": 30,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/DefectController.php",
+          "line": 69,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/DefectController.php",
+          "line": 93,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/DefectController.php",
+          "line": 116,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/DirectoryController.php",
+          "line": 69,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/DirectoryController.php",
+          "line": 114,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/DirectoryController.php",
+          "line": 149,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/DirectoryController.php",
+          "line": 182,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/DirectoryController.php",
+          "line": 247,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/ExploreController.php",
+          "line": 19,
+          "kind": "module-reference",
+          "target": "VAEvents"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/ExploreController.php",
+          "line": 20,
+          "kind": "module-reference",
+          "target": "VAEvents"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/ExploreController.php",
+          "line": 21,
+          "kind": "module-reference",
+          "target": "CharterBoard"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/ExploreController.php",
+          "line": 22,
+          "kind": "module-reference",
+          "target": "CharterBoard"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/ExploreController.php",
+          "line": 35,
+          "kind": "non-stock-class",
+          "target": "App\\Services\\DashboardCommunityService"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/ExploreController.php",
+          "line": 40,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/ExploreController.php",
+          "line": 79,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/ExploreController.php",
+          "line": 84,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/ExploreController.php",
+          "line": 219,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/ExploreController.php",
+          "line": 237,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/ExploreController.php",
+          "line": 243,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/ExploreController.php",
+          "line": 276,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/HonoursController.php",
+          "line": 98,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/JourneyController.php",
+          "line": 7,
+          "kind": "module-reference",
+          "target": "VAEvents"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/JourneyController.php",
+          "line": 8,
+          "kind": "module-reference",
+          "target": "VAEvents"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/JourneyController.php",
+          "line": 23,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/MaintenanceController.php",
+          "line": 28,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/MaintenanceController.php",
+          "line": 65,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/MaintenanceNoticeController.php",
+          "line": 66,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/MaintenanceNoticeController.php",
+          "line": 93,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/OperationsCenterController.php",
+          "line": 129,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/OperationsCenterController.php",
+          "line": 260,
+          "kind": "module-reference",
+          "target": "VAEvents"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/OperationsCenterController.php",
+          "line": 262,
+          "kind": "module-reference",
+          "target": "VAEvents"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/OperationsCenterController.php",
+          "line": 268,
+          "kind": "module-reference",
+          "target": "VAEvents"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/OperationsCenterController.php",
+          "line": 272,
+          "kind": "module-reference",
+          "target": "VAEvents"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/OperationsCenterController.php",
+          "line": 279,
+          "kind": "module-reference",
+          "target": "SharedCockpit"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/OperationsCenterController.php",
+          "line": 280,
+          "kind": "module-reference",
+          "target": "SharedCockpit"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/PilotPointsController.php",
+          "line": 108,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/PilotPointsController.php",
+          "line": 125,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/PilotPointsController.php",
+          "line": 140,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/PilotToolsController.php",
+          "line": 23,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/PilotToolsController.php",
+          "line": 35,
+          "kind": "module-reference",
+          "target": "CharterBoard"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/PilotToolsController.php",
+          "line": 36,
+          "kind": "module-reference",
+          "target": "VAEvents"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/PilotToolsController.php",
+          "line": 37,
+          "kind": "module-reference",
+          "target": "SharedCockpit"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/PilotToolsController.php",
+          "line": 80,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/PilotToolsController.php",
+          "line": 140,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/ReportController.php",
+          "line": 212,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/RotationController.php",
+          "line": 130,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/RotationController.php",
+          "line": 151,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Controllers/RotationController.php",
+          "line": 161,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Http/Routes/web.php",
+          "line": 47,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Providers/JetsGoThemeServiceProvider.php",
+          "line": 33,
+          "kind": "module-reference",
+          "target": "DisposableSpecial"
+        },
+        {
+          "file": "modules/JetsGoTheme/Providers/JetsGoThemeServiceProvider.php",
+          "line": 34,
+          "kind": "module-reference",
+          "target": "DisposableSpecial"
+        },
+        {
+          "file": "modules/JetsGoTheme/Providers/JetsGoThemeServiceProvider.php",
+          "line": 36,
+          "kind": "module-reference",
+          "target": "DisposableSpecial"
+        },
+        {
+          "file": "modules/JetsGoTheme/Providers/JetsGoThemeServiceProvider.php",
+          "line": 37,
+          "kind": "module-reference",
+          "target": "DisposableSpecial"
+        },
+        {
+          "file": "modules/JetsGoTheme/Providers/JetsGoThemeServiceProvider.php",
+          "line": 55,
+          "kind": "module-reference",
+          "target": "JetsGoAssignments"
+        },
+        {
+          "file": "modules/JetsGoTheme/Providers/JetsGoThemeServiceProvider.php",
+          "line": 59,
+          "kind": "module-reference",
+          "target": "JetsGoFleet"
+        },
+        {
+          "file": "modules/JetsGoTheme/Providers/JetsGoThemeServiceProvider.php",
+          "line": 64,
+          "kind": "module-reference",
+          "target": "JetsGoDispatch"
+        },
+        {
+          "file": "modules/JetsGoTheme/Providers/JetsGoThemeServiceProvider.php",
+          "line": 69,
+          "kind": "module-reference",
+          "target": "JetsGoJumpseat"
+        },
+        {
+          "file": "modules/JetsGoTheme/Providers/JetsGoThemeServiceProvider.php",
+          "line": 74,
+          "kind": "module-reference",
+          "target": "JetsGoTransfers"
+        },
+        {
+          "file": "modules/JetsGoTheme/Providers/JetsGoThemeServiceProvider.php",
+          "line": 76,
+          "kind": "module-reference",
+          "target": "TypeRatingExams"
+        },
+        {
+          "file": "modules/JetsGoTheme/Providers/JetsGoThemeServiceProvider.php",
+          "line": 77,
+          "kind": "module-reference",
+          "target": "TypeRatingExams"
+        },
+        {
+          "file": "modules/JetsGoTheme/Providers/JetsGoThemeServiceProvider.php",
+          "line": 79,
+          "kind": "module-reference",
+          "target": "GateAssignment"
+        },
+        {
+          "file": "modules/JetsGoTheme/Providers/JetsGoThemeServiceProvider.php",
+          "line": 80,
+          "kind": "module-reference",
+          "target": "GateAssignment"
+        },
+        {
+          "file": "modules/JetsGoTheme/Providers/JetsGoThemeServiceProvider.php",
+          "line": 82,
+          "kind": "module-reference",
+          "target": "AiracManager"
+        },
+        {
+          "file": "modules/JetsGoTheme/Providers/JetsGoThemeServiceProvider.php",
+          "line": 83,
+          "kind": "module-reference",
+          "target": "AiracManager"
+        },
+        {
+          "file": "modules/JetsGoTheme/Providers/JetsGoThemeServiceProvider.php",
+          "line": 85,
+          "kind": "module-reference",
+          "target": "FreeRoute"
+        },
+        {
+          "file": "modules/JetsGoTheme/Providers/JetsGoThemeServiceProvider.php",
+          "line": 86,
+          "kind": "module-reference",
+          "target": "FreeRoute"
+        },
+        {
+          "file": "modules/JetsGoTheme/Providers/JetsGoThemeServiceProvider.php",
+          "line": 88,
+          "kind": "module-reference",
+          "target": "CharterBoard"
+        },
+        {
+          "file": "modules/JetsGoTheme/Providers/JetsGoThemeServiceProvider.php",
+          "line": 89,
+          "kind": "module-reference",
+          "target": "CharterBoard"
+        },
+        {
+          "file": "modules/JetsGoTheme/Providers/JetsGoThemeServiceProvider.php",
+          "line": 91,
+          "kind": "module-reference",
+          "target": "CargoLoad"
+        },
+        {
+          "file": "modules/JetsGoTheme/Providers/JetsGoThemeServiceProvider.php",
+          "line": 92,
+          "kind": "module-reference",
+          "target": "CargoLoad"
+        },
+        {
+          "file": "modules/JetsGoTheme/Providers/JetsGoThemeServiceProvider.php",
+          "line": 94,
+          "kind": "module-reference",
+          "target": "VAEvents"
+        },
+        {
+          "file": "modules/JetsGoTheme/Providers/JetsGoThemeServiceProvider.php",
+          "line": 95,
+          "kind": "module-reference",
+          "target": "VAEvents"
+        },
+        {
+          "file": "modules/JetsGoTheme/Providers/JetsGoThemeServiceProvider.php",
+          "line": 97,
+          "kind": "module-reference",
+          "target": "PilotLogbook"
+        },
+        {
+          "file": "modules/JetsGoTheme/Providers/JetsGoThemeServiceProvider.php",
+          "line": 98,
+          "kind": "module-reference",
+          "target": "PilotLogbook"
+        },
+        {
+          "file": "modules/JetsGoTheme/Providers/JetsGoThemeServiceProvider.php",
+          "line": 184,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Providers/JetsGoThemeServiceProvider.php",
+          "line": 187,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/admin/defect_review.blade.php",
+          "line": 6,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/admin/defect_review.blade.php",
+          "line": 18,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/admin/maintenance.blade.php",
+          "line": 6,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/admin/maintenance.blade.php",
+          "line": 34,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/admin/maintenance.blade.php",
+          "line": 138,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/admin/maintenance_planning.blade.php",
+          "line": 73,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/admin/maintenance_readiness.blade.php",
+          "line": 11,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/aircraft.blade.php",
+          "line": 1,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/aircraft.blade.php",
+          "line": 5,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/aircraft.blade.php",
+          "line": 6,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/aircraft.blade.php",
+          "line": 10,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/aircraft.blade.php",
+          "line": 16,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/aircraft.blade.php",
+          "line": 17,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/aircraft.blade.php",
+          "line": 31,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/aircraft_timeline.blade.php",
+          "line": 3,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/discover.blade.php",
+          "line": 1,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/discover.blade.php",
+          "line": 6,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/discover.blade.php",
+          "line": 18,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/discover.blade.php",
+          "line": 20,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/discover.blade.php",
+          "line": 22,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/discover.blade.php",
+          "line": 24,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/explore.blade.php",
+          "line": 1,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/explore.blade.php",
+          "line": 16,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/explore.blade.php",
+          "line": 26,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/explore.blade.php",
+          "line": 27,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/explore.blade.php",
+          "line": 29,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/explore.blade.php",
+          "line": 37,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/explore.blade.php",
+          "line": 39,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/explore.blade.php",
+          "line": 40,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/explore.blade.php",
+          "line": 40,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/explore.blade.php",
+          "line": 42,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/explore.blade.php",
+          "line": 45,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/explore.blade.php",
+          "line": 48,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/explore.blade.php",
+          "line": 50,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/explore.blade.php",
+          "line": 53,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/explore.blade.php",
+          "line": 55,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/explore.blade.php",
+          "line": 58,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/fleet.blade.php",
+          "line": 1,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/fleet.blade.php",
+          "line": 15,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/fleet.blade.php",
+          "line": 29,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/fleet.blade.php",
+          "line": 31,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/flight_cards.blade.php",
+          "line": 6,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/flight_cards.blade.php",
+          "line": 7,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/journeys.blade.php",
+          "line": 1,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/layout.blade.php",
+          "line": 11,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/layout.blade.php",
+          "line": 16,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/layout.blade.php",
+          "line": 17,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/layout.blade.php",
+          "line": 18,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/layout.blade.php",
+          "line": 22,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/maintenance_notice.blade.php",
+          "line": 1,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/maintenance_notice.blade.php",
+          "line": 8,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/maintenance_notice.blade.php",
+          "line": 15,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/maintenance_notice.blade.php",
+          "line": 19,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/maintenance_updates.blade.php",
+          "line": 1,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/maintenance_updates.blade.php",
+          "line": 8,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/maintenance_updates.blade.php",
+          "line": 29,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/missions.blade.php",
+          "line": 1,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/missions.blade.php",
+          "line": 11,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/missions.blade.php",
+          "line": 20,
+          "kind": "non-stock-class",
+          "target": "App\\Support\\FlightFormat"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/missions.blade.php",
+          "line": 36,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/missions.blade.php",
+          "line": 38,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/missions.blade.php",
+          "line": 59,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/missions.blade.php",
+          "line": 81,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/missions.blade.php",
+          "line": 96,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/notifications.blade.php",
+          "line": 1,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/notifications.blade.php",
+          "line": 4,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/notifications.blade.php",
+          "line": 5,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/notifications.blade.php",
+          "line": 6,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/notifications.blade.php",
+          "line": 7,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/notifications.blade.php",
+          "line": 12,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/notifications.blade.php",
+          "line": 16,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/quality.blade.php",
+          "line": 1,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/quality.blade.php",
+          "line": 7,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/recommendation.blade.php",
+          "line": 2,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/replay.blade.php",
+          "line": 1,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/replay.blade.php",
+          "line": 8,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/rotations.blade.php",
+          "line": 1,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/rotations.blade.php",
+          "line": 13,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/rotations.blade.php",
+          "line": 34,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/rotations.blade.php",
+          "line": 50,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/rotations.blade.php",
+          "line": 58,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/save_button.blade.php",
+          "line": 4,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/save_button.blade.php",
+          "line": 6,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/shortlist.blade.php",
+          "line": 1,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/shortlist.blade.php",
+          "line": 5,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/shortlist.blade.php",
+          "line": 12,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/shortlist.blade.php",
+          "line": 14,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/time_finder.blade.php",
+          "line": 11,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/time_finder.blade.php",
+          "line": 13,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/time_finder.blade.php",
+          "line": 23,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/time_finder.blade.php",
+          "line": 32,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/time_finder.blade.php",
+          "line": 43,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/time_finder.blade.php",
+          "line": 56,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/time_finder.blade.php",
+          "line": 61,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/timeline.blade.php",
+          "line": 1,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/timeline.blade.php",
+          "line": 6,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/timeline.blade.php",
+          "line": 9,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/adventure/timeline.blade.php",
+          "line": 15,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/airline/nav.blade.php",
+          "line": 5,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/airline/nav.blade.php",
+          "line": 6,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/airline/nav.blade.php",
+          "line": 7,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/directory/airline.blade.php",
+          "line": 1,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/directory/airline.blade.php",
+          "line": 4,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/directory/airlines.blade.php",
+          "line": 1,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/directory/airlines.blade.php",
+          "line": 12,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/directory/hub.blade.php",
+          "line": 1,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/directory/hub.blade.php",
+          "line": 4,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/directory/hub.blade.php",
+          "line": 25,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/directory/hub.blade.php",
+          "line": 26,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/directory/hubs.blade.php",
+          "line": 1,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/directory/hubs.blade.php",
+          "line": 8,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/directory/layout.blade.php",
+          "line": 14,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/directory/layout.blade.php",
+          "line": 19,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/directory/layout.blade.php",
+          "line": 20,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/directory/layout.blade.php",
+          "line": 21,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/directory/ranks.blade.php",
+          "line": 1,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/dispatch/maintenance.blade.php",
+          "line": 4,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/honours/index.blade.php",
+          "line": 9,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/maintenance/defect_create.blade.php",
+          "line": 1,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/maintenance/defect_create.blade.php",
+          "line": 4,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/maintenance/defect_create.blade.php",
+          "line": 6,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/maintenance/defect_show.blade.php",
+          "line": 1,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/maintenance/defect_show.blade.php",
+          "line": 4,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/maintenance/defect_show.blade.php",
+          "line": 9,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/maintenance/defects.blade.php",
+          "line": 1,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/maintenance/defects.blade.php",
+          "line": 4,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/maintenance/defects.blade.php",
+          "line": 8,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/maintenance/defects.blade.php",
+          "line": 12,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/maintenance/index.blade.php",
+          "line": 1,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/maintenance/index.blade.php",
+          "line": 6,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/maintenance/index.blade.php",
+          "line": 10,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/maintenance/index.blade.php",
+          "line": 18,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/maintenance/layout.blade.php",
+          "line": 9,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/maintenance/show.blade.php",
+          "line": 1,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/maintenance/show.blade.php",
+          "line": 4,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/maintenance/show.blade.php",
+          "line": 16,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/maintenance/show.blade.php",
+          "line": 19,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/maintenance/show.blade.php",
+          "line": 43,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/maintenance/show.blade.php",
+          "line": 47,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/maintenance/show.blade.php",
+          "line": 78,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/maintenance/show.blade.php",
+          "line": 80,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/my_flying/nav.blade.php",
+          "line": 16,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/my_flying/nav.blade.php",
+          "line": 17,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/operations/index.blade.php",
+          "line": 19,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/operations/index.blade.php",
+          "line": 20,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/operations/index.blade.php",
+          "line": 21,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/operations/index.blade.php",
+          "line": 26,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/operations/index.blade.php",
+          "line": 44,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/points/admin.blade.php",
+          "line": 5,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/points/admin.blade.php",
+          "line": 31,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/points/index.blade.php",
+          "line": 9,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/points/index.blade.php",
+          "line": 18,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/points/index.blade.php",
+          "line": 21,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/points/index.blade.php",
+          "line": 27,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/points/index.blade.php",
+          "line": 36,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Resources/views/report/monthly.blade.php",
+          "line": 75,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Services/AdventureService.php",
+          "line": 97,
+          "kind": "module-reference",
+          "target": "VAEvents"
+        },
+        {
+          "file": "modules/JetsGoTheme/Services/AdventureService.php",
+          "line": 98,
+          "kind": "module-reference",
+          "target": "VAEvents"
+        },
+        {
+          "file": "modules/JetsGoTheme/Services/AdventureService.php",
+          "line": 155,
+          "kind": "module-reference",
+          "target": "PilotPassport"
+        },
+        {
+          "file": "modules/JetsGoTheme/Services/AdventureService.php",
+          "line": 156,
+          "kind": "module-reference",
+          "target": "PilotPassport"
+        },
+        {
+          "file": "modules/JetsGoTheme/Services/AdventureService.php",
+          "line": 186,
+          "kind": "module-reference",
+          "target": "VAEvents"
+        },
+        {
+          "file": "modules/JetsGoTheme/Services/AdventureService.php",
+          "line": 187,
+          "kind": "module-reference",
+          "target": "VAEvents"
+        },
+        {
+          "file": "modules/JetsGoTheme/Services/AircraftTimelineService.php",
+          "line": 26,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Services/AircraftTimelineService.php",
+          "line": 30,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Services/AircraftTimelineService.php",
+          "line": 34,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Services/CrewMatchService.php",
+          "line": 8,
+          "kind": "module-reference",
+          "target": "SharedCockpit"
+        },
+        {
+          "file": "modules/JetsGoTheme/Services/FreeRouteRecommendations.php",
+          "line": 6,
+          "kind": "module-reference",
+          "target": "JetsGoDispatch"
+        },
+        {
+          "file": "modules/JetsGoTheme/Services/FreeRouteRecommendations.php",
+          "line": 7,
+          "kind": "module-reference",
+          "target": "CharterBoard"
+        },
+        {
+          "file": "modules/JetsGoTheme/Services/LegacyMaintenanceBilling.php",
+          "line": 3,
+          "kind": "module-reference",
+          "target": "DisposableSpecial"
+        },
+        {
+          "file": "modules/JetsGoTheme/Services/LegacyMaintenanceRelease.php",
+          "line": 5,
+          "kind": "module-reference",
+          "target": "DisposableSpecial"
+        },
+        {
+          "file": "modules/JetsGoTheme/Services/LegacyMaintenanceRelease.php",
+          "line": 9,
+          "kind": "module-reference",
+          "target": "DisposableSpecial"
+        },
+        {
+          "file": "modules/JetsGoTheme/Services/LegacyMaintenanceRelease.php",
+          "line": 15,
+          "kind": "module-reference",
+          "target": "DisposableSpecial"
+        },
+        {
+          "file": "modules/JetsGoTheme/Services/MaintenanceAutomation.php",
+          "line": 40,
+          "kind": "non-stock-class",
+          "target": "App\\Services\\JobHealthService"
+        },
+        {
+          "file": "modules/JetsGoTheme/Services/MaintenanceAutomation.php",
+          "line": 62,
+          "kind": "non-stock-class",
+          "target": "App\\Services\\JobHealthService"
+        },
+        {
+          "file": "modules/JetsGoTheme/Services/MaintenanceAutomation.php",
+          "line": 68,
+          "kind": "non-stock-class",
+          "target": "App\\Services\\JobHealthService"
+        },
+        {
+          "file": "modules/JetsGoTheme/Services/MaintenanceBaseService.php",
+          "line": 34,
+          "kind": "non-stock-class",
+          "target": "App\\Services\\OperatingCalendar"
+        },
+        {
+          "file": "modules/JetsGoTheme/Services/MaintenanceOperationsService.php",
+          "line": 32,
+          "kind": "module-reference",
+          "target": "DisposableSpecial"
+        },
+        {
+          "file": "modules/JetsGoTheme/Services/MaintenanceOperationsService.php",
+          "line": 33,
+          "kind": "module-reference",
+          "target": "DisposableSpecial"
+        },
+        {
+          "file": "modules/JetsGoTheme/Services/PilotNoticeService.php",
+          "line": 32,
+          "kind": "module-reference",
+          "target": "CharterBoard"
+        },
+        {
+          "file": "modules/JetsGoTheme/Services/PilotNoticeService.php",
+          "line": 33,
+          "kind": "module-reference",
+          "target": "CharterBoard"
+        },
+        {
+          "file": "modules/JetsGoTheme/Services/PilotNoticeService.php",
+          "line": 38,
+          "kind": "module-reference",
+          "target": "VAEvents"
+        },
+        {
+          "file": "modules/JetsGoTheme/Services/PilotNoticeService.php",
+          "line": 39,
+          "kind": "module-reference",
+          "target": "VAEvents"
+        },
+        {
+          "file": "modules/JetsGoTheme/Services/PilotNoticeService.php",
+          "line": 53,
+          "kind": "module-reference",
+          "target": "SharedCockpit"
+        },
+        {
+          "file": "modules/JetsGoTheme/Services/PilotNoticeService.php",
+          "line": 54,
+          "kind": "module-reference",
+          "target": "SharedCockpit"
+        },
+        {
+          "file": "modules/JetsGoTheme/Services/PilotNoticeService.php",
+          "line": 94,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoTheme/Services/PilotPointsService.php",
+          "line": 234,
+          "kind": "non-stock-class",
+          "target": "App\\Services\\JobHealthService"
+        },
+        {
+          "file": "modules/JetsGoTheme/Services/TimeFlightFinder.php",
+          "line": 66,
+          "kind": "module-reference",
+          "target": "VAEvents"
+        },
+        {
+          "file": "modules/JetsGoTheme/Services/TimeFlightFinder.php",
+          "line": 67,
+          "kind": "module-reference",
+          "target": "VAEvents"
+        },
+        {
+          "file": "modules/JetsGoTheme/Services/TimeFlightFinder.php",
+          "line": 86,
+          "kind": "module-reference",
+          "target": "JetsGoDispatch"
+        },
+        {
+          "file": "modules/JetsGoTheme/Services/TimeFlightFinder.php",
+          "line": 90,
+          "kind": "operator-route"
+        }
+      ]
+    },
+    {
+      "id": "roster",
+      "name": "OpenSim Roster",
+      "legacy_id": "JetsGoAssignments",
+      "stage": "migration-required",
+      "legacy_dependencies": {
+        "required": [
+          "JetsGoTheme"
+        ],
+        "optional": []
+      },
+      "target_dependencies": [
+        "OpenSimCore"
+      ],
+      "source_files": 8,
+      "source_fingerprint": "c4980e406c8065556c1ecf6eb57925bb36832bac6735d03dd6611f83c64096ef",
+      "detected_modules": [
+        "JetsGoTheme"
+      ],
+      "findings": [
+        {
+          "file": "modules/JetsGoAssignments/Http/Controllers/AssignmentController.php",
+          "line": 8,
+          "kind": "module-reference",
+          "target": "JetsGoTheme"
+        },
+        {
+          "file": "modules/JetsGoAssignments/Resources/views/index.blade.php",
+          "line": 1,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoAssignments/Resources/views/index.blade.php",
+          "line": 19,
+          "kind": "operator-route"
+        },
+        {
+          "file": "modules/JetsGoAssignments/Services/AssignmentService.php",
+          "line": 8,
+          "kind": "module-reference",
+          "target": "JetsGoTheme"
+        },
+        {
+          "file": "modules/JetsGoAssignments/Services/AssignmentService.php",
+          "line": 64,
+          "kind": "non-stock-class",
+          "target": "App\\Services\\JobHealthService"
+        }
+      ]
+    },
+    {
+      "id": "dispatch",
+      "name": "OpenSim Dispatch",
+      "legacy_id": "JetsGoDispatch",
+      "stage": "migration-required",
+      "legacy_dependencies": {
+        "required": [],
+        "optional": [
+          "AiracManager"
+        ]
+      },
+      "target_dependencies": [
+        "OpenSimCore"
+      ],
+      "source_files": 12,
+      "source_fingerprint": "cc10582424ac22f0b016015af959bb5fb37db6e7af9ebeed751b56d6ee38f95a",
+      "detected_modules": [
+        "AiracManager",
+        "CharterBoard"
+      ],
+      "findings": [
+        {
+          "file": "modules/JetsGoDispatch/Http/Controllers/DispatchController.php",
+          "line": 60,
+          "kind": "module-reference",
+          "target": "CharterBoard"
+        },
+        {
+          "file": "modules/JetsGoDispatch/Http/Controllers/DispatchController.php",
+          "line": 60,
+          "kind": "module-reference",
+          "target": "CharterBoard"
+        },
+        {
+          "file": "modules/JetsGoDispatch/Http/Controllers/DispatchController.php",
+          "line": 81,
+          "kind": "module-reference",
+          "target": "CharterBoard"
+        },
+        {
+          "file": "modules/JetsGoDispatch/Http/Controllers/DispatchController.php",
+          "line": 81,
+          "kind": "module-reference",
+          "target": "CharterBoard"
+        },
+        {
+          "file": "modules/JetsGoDispatch/Http/Controllers/DispatchController.php",
+          "line": 95,
+          "kind": "non-stock-class",
+          "target": "App\\Services\\CurrentFlightService"
+        },
+        {
+          "file": "modules/JetsGoDispatch/Http/Controllers/DispatchController.php",
+          "line": 110,
+          "kind": "non-stock-class",
+          "target": "App\\Services\\CurrentFlightService"
+        },
+        {
+          "file": "modules/JetsGoDispatch/Services/DispatchAirports.php",
+          "line": 10,
+          "kind": "module-reference",
+          "target": "AiracManager"
+        },
+        {
+          "file": "modules/JetsGoDispatch/Services/DispatchAirports.php",
+          "line": 11,
+          "kind": "module-reference",
+          "target": "AiracManager"
+        },
+        {
+          "file": "modules/JetsGoDispatch/Services/DispatchAirports.php",
+          "line": 24,
+          "kind": "module-reference",
+          "target": "AiracManager"
+        },
+        {
+          "file": "modules/JetsGoDispatch/Services/DispatchAirports.php",
+          "line": 25,
+          "kind": "module-reference",
+          "target": "AiracManager"
+        },
+        {
+          "file": "modules/JetsGoDispatch/Services/DispatchEligibility.php",
+          "line": 18,
+          "kind": "non-stock-class",
+          "target": "App\\Services\\CurrentFlightService"
+        }
+      ]
+    },
+    {
+      "id": "hangar",
+      "name": "OpenSim Hangar",
+      "legacy_id": "JetsGoFleet",
+      "stage": "migration-required",
+      "legacy_dependencies": {
+        "required": [
+          "JetsGoTheme"
+        ],
+        "optional": []
+      },
+      "target_dependencies": [
+        "OpenSimCore"
+      ],
+      "source_files": 8,
+      "source_fingerprint": "3898d7715a23b2bbcdd932b8bd6acade18dbd5f5a3cca49b41fb62231fc0629d",
+      "detected_modules": [
+        "JetsGoTheme"
+      ],
+      "findings": [
+        {
+          "file": "modules/JetsGoFleet/Resources/views/admin/index.blade.php",
+          "line": 22,
+          "kind": "module-reference",
+          "target": "JetsGoTheme"
+        },
+        {
+          "file": "modules/JetsGoFleet/Resources/views/admin/index.blade.php",
+          "line": 120,
+          "kind": "module-reference",
+          "target": "JetsGoTheme"
+        }
+      ]
+    },
+    {
+      "id": "deadhead",
+      "name": "OpenSim Deadhead",
+      "legacy_id": "JetsGoJumpseat",
+      "stage": "migration-required",
+      "legacy_dependencies": {
+        "required": [
+          "JetsGoTheme"
+        ],
+        "optional": []
+      },
+      "target_dependencies": [
+        "OpenSimCore"
+      ],
+      "source_files": 16,
+      "source_fingerprint": "963258667d0aa2d3b05657150bd0862d96a067ac3dcd0558d35e2d65074dc38b",
+      "detected_modules": [
+        "JetsGoTheme"
+      ],
+      "findings": [
+        {
+          "file": "modules/JetsGoJumpseat/Services/JumpseatEligibility.php",
+          "line": 13,
+          "kind": "non-stock-class",
+          "target": "App\\Services\\CurrentFlightService"
+        },
+        {
+          "file": "modules/JetsGoJumpseat/Services/JumpseatService.php",
+          "line": 16,
+          "kind": "module-reference",
+          "target": "JetsGoTheme"
+        },
+        {
+          "file": "modules/JetsGoJumpseat/Services/JumpseatService.php",
+          "line": 73,
+          "kind": "module-reference",
+          "target": "JetsGoTheme"
+        },
+        {
+          "file": "modules/JetsGoJumpseat/Services/JumpseatService.php",
+          "line": 76,
+          "kind": "module-reference",
+          "target": "JetsGoTheme"
+        }
+      ]
+    },
+    {
+      "id": "reposition",
+      "name": "OpenSim Reposition",
+      "legacy_id": "JetsGoTransfers",
+      "stage": "migration-required",
+      "legacy_dependencies": {
+        "required": [
+          "JetsGoTheme"
+        ],
+        "optional": []
+      },
+      "target_dependencies": [
+        "OpenSimCore"
+      ],
+      "source_files": 16,
+      "source_fingerprint": "f8e3fae3266fbc88239a8107bed90458a0054107f0527e72355c53367a24db3e",
+      "detected_modules": [
+        "JetsGoTheme"
+      ],
+      "findings": [
+        {
+          "file": "modules/JetsGoTransfers/Services/AircraftTransferService.php",
+          "line": 167,
+          "kind": "module-reference",
+          "target": "JetsGoTheme"
+        },
+        {
+          "file": "modules/JetsGoTransfers/Services/AircraftTransferService.php",
+          "line": 176,
+          "kind": "module-reference",
+          "target": "JetsGoTheme"
+        }
+      ]
+    },
+    {
+      "id": "charter",
+      "name": "OpenSim Charter",
+      "legacy_id": "CharterBoard",
+      "stage": "migration-required",
+      "legacy_dependencies": {
+        "required": [
+          "JetsGoTheme",
+          "JetsGoDispatch",
+          "JetsGoFleet",
+          "AiracManager"
+        ],
+        "optional": [
+          "FreeRoute"
+        ]
+      },
+      "target_dependencies": [
+        "OpenSimCore"
+      ],
+      "source_files": 27,
+      "source_fingerprint": "ed9c45a8d8569ef9c209dd43794cdd4f849bfdaeb90049ded0ff2667055afc67",
+      "detected_modules": [
+        "AiracManager",
+        "FreeRoute",
+        "JetsGoDispatch",
+        "JetsGoFleet",
+        "JetsGoTheme"
+      ],
+      "findings": [
+        {
+          "file": "modules/CharterBoard/Http/Controllers/CharterBoardController.php",
+          "line": 106,
+          "kind": "module-reference",
+          "target": "FreeRoute"
+        },
+        {
+          "file": "modules/CharterBoard/Http/Controllers/CharterBoardController.php",
+          "line": 108,
+          "kind": "module-reference",
+          "target": "FreeRoute"
+        },
+        {
+          "file": "modules/CharterBoard/Http/Controllers/CharterBoardController.php",
+          "line": 130,
+          "kind": "module-reference",
+          "target": "FreeRoute"
+        },
+        {
+          "file": "modules/CharterBoard/Http/Controllers/CharterBoardController.php",
+          "line": 131,
+          "kind": "module-reference",
+          "target": "FreeRoute"
+        },
+        {
+          "file": "modules/CharterBoard/Http/Controllers/CharterBoardController.php",
+          "line": 132,
+          "kind": "module-reference",
+          "target": "FreeRoute"
+        },
+        {
+          "file": "modules/CharterBoard/Http/Controllers/CharterBoardController.php",
+          "line": 145,
+          "kind": "module-reference",
+          "target": "JetsGoTheme"
+        },
+        {
+          "file": "modules/CharterBoard/Http/Controllers/CharterBoardController.php",
+          "line": 169,
+          "kind": "non-stock-class",
+          "target": "App\\Support\\FlightFormat"
+        },
+        {
+          "file": "modules/CharterBoard/Http/Controllers/CharterBoardController.php",
+          "line": 231,
+          "kind": "module-reference",
+          "target": "FreeRoute"
+        },
+        {
+          "file": "modules/CharterBoard/Http/Controllers/CharterBoardController.php",
+          "line": 232,
+          "kind": "module-reference",
+          "target": "FreeRoute"
+        },
+        {
+          "file": "modules/CharterBoard/Http/Controllers/CharterBoardController.php",
+          "line": 233,
+          "kind": "module-reference",
+          "target": "FreeRoute"
+        },
+        {
+          "file": "modules/CharterBoard/Http/Controllers/CharterBoardController.php",
+          "line": 246,
+          "kind": "module-reference",
+          "target": "FreeRoute"
+        },
+        {
+          "file": "modules/CharterBoard/Http/Controllers/CharterBoardController.php",
+          "line": 247,
+          "kind": "module-reference",
+          "target": "FreeRoute"
+        },
+        {
+          "file": "modules/CharterBoard/Http/Controllers/CharterBoardController.php",
+          "line": 248,
+          "kind": "module-reference",
+          "target": "FreeRoute"
+        },
+        {
+          "file": "modules/CharterBoard/Http/Controllers/CharterBoardController.php",
+          "line": 292,
+          "kind": "non-stock-class",
+          "target": "App\\Services\\CurrentFlightService"
+        },
+        {
+          "file": "modules/CharterBoard/Http/Controllers/CharterBoardController.php",
+          "line": 389,
+          "kind": "module-reference",
+          "target": "JetsGoTheme"
+        },
+        {
+          "file": "modules/CharterBoard/Http/Controllers/CharterBoardController.php",
+          "line": 390,
+          "kind": "module-reference",
+          "target": "JetsGoTheme"
+        },
+        {
+          "file": "modules/CharterBoard/Resources/views/index.blade.php",
+          "line": 42,
+          "kind": "module-reference",
+          "target": "JetsGoTheme"
+        },
+        {
+          "file": "modules/CharterBoard/Resources/views/show.blade.php",
+          "line": 7,
+          "kind": "module-reference",
+          "target": "JetsGoTheme"
+        },
+        {
+          "file": "modules/CharterBoard/Services/CharterGeneratorService.php",
+          "line": 523,
+          "kind": "module-reference",
+          "target": "JetsGoDispatch"
+        },
+        {
+          "file": "modules/CharterBoard/Services/CharterGeneratorService.php",
+          "line": 524,
+          "kind": "module-reference",
+          "target": "JetsGoDispatch"
+        },
+        {
+          "file": "modules/CharterBoard/Services/CharterManagementService.php",
+          "line": 19,
+          "kind": "module-reference",
+          "target": "JetsGoDispatch"
+        },
+        {
+          "file": "modules/CharterBoard/Services/CharterRangeService.php",
+          "line": 23,
+          "kind": "module-reference",
+          "target": "AiracManager"
+        },
+        {
+          "file": "modules/CharterBoard/Services/CharterRangeService.php",
+          "line": 24,
+          "kind": "module-reference",
+          "target": "AiracManager"
+        },
+        {
+          "file": "modules/CharterBoard/Services/CharterRunwayService.php",
+          "line": 4,
+          "kind": "module-reference",
+          "target": "AiracManager"
+        },
+        {
+          "file": "modules/CharterBoard/Services/CharterRunwayService.php",
+          "line": 22,
+          "kind": "module-reference",
+          "target": "JetsGoFleet"
+        },
+        {
+          "file": "modules/CharterBoard/Services/CharterRunwayService.php",
+          "line": 23,
+          "kind": "module-reference",
+          "target": "JetsGoFleet"
+        }
+      ]
+    },
+    {
+      "id": "standplan",
+      "name": "OpenSim Standplan",
+      "legacy_id": "GateAssignment",
+      "stage": "migration-required",
+      "legacy_dependencies": {
+        "required": [
+          "AiracManager"
+        ],
+        "optional": []
+      },
+      "target_dependencies": [
+        "OpenSimCore"
+      ],
+      "source_files": 14,
+      "source_fingerprint": "ef1f9f2d144f46bc238edeb3d76abb6ad2ce899baa4535d697f240b77f95f3df",
+      "detected_modules": [
+        "AiracManager"
+      ],
+      "findings": [
+        {
+          "file": "modules/GateAssignment/Http/Controllers/GateController.php",
+          "line": 60,
+          "kind": "module-reference",
+          "target": "AiracManager"
+        },
+        {
+          "file": "modules/GateAssignment/Http/Controllers/GateController.php",
+          "line": 61,
+          "kind": "module-reference",
+          "target": "AiracManager"
+        }
+      ]
+    },
+    {
+      "id": "loadsheet",
+      "name": "OpenSim Loadsheet",
+      "legacy_id": "CargoLoad",
+      "stage": "migration-required",
+      "legacy_dependencies": {
+        "required": [
+          "FreeRoute"
+        ],
+        "optional": []
+      },
+      "target_dependencies": [
+        "OpenSimCore"
+      ],
+      "source_files": 10,
+      "source_fingerprint": "0fe32251a4a8bb2cb075f035308420afb2e99b7941188a81acc586f822047981",
+      "detected_modules": [
+        "FreeRoute"
+      ],
+      "findings": [
+        {
+          "file": "modules/CargoLoad/Http/Controllers/CargoLoadController.php",
+          "line": 46,
+          "kind": "module-reference",
+          "target": "FreeRoute"
+        },
+        {
+          "file": "modules/CargoLoad/Http/Controllers/CargoLoadController.php",
+          "line": 48,
+          "kind": "module-reference",
+          "target": "FreeRoute"
+        }
+      ]
+    },
+    {
+      "id": "challenges",
+      "name": "OpenSim Challenges",
+      "legacy_id": "VAEvents",
+      "stage": "migration-required",
+      "legacy_dependencies": {
+        "required": [],
+        "optional": [
+          "FreeRoute",
+          "Awards"
+        ]
+      },
+      "target_dependencies": [
+        "OpenSimCore"
+      ],
+      "source_files": 17,
+      "source_fingerprint": "e27fad2011ebad6efeda84b34ea178401384df9e7599af9ee26c6dc0506a35e4",
+      "detected_modules": [
+        "FreeRoute",
+        "JetsGoTheme"
+      ],
+      "findings": [
+        {
+          "file": "modules/VAEvents/Http/Controllers/Admin/EventAdminController.php",
+          "line": 186,
+          "kind": "module-reference",
+          "target": "FreeRoute"
+        },
+        {
+          "file": "modules/VAEvents/Http/Controllers/Admin/EventAdminController.php",
+          "line": 187,
+          "kind": "module-reference",
+          "target": "FreeRoute"
+        },
+        {
+          "file": "modules/VAEvents/Http/Controllers/Admin/EventAdminController.php",
+          "line": 188,
+          "kind": "module-reference",
+          "target": "FreeRoute"
+        },
+        {
+          "file": "modules/VAEvents/Http/Controllers/Admin/EventAdminController.php",
+          "line": 196,
+          "kind": "module-reference",
+          "target": "FreeRoute"
+        },
+        {
+          "file": "modules/VAEvents/Http/Controllers/Admin/EventAdminController.php",
+          "line": 200,
+          "kind": "module-reference",
+          "target": "FreeRoute"
+        },
+        {
+          "file": "modules/VAEvents/Http/Controllers/Admin/EventAdminController.php",
+          "line": 201,
+          "kind": "module-reference",
+          "target": "FreeRoute"
+        },
+        {
+          "file": "modules/VAEvents/Http/Controllers/EventController.php",
+          "line": 13,
+          "kind": "non-stock-class",
+          "target": "App\\Services\\CurrentFlightService"
+        },
+        {
+          "file": "modules/VAEvents/Http/Controllers/EventController.php",
+          "line": 162,
+          "kind": "non-stock-class",
+          "target": "App\\Support\\FlightFormat"
+        },
+        {
+          "file": "modules/VAEvents/Http/Controllers/EventController.php",
+          "line": 312,
+          "kind": "module-reference",
+          "target": "JetsGoTheme"
+        },
+        {
+          "file": "modules/VAEvents/Http/Controllers/EventController.php",
+          "line": 452,
+          "kind": "module-reference",
+          "target": "FreeRoute"
+        },
+        {
+          "file": "modules/VAEvents/Http/Controllers/EventController.php",
+          "line": 453,
+          "kind": "module-reference",
+          "target": "FreeRoute"
+        },
+        {
+          "file": "modules/VAEvents/Http/Controllers/EventController.php",
+          "line": 454,
+          "kind": "module-reference",
+          "target": "FreeRoute"
+        },
+        {
+          "file": "modules/VAEvents/Http/Controllers/EventController.php",
+          "line": 462,
+          "kind": "module-reference",
+          "target": "FreeRoute"
+        },
+        {
+          "file": "modules/VAEvents/Http/Controllers/EventController.php",
+          "line": 466,
+          "kind": "module-reference",
+          "target": "FreeRoute"
+        },
+        {
+          "file": "modules/VAEvents/Http/Controllers/EventController.php",
+          "line": 467,
+          "kind": "module-reference",
+          "target": "FreeRoute"
+        },
+        {
+          "file": "modules/VAEvents/Resources/views/show.blade.php",
+          "line": 89,
+          "kind": "non-stock-class",
+          "target": "App\\Support\\FlightFormat"
+        },
+        {
+          "file": "modules/VAEvents/Services/EventService.php",
+          "line": 227,
+          "kind": "module-reference",
+          "target": "FreeRoute"
+        },
+        {
+          "file": "modules/VAEvents/Services/EventService.php",
+          "line": 228,
+          "kind": "module-reference",
+          "target": "FreeRoute"
+        },
+        {
+          "file": "modules/VAEvents/Services/EventService.php",
+          "line": 229,
+          "kind": "module-reference",
+          "target": "FreeRoute"
+        },
+        {
+          "file": "modules/VAEvents/Services/EventService.php",
+          "line": 257,
+          "kind": "module-reference",
+          "target": "FreeRoute"
+        },
+        {
+          "file": "modules/VAEvents/Services/EventService.php",
+          "line": 258,
+          "kind": "module-reference",
+          "target": "FreeRoute"
+        },
+        {
+          "file": "modules/VAEvents/Services/EventService.php",
+          "line": 259,
+          "kind": "module-reference",
+          "target": "FreeRoute"
+        }
+      ]
+    },
+    {
+      "id": "crewlink",
+      "name": "OpenSim Crewlink",
+      "legacy_id": "SharedCockpit",
+      "stage": "migration-required",
+      "legacy_dependencies": {
+        "required": [],
+        "optional": []
+      },
+      "target_dependencies": [
+        "OpenSimCore"
+      ],
+      "source_files": 13,
+      "source_fingerprint": "718142713a9afb3aae9f64045617f3ae660609abad3b677aae4537c4bac6f4b1",
+      "detected_modules": [],
+      "findings": []
+    },
+    {
+      "id": "cabin",
+      "name": "OpenSim Cabin",
+      "legacy_id": "PaxExperience",
+      "stage": "migration-required",
+      "legacy_dependencies": {
+        "required": [],
+        "optional": []
+      },
+      "target_dependencies": [
+        "OpenSimCore"
+      ],
+      "source_files": 9,
+      "source_fingerprint": "0c1d715964438e87b5d95f8bc3adac53816defdc9edfbd1045911e4b620bf0bf",
+      "detected_modules": [],
+      "findings": []
+    },
+    {
+      "id": "logbook",
+      "name": "OpenSim Logbook",
+      "legacy_id": "PilotLogbook",
+      "stage": "migration-required",
+      "legacy_dependencies": {
+        "required": [
+          "JetsGoTheme"
+        ],
+        "optional": []
+      },
+      "target_dependencies": [
+        "OpenSimCore"
+      ],
+      "source_files": 7,
+      "source_fingerprint": "ef98eac14136f456871ace273b2b6ed3de9e3c8c139487de1d9ed1ed9b2eb121",
+      "detected_modules": [
+        "JetsGoTheme"
+      ],
+      "findings": [
+        {
+          "file": "modules/PilotLogbook/Http/Controllers/PilotLogbookController.php",
+          "line": 10,
+          "kind": "non-stock-class",
+          "target": "App\\Services\\AcarsDebriefService"
+        },
+        {
+          "file": "modules/PilotLogbook/Http/Controllers/PilotLogbookController.php",
+          "line": 21,
+          "kind": "module-reference",
+          "target": "JetsGoTheme"
+        },
+        {
+          "file": "modules/PilotLogbook/Http/Controllers/PilotLogbookController.php",
+          "line": 128,
+          "kind": "non-stock-class",
+          "target": "App\\Support\\FlightFormat"
+        },
+        {
+          "file": "modules/PilotLogbook/Resources/views/index.blade.php",
+          "line": 5,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/PilotLogbook/Resources/views/index.blade.php",
+          "line": 15,
+          "kind": "theme-coupling"
+        }
+      ]
+    },
+    {
+      "id": "atlas",
+      "name": "OpenSim Atlas",
+      "legacy_id": "PilotPassport",
+      "stage": "migration-required",
+      "legacy_dependencies": {
+        "required": [],
+        "optional": []
+      },
+      "target_dependencies": [
+        "OpenSimCore"
+      ],
+      "source_files": 7,
+      "source_fingerprint": "75ac692f7111e81a4b94b35c7737cf70f70f7df88ae8bc44e7d7b4aa027ce2eb",
+      "detected_modules": [],
+      "findings": [
+        {
+          "file": "modules/PilotPassport/Resources/views/index.blade.php",
+          "line": 290,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/PilotPassport/Resources/views/index.blade.php",
+          "line": 657,
+          "kind": "theme-coupling"
+        }
+      ]
+    },
+    {
+      "id": "academy",
+      "name": "OpenSim Academy",
+      "legacy_id": "TypeRatingExams",
+      "stage": "migration-required",
+      "legacy_dependencies": {
+        "required": [],
+        "optional": []
+      },
+      "target_dependencies": [
+        "OpenSimCore"
+      ],
+      "source_files": 18,
+      "source_fingerprint": "f25061e2f6c386f5a043bf29e6857568d3af278be78225110e6d88f92a0ab7bd",
+      "detected_modules": [],
+      "findings": []
+    },
+    {
+      "id": "acars",
+      "name": "OpenSim ACARS",
+      "legacy_id": "JetsGoAcars",
+      "stage": "migration-required",
+      "legacy_dependencies": {
+        "required": [],
+        "optional": []
+      },
+      "target_dependencies": [
+        "OpenSimCore"
+      ],
+      "source_files": 51,
+      "source_fingerprint": "a04c7a0f21e665a39e42cb54454696bbf99e663971fecf4cb3e0c3b9d9d5e983",
+      "detected_modules": [
+        "AiracManager"
+      ],
+      "findings": [
+        {
+          "file": "modules/JetsGoAcars/Http/Controllers/Api/BootstrapController.php",
+          "line": 45,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoAcars/Http/Controllers/Api/BootstrapController.php",
+          "line": 46,
+          "kind": "theme-coupling"
+        },
+        {
+          "file": "modules/JetsGoAcars/Http/Controllers/Api/SceneryController.php",
+          "line": 46,
+          "kind": "module-reference",
+          "target": "AiracManager"
+        },
+        {
+          "file": "modules/JetsGoAcars/Services/AcarsAiracPackService.php",
+          "line": 72,
+          "kind": "module-reference",
+          "target": "AiracManager"
+        },
+        {
+          "file": "modules/JetsGoAcars/Services/AcarsAiracPackService.php",
+          "line": 112,
+          "kind": "module-reference",
+          "target": "AiracManager"
+        },
+        {
+          "file": "modules/JetsGoAcars/Services/AcarsAiracPackService.php",
+          "line": 113,
+          "kind": "module-reference",
+          "target": "AiracManager"
+        },
+        {
+          "file": "modules/JetsGoAcars/Services/AcarsAirportGeometryService.php",
+          "line": 5,
+          "kind": "module-reference",
+          "target": "AiracManager"
+        },
+        {
+          "file": "modules/JetsGoAcars/Services/AcarsDispatchService.php",
+          "line": 268,
+          "kind": "non-stock-class",
+          "target": "App\\Services\\SavedBriefingPresentation"
+        },
+        {
+          "file": "modules/JetsGoAcars/Services/AcarsDispatchService.php",
+          "line": 269,
+          "kind": "non-stock-class",
+          "target": "App\\Services\\SavedBriefingPresentation"
+        }
+      ]
+    }
+  ],
+  "limits": "Static source references only; not a runtime or license certification."
+}
