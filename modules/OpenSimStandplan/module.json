@@ -1,0 +1,19 @@
+{
+  "name": "OpenSimStandplan",
+  "alias": "opensimstandplan",
+  "description": "Gate assignments for stock phpVMS",
+  "keywords": [
+    "opensim",
+    "phpvms"
+  ],
+  "active": 1,
+  "order": 25,
+  "providers": [
+    "Modules\\OpenSimStandplan\\Providers\\StandplanServiceProvider"
+  ],
+  "aliases": {},
+  "files": [],
+  "requires": [
+    "OpenSimCore"
+  ]
+}

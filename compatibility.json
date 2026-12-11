@@ -2123,7 +2123,7 @@
       "id": "standplan",
       "name": "OpenSim Standplan",
       "legacy_id": "GateAssignment",
-      "stage": "migration-required",
+      "stage": "ported-integration-tested",
       "legacy_dependencies": {
         "required": [
           "AiracManager"
@@ -2132,6 +2132,12 @@
       },
       "target_dependencies": [
         "OpenSimCore"
+      ],
+      "module": "OpenSimStandplan",
+      "acceptance_pending": [
+        "Clean stock HTTP and MySQL installation",
+        "Existing production schema upgrade",
+        "Visual verification with default theme"
       ],
       "source_files": 14,
       "source_fingerprint": "ef1f9f2d144f46bc238edeb3d76abb6ad2ce899baa4535d697f240b77f95f3df",
@@ -2157,7 +2163,7 @@
       "id": "loadsheet",
       "name": "OpenSim Loadsheet",
       "legacy_id": "CargoLoad",
-      "stage": "migration-required",
+      "stage": "ported-integration-tested",
       "legacy_dependencies": {
         "required": [
           "FreeRoute"
@@ -2166,6 +2172,12 @@
       },
       "target_dependencies": [
         "OpenSimCore"
+      ],
+      "module": "OpenSimLoadsheet",
+      "acceptance_pending": [
+        "Clean stock HTTP and MySQL installation",
+        "Existing production schema upgrade",
+        "Visual verification with default theme"
       ],
       "source_files": 10,
       "source_fingerprint": "0fe32251a4a8bb2cb075f035308420afb2e99b7941188a81acc586f822047981",

@@ -31,7 +31,7 @@ class PackagingTests(unittest.TestCase):
 
     def test_feature_packages_and_path_guard(self):
         with tempfile.TemporaryDirectory() as directory:
-            for name in ['OpenSimCrewlink','OpenSimAcademy','OpenSimCabin','OpenSimLogbook','OpenSimAtlas']:
+            for name in ['OpenSimCrewlink','OpenSimAcademy','OpenSimCabin','OpenSimLogbook','OpenSimAtlas', 'OpenSimStandplan', 'OpenSimLoadsheet']:
                 target=Path(directory)/(name+'.zip')
                 result=builder.build(target,module=name)
                 self.assertEqual('development-port',result['status'])

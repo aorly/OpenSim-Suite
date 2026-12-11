@@ -12,7 +12,7 @@ def build(output, full=False, module='OpenSimCore'):
     catalogue = json.loads((ROOT / 'suite.json').read_text())
     if full:
         raise ValueError('Full suite release blocked: remaining modules have not passed migration acceptance.')
-    allowed = {'OpenSimCore', 'OpenSimCrewlink', 'OpenSimAcademy', 'OpenSimCabin', 'OpenSimLogbook', 'OpenSimAtlas'}
+    allowed = {'OpenSimCore', 'OpenSimCrewlink', 'OpenSimAcademy', 'OpenSimCabin', 'OpenSimLogbook', 'OpenSimAtlas', 'OpenSimStandplan', 'OpenSimLoadsheet'}
     if module not in allowed:
         raise ValueError('Module is not in the reviewed development package allowlist.')
     packaged_catalogue = json.loads((ROOT / 'modules/OpenSimCore/Config/catalogue.json').read_text())

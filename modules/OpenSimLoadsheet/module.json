@@ -1,0 +1,19 @@
+{
+  "name": "OpenSimLoadsheet",
+  "alias": "opensimloadsheet",
+  "description": "Cargo planner for stock phpVMS",
+  "keywords": [
+    "opensim",
+    "phpvms"
+  ],
+  "active": 1,
+  "order": 25,
+  "providers": [
+    "Modules\\OpenSimLoadsheet\\Providers\\LoadsheetServiceProvider"
+  ],
+  "aliases": {},
+  "files": [],
+  "requires": [
+    "OpenSimCore"
+  ]
+}
