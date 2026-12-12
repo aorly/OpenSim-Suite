@@ -38,6 +38,13 @@ def build(output, full=False, module='OpenSimCore'):
             if b'Modules\\AiracManager' in content or b'navigraph.sqlite' in content.lower():
                 raise ValueError('Excluded navigation integration in package.')
             files[path.relative_to(ROOT / 'modules').as_posix()] = content
+        # Record the exact reviewed files so updates can refuse local edits.
+        prefix = name + '/'
+        manifest = {key[len(prefix):]: hashlib.sha256(data).hexdigest()
+                    for key, data in files.items() if key.startswith(prefix)}
+        files[prefix + 'opensim-package.json'] = json.dumps({
+            'version': catalogue['version'], 'files': manifest
+        }, sort_keys=True).encode()
     output.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(output, 'x', zipfile.ZIP_DEFLATED) as archive:
         for name, content in files.items():

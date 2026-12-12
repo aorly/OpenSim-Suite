@@ -179,6 +179,7 @@ require __DIR__.'/ground-load.php';
 require __DIR__.'/operations.php';
 require __DIR__.'/travel.php';
 require __DIR__.'/suite.php';
+require __DIR__.'/system.php';
 
 $compiler=$app['blade.compiler'];$views=0;
 foreach(glob(__DIR__.'/../modules/*/Resources/views') as $directory) {

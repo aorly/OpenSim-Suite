@@ -40,6 +40,22 @@ Update OpenSimCore first. Every suite administration page extends `opensimcore::
 
 When adding an admin screen, define `title`, `os_intro` and `os_body` sections. Use `os_actions` for header links or buttons. Wrap wide tables in `.os-scroll` and use `.os-panel` for related controls.
 
+### Cron health
+
+Open **OpenSim Suite → Cron health** at `/admin/opensim/crons`. Configure one hosting job to run `php artisan schedule:run` every minute in the phpVMS root. Use a PHP CLI with the same extensions as the website, including for spawned commands. Use `php artisan schedule:list` to check registration.
+
+The heartbeat becomes overdue after three minutes. Each stock command and enabled suite job has its own threshold, last start, success and failure in UTC. New jobs show **Not observed** until they run. A successful outer command does not guarantee its children or external services succeeded. Review failed or overdue jobs in the Laravel and hosting logs. The page observes stock Artisan tasks and registered suite jobs, excluding unrelated system jobs and standalone cron scripts. Keep `storage/app/opensim/health` writable by both CLI and web PHP and shared between nodes.
+
+### Managed updates
+
+Open **OpenSim Suite → Updates** at `/admin/opensim/updates`. The update worker runs hourly at minute 17 and checks daily by default. **Check now** or `php artisan opensim:updates --check` checks without applying a patch. Automatic installation starts off. Queue an individual verified patch or opt into automatic installation. The worker defers installation during active flights.
+
+Install from matching suite ZIP packages including each module's `opensim-package.json`. Enable PHP ZIP, trusted HTTPS certificates and write access to the installed modules and private `storage/app/opensim/updates` directory. Only use automatic installation on a single writable deployment. Keep independent backups. Enabling installs trusts the official GitHub repository and its release asset SHA-256 metadata, without a separate code signature.
+
+The worker updates installed modules only. It rejects local edits to managed files, changed file lists, host target changes, provider, route or database changes, and upgrades outside the current major/minor line. Install those upgrades manually. The worker backs up changed files before replacing them and attempts rollback on write errors. If interrupted, stop the worker and put the site into maintenance mode. Restore the matching `backup-*` directory contents over `modules/`, clear compiled views and restart long-lived PHP processes before reopening.
+
+For maintainers, keep versions aligned in `suite.json` and `modules/OpenSimCore/Config/catalogue.json`. Publish the full build as `OpenSim-Suite.zip` on a stable GitHub release tagged `vX.Y.Z`. Source archives and prereleases cannot be installed by the worker.
+
 ### Optional integrations
 
 Install the matching Core and feature versions together. Enable the partners you need and run their migrations. Go to **Admin → OpenSim Suite → Optional integrations** at `/admin/opensim`. Connected means the modules registered their services. It does not certify the availability of aircraft data, completed bookings or a working scheduler.

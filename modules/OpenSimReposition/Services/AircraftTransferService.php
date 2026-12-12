@@ -140,11 +140,14 @@ class AircraftTransferService
 
     public function retryPoints($event = null): void
     {
-        if (!app(CapabilityRegistry::class)->resolve('points.travel') || !$this->schema->ready()) return;
-        // Never charge trips taken while Operations was disabled.
-        $ids = AircraftTransfer::whereNotNull('points_recorded_at')->whereNull('points_synced_at')
-            ->orderBy('id')->limit(50)->pluck('id');
-        foreach ($ids as $id) $this->syncPointsSafely((int) $id);
+        if (!app(CapabilityRegistry::class)->resolve('points.travel')) return;
+        app(\Modules\OpenSimCore\Services\CronMonitor::class)->track('transfers', function () {
+            if (!$this->schema->ready()) return 'Run the travel migrations.';
+            $pending = AircraftTransfer::whereNotNull('points_recorded_at')->whereNull('points_synced_at');
+            $ids = (clone $pending)->orderBy('id')->limit(50)->pluck('id');
+            foreach ($ids as $id) $this->syncPointsSafely((int)$id);
+            return $pending->whereIn('id',$ids)->exists() ? 'Some receipts still need points reconciliation.' : null;
+        });
     }
 
     private function fingerprint(array $policy): string

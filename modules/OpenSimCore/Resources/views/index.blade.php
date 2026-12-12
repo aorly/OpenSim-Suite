@@ -1,6 +1,10 @@
 @extends('opensimcore::admin-layout')
 @section('title', 'Suite overview')
 @section('os_intro')Check module availability, shared services and optional connections.@endsection
+@section('os_actions')
+<a href="{{ route('opensim.admin.crons') }}">Cron health</a>
+<a href="{{ route('opensim.admin.updates') }}">Updates</a>
+@endsection
 @section('os_body')
 <section class="os-panel">
 

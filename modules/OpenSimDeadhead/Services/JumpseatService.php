@@ -72,11 +72,14 @@ class JumpseatService
 
     public function retryPoints($event = null): void
     {
-        if (!app(CapabilityRegistry::class)->resolve('points.travel') || !$this->schema->ready()) return;
-        // Never charge trips taken while Operations was disabled.
-        $ids = JumpseatTravel::whereNotNull('points_recorded_at')->whereNull('points_synced_at')
-            ->orderBy('id')->limit(100)->pluck('id');
-        foreach ($ids as $id) $this->syncPoints((int) $id);
+        if (!app(CapabilityRegistry::class)->resolve('points.travel')) return;
+        app(\Modules\OpenSimCore\Services\CronMonitor::class)->track('jumpseat', function () {
+            if (!$this->schema->ready()) return 'Run the travel migrations.';
+            $pending = JumpseatTravel::whereNotNull('points_recorded_at')->whereNull('points_synced_at');
+            $ids = (clone $pending)->orderBy('id')->limit(100)->pluck('id');
+            foreach ($ids as $id) $this->syncPoints((int)$id);
+            return $pending->whereIn('id',$ids)->exists() ? 'Some receipts still need points reconciliation.' : null;
+        });
     }
 
     private function fail(string $message):never{throw ValidationException::withMessages(['destination'=>$message]);}

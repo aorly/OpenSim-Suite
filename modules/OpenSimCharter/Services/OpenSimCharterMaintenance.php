@@ -19,13 +19,14 @@ class OpenSimCharterMaintenance
 
     public function hourly(): void
     {
-        try {
+        app(\Modules\OpenSimCore\Services\CronMonitor::class)->track('charters', function () {
             $result = $this->run();
-            if ($result && $result['total_open'] === 0 && (int) app(CharterPolicyService::class)->policy()['active_target'] > 0) {
-                Log::warning('Charter board remains empty after replenishment; review aircraft policies and generation logs.');
+            if (!$result) return 'Another replenishment holds the lock. Check the next run.';
+            if ($result['total_open'] === 0 && (int) app(CharterPolicyService::class)->policy()['active_target'] > 0) {
+                Log::warning('Charter board remains empty after replenishment.');
+                return 'No open charters. Review fleet eligibility, runway records and generation logs.';
             }
-        } catch (\Throwable $exception) {
-            Log::error('Hourly charter replenishment failed', ['error' => $exception->getMessage()]);
-        }
+            return null;
+        });
     }
 }

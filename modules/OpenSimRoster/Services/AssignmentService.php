@@ -71,11 +71,18 @@ class AssignmentService
     }
     public function hourly():void
     {
-        if(!$this->schema->ready())return;
-
-        // Chunk every pilot rather than repeatedly selecting only the first page of the roster.
-        DB::table('jetsgo_assignments')->select('user_id')->distinct()->orderBy('user_id')->chunk(100,function($rows) {foreach($rows as $row){try{$this->reconcile((int)$row->user_id);}catch(\Throwable $e){Log::error('Assignment hourly recovery failed',['user_id'=>$row->user_id,'exception'=>$e]);}}});
-
+        app(\Modules\OpenSimCore\Services\CronMonitor::class)->track('roster', function () {
+            if (!$this->schema->ready()) return 'Run the assignment migrations.';
+            $failed = 0;
+            DB::table('jetsgo_assignments')->select('user_id')->distinct()->orderBy('user_id')
+                ->chunk(100, function ($rows) use (&$failed) {
+                    foreach ($rows as $row) {
+                        try { $this->reconcile((int)$row->user_id); }
+                        catch (\Throwable $e) { ++$failed; report($e); }
+                    }
+                });
+            return $failed ? "$failed pilot records failed reconciliation." : null;
+        });
     }
     public function cancel(int $id,int $actor,string $reason):void
     {
