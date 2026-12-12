@@ -1,12 +1,13 @@
-@extends('admin.app')
-@section('title', 'Aircraft Library')
-@section('content')
+@extends('opensimcore::admin-layout')
+@section('title', 'Aircraft library')
+@section('os_intro'){{ $visibleSpecs }} of {{ $totalSpecs }} types shown. Changes apply to future subfleet forms.@endsection
+@section('os_actions')
+<a href="{{ route('opensimhangar.admin.index') }}">Fleet registry</a>
+@endsection
+@section('os_body')
 @include('opensimhangar::style')
 <main class="jfr jfr-library content">
-  <header class="jfr-library-header">
-    <a href="{{ route('opensimhangar.admin.index') }}" class="jfr-library-back"><i class="fa fa-arrow-left" aria-hidden="true"></i> Fleet registry</a>
-    <div class="jfr-library-title"><div><h1>Aircraft library</h1><p>Edit the saved specifications used to prefill new subfleets. Changes here affect future forms, not aircraft already in the fleet.</p></div><div class="jfr-library-total"><strong>{{ $visibleSpecs }}</strong><span>available of {{ $totalSpecs }} saved</span></div></div>
-  </header>
+
   @if(session('success'))<div class="jfr-feedback" role="status">{{ session('success') }}</div>@endif
   @if($errors->any())<div class="jfr-errors" role="alert"><strong>Please review these fields:</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
   <div class="jfr-library-layout">

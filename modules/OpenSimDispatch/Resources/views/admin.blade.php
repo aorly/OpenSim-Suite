@@ -1,6 +1,8 @@
-@extends('admin.app')
-@section('title','Free Route Dispatch')
-@section('content')<div class="container-fluid"><h1>Free Route Dispatch</h1><p>Independent private flights, aircraft reservations and SimBrief handoff.</p>
+@extends('opensimcore::admin-layout')
+@section('title', 'Free route dispatch')
+@section('os_intro')Manage private flights, reservations and the SimBrief handoff.@endsection
+@section('os_body')
+<div class="container-fluid">
 @if(session('dispatch_status'))<div class="alert alert-success">{{ session('dispatch_status') }}</div>@endif
 @if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
 @if(!$ready)<form method="post" action="{{ route('opensimdispatch.admin.install') }}">@csrf<p>Create the module settings and dispatch ledger. Existing flights and history are preserved.</p><button class="btn btn-primary">Install dispatch database</button></form>@else

@@ -34,6 +34,12 @@ Install the updated Core first and apply migrations before opening the new pages
 
 My assignments uses eligible scheduled flights operating on the issue date. The roster links to the stock flight details page for booking. A private free-route booking cannot earn credit for a scheduled assignment. Completion and reversal run on report events and hourly recovery. Bonus points depend on OpenSimOperations. Free Route Dispatch uses phpVMS airport records only. It opens SimBrief preparation when configured and falls back to My bookings. Gates and loads are optional.
 
+### Admin interface
+
+Update OpenSimCore first. Every suite administration page extends `opensimcore::admin-layout` directly or through the Charter layout. The shared layout keeps the stock phpVMS sidebar, top bar and permissions. Use **Modules** above the page title to switch between enabled tools. The shared styles are scoped to suite administration.
+
+When adding an admin screen, define `title`, `os_intro` and `os_body` sections. Use `os_actions` for header links or buttons. Wrap wide tables in `.os-scroll` and use `.os-panel` for related controls.
+
 ### Optional integrations
 
 Install the matching Core and feature versions together. Enable the partners you need and run their migrations. Go to **Admin → OpenSim Suite → Optional integrations** at `/admin/opensim`. Connected means the modules registered their services. It does not certify the availability of aircraft data, completed bookings or a working scheduler.

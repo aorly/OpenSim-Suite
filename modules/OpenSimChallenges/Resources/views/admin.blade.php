@@ -1,12 +1,13 @@
-@extends('admin.app')
-@section('title','Manage challenges')
-@section('content')
+@extends('opensimcore::admin-layout')
+@section('title', 'Manage challenges')
+@section('os_intro')Publish tours and events, then track registrations.@endsection
+@section('os_body')
 <div class="container-fluid">
-<h2>Manage challenges</h2>
+
 @if(session('status'))<div role="status" class="alert alert-info">{{ session('status') }}</div>@endif
 @if(isset($errors) && $errors->any())<div role="alert" class="alert alert-danger">{{ $errors->first() }}</div>@endif
 
-<div class="row"><div class="col-md-5">
+<div class="os-grid"><div class="os-panel"><h2>New challenge</h2>
 <form method="post" action="{{ route('opensimchallenges.admin.save') }}">@csrf
 <label class="d-block">Title<input class="form-control" name="title" value="{{ old('title') }}" maxlength="150" required></label>
 <label class="d-block">Description<textarea class="form-control" name="description">{{ old('description') }}</textarea></label>
@@ -22,7 +23,7 @@
 <label class="d-block">{{ $label }} (UTC)<input type="datetime-local" class="form-control" name="{{ $key }}" required value="{{ old($key) }}"></label>
 @endforeach
 <button class="btn btn-primary">Publish challenge</button>
-</form></div><div class="col-md-7">
+</form></div><div class="os-panel"><h2>Published challenges</h2>
 @forelse($events as $event)
 <h4>{{ $event->title }}</h4>
 <p>{{ $totals->get($event->id,0) }} registered · {{ $event->status }} · Ends {{ $event->end_date }} UTC</p>

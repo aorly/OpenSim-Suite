@@ -12,6 +12,15 @@ $connections=app(Modules\OpenSimCore\Services\DependencyHealth::class)->integrat
 verify(count($connections)===8 && !array_filter($connections,fn($row)=>$row['missing']), 'All eight optional integrations registered');
 $html=view('opensimcore::index',['integrations'=>$connections,'capabilities'=>$registry->available(),'airportCapabilities'=>[],'modules'=>[]])->render();
 verify(substr_count($html,'Connected')===8,'Admin connection overview');
+verify(str_contains($html,'class="os-head"') && str_contains($html,'class="os-switch"'),'Suite admin navigation');
+$listing->setRelation('user',$host)->setRelation('requests',collect());
+foreach ([
+    view('sharedcockpit::admin.edit',['listing'=>$listing,'pilots'=>collect([$host]),'airports'=>collect()]),
+    view('TypeRatingExams::admin.questions',['exam'=>$exam,'questions'=>$exam->questions]),
+] as $detail) {
+    $output=$detail->render();
+    verify(substr_count($output,'class="os-head"')===1 && str_contains($output,'class="os-actions"'),'Shared admin detail layout');
+}
 $rules=app(Modules\OpenSimAcars\Services\AcarsRuleService::class);
 verify($rules->seedMissing()>0 && $rules->seedMissing()===0,'Seed ACARS rules exactly once');
 DB::table('jgo_acars_rules')->where('id',1)->update(['enabled'=>true]);

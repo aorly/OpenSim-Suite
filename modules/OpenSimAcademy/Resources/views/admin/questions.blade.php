@@ -1,45 +1,24 @@
-@extends('admin.app')
-@section('title', 'Exam Questions: ' . $exam->title)
-
-@section('content')
-<div class="content" style="padding-top: 15px;">
-
-  <div class="card border-0" style="border-radius: 16px; margin-bottom: 25px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); background: #ffffff; border-left: 5px solid #0071e3 !important;">
-    <div class="content" style="padding: 24px 28px;">
-      <div class="row align-items-center">
-        <div class="col-md-9">
-          <a href="{{ route('typerating-exams.admin.index') }}" class="btn btn-default btn-simple btn-xs" style="margin-bottom: 8px;">
-            <i class="fa fa-arrow-left"></i> Back to Exams
-          </a>
-          <h3 style="margin: 0 0 6px 0; font-weight: 700; color: #1d1d1f;">
-            Questions Bank: {{ $exam->title }} ({{ $exam->aircraft_icao }})
-          </h3>
-          <p class="text-muted" style="margin-bottom: 0; font-size: 13.5px;">
-            Manage questions, correct multiple-choice answers, and technical rationale explanations.
-          </p>
-        </div>
-        <div class="col-md-3 text-right">
-          <span class="badge" style="background-color: #0071e3; padding: 6px 14px; font-size: 12px; border-radius: 999px;">
-            {{ $questions->count() }} Questions Configured
-          </span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="row">
+@extends('opensimcore::admin-layout')
+@section('title', 'Exam questions')
+@section('os_intro'){{ $exam->title }} · {{ $exam->aircraft_icao }} · {{ $questions->count() }} questions@endsection
+@section('os_actions')
+<a href="{{ route('typerating-exams.admin.index') }}">Back to exams</a>
+@endsection
+@section('os_body')
+<div>
+<div class="row">
 
     {{-- Questions List --}}
     <div class="col-md-7">
-      <div class="card" style="border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.04); border: 1px solid rgba(0,0,0,0.06); margin-bottom: 25px;">
-        <div class="header" style="padding: 20px 24px; border-bottom: 1px solid rgba(0,0,0,0.06);">
-          <h4 class="title" style="font-weight: 600; color: #1d1d1f;">Existing Questions</h4>
+      <div class="card">
+        <div class="header">
+          <h4 class="title">Existing Questions</h4>
         </div>
-        <div class="content" style="padding: 20px 24px;">
+        <div class="content">
           @forelse($questions as $idx => $q)
             <div style="background: #fbfbfd; border: 1px solid rgba(0,0,0,0.08); border-radius: 12px; padding: 18px; margin-bottom: 16px;">
               <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
-                <span class="badge" style="background: #0071e3; border-radius: 999px; padding: 4px 10px;">
+                <span class="badge" style="background: var(--accent); border-radius: 999px; padding: 4px 10px;">
                   Question #{{ $idx + 1 }}
                 </span>
                 <form action="{{ route('typerating-exams.admin.delete_question', [$q->id]) }}" method="POST" onsubmit="return confirm('Delete this question?');">
@@ -50,7 +29,7 @@
                 </form>
               </div>
 
-              <h5 style="margin: 0 0 12px 0; font-weight: 600; color: #1d1d1f; font-size: 15px;">
+              <h5 style="margin: 0 0 12px 0; font-weight: 600; color: var(--ink); font-size: 15px;">
                 {{ $q->question }}
               </h5>
 
@@ -74,7 +53,7 @@
               </ul>
 
               @if($q->explanation)
-                <div style="background: rgba(0, 113, 227, 0.05); border-left: 3px solid #0071e3; padding: 8px 12px; font-size: 12px; color: #333; border-radius: 4px;">
+                <div style="background: rgba(0, 113, 227, 0.05); border-left: 3px solid var(--accent); padding: 8px 12px; font-size: 12px; color: #333; border-radius: 4px;">
                   <b>Explanation:</b> {{ $q->explanation }}
                 </div>
               @endif
@@ -88,11 +67,11 @@
 
     {{-- Add Question Form --}}
     <div class="col-md-5">
-      <div class="card" style="border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.04); border: 1px solid rgba(0,0,0,0.06); margin-bottom: 25px;">
-        <div class="header" style="padding: 20px 24px; border-bottom: 1px solid rgba(0,0,0,0.06);">
-          <h4 class="title" style="font-weight: 600; color: #1d1d1f;">Add New Question</h4>
+      <div class="card">
+        <div class="header">
+          <h4 class="title">Add New Question</h4>
         </div>
-        <div class="content" style="padding: 20px 24px;">
+        <div class="content">
           <form action="{{ route('typerating-exams.admin.store_question', [$exam->id]) }}" method="POST">
             @csrf
 

@@ -1,117 +1,28 @@
-@extends('admin.app')
-@section('title', 'Shared Cockpit Operations & Fleet Pairings')
+@extends('opensimcore::admin-layout')
+@section('title', 'Shared cockpit')
+@section('os_intro')Manage flight pairings, crew applications and matching.@endsection
+@section('os_actions')
+<a href="{{ url('/shared-cockpit') }}">Pilot view</a>
+<button type="button" class="btn-danger" data-toggle="modal" data-target="#purgeModal">Purge stale</button>
+<button type="button" class="btn-primary" data-toggle="modal" data-target="#createPairingModal">New pairing</button>
+@endsection
+@section('os_body')
+<div>
 
-@section('content')
-<div class="content" style="padding-top: 15px;">
-
-  {{-- Admin Masthead Card --}}
-  <div class="card border-0" style="border-radius: 16px; margin-bottom: 25px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); background: #ffffff; border-left: 5px solid #0071e3 !important;">
-    <div class="content" style="padding: 24px 28px;">
-      <div class="row" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;">
-        <div class="col-md-8">
-          <div style="display: flex; align-items: center; margin-bottom: 8px;">
-            <span class="badge" style="background-color: #0071e3; color: #ffffff; padding: 5px 12px; font-size: 11px; font-weight: 700; border-radius: 999px; text-transform: uppercase; font-family: monospace; margin-right: 8px;">
-              MULTI-CREW OPS
-            </span>
-            <span class="text-muted" style="font-size: 13px; font-family: monospace;">Virtual Cockpit Coordination</span>
-          </div>
-          <h3 style="margin: 0 0 6px 0; font-weight: 700; color: #1d1d1f; letter-spacing: -0.02em;">
-            <i class="pe-7s-users text-primary" style="font-size: 26px; vertical-align: middle; margin-right: 6px;"></i>
-            Shared Cockpit Operations &amp; Fleet Pairings
-          </h3>
-          <p class="text-muted" style="margin-bottom: 0; font-size: 13.5px; line-height: 1.5;">
-            Supervisory oversight of multi-crew flight deck pairings, co-pilot applications, status workflows, and matching engine maintenance.
-          </p>
-        </div>
-        <div class="col-md-4 text-right" style="margin-top: 10px;">
-          <a href="{{ url('/shared-cockpit') }}" target="_blank" class="btn btn-default btn-fill btn-sm" style="border-radius: 999px; padding: 8px 18px; font-weight: 600; margin-right: 8px;">
-            <i class="fa fa-external-link"></i> Public Board
-          </a>
-          <button type="button" class="btn btn-danger btn-fill btn-sm" data-toggle="modal" data-target="#purgeModal" style="border-radius: 999px; padding: 8px 16px; font-weight: 600; margin-right: 8px;">
-            <i class="fa fa-trash"></i> Purge Stale
-          </button>
-          <button type="button" class="btn btn-primary btn-fill btn-sm" data-toggle="modal" data-target="#createPairingModal" style="border-radius: 999px; padding: 8px 20px; font-weight: 600; background-color: #0071e3; border: none; box-shadow: 0 4px 12px rgba(0,113,227,0.25);">
-            <i class="fa fa-plus"></i> New Pairing
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  @include('flash::message')
-
-  {{-- Metrics Row --}}
-  <div class="row" style="margin-bottom: 25px;">
-    <div class="col-md-2 col-sm-4 col-xs-6">
-      <div class="card" style="border-radius: 14px; border: 1px solid rgba(0,0,0,0.06); padding: 18px 20px; margin-bottom: 15px; background: #ffffff;">
-        <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; color: #86868b; margin-bottom: 4px;">
-          Total Flights
-        </div>
-        <div style="font-size: 26px; font-weight: 800; font-family: monospace; color: #1d1d1f;">
-          {{ $stats['total_listings'] }}
-        </div>
-      </div>
-    </div>
-    <div class="col-md-2 col-sm-4 col-xs-6">
-      <div class="card" style="border-radius: 14px; border: 1px solid rgba(0,0,0,0.06); padding: 18px 20px; margin-bottom: 15px; background: #ffffff;">
-        <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; color: #86868b; margin-bottom: 4px;">
-          Open Decks
-        </div>
-        <div style="font-size: 26px; font-weight: 800; font-family: monospace; color: #34c759;">
-          {{ $stats['open_count'] }}
-        </div>
-      </div>
-    </div>
-    <div class="col-md-2 col-sm-4 col-xs-6">
-      <div class="card" style="border-radius: 14px; border: 1px solid rgba(0,0,0,0.06); padding: 18px 20px; margin-bottom: 15px; background: #ffffff;">
-        <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; color: #86868b; margin-bottom: 4px;">
-          Paired Crews
-        </div>
-        <div style="font-size: 26px; font-weight: 800; font-family: monospace; color: #0071e3;">
-          {{ $stats['paired_count'] }}
-        </div>
-      </div>
-    </div>
-    <div class="col-md-2 col-sm-4 col-xs-6">
-      <div class="card" style="border-radius: 14px; border: 1px solid rgba(0,0,0,0.06); padding: 18px 20px; margin-bottom: 15px; background: #ffffff;">
-        <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; color: #86868b; margin-bottom: 4px;">
-          Completed
-        </div>
-        <div style="font-size: 26px; font-weight: 800; font-family: monospace; color: #5856d6;">
-          {{ $stats['completed_count'] }}
-        </div>
-      </div>
-    </div>
-    <div class="col-md-2 col-sm-4 col-xs-6">
-      <div class="card" style="border-radius: 14px; border: 1px solid rgba(0,0,0,0.06); padding: 18px 20px; margin-bottom: 15px; background: #ffffff;">
-        <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; color: #86868b; margin-bottom: 4px;">
-          Cancelled
-        </div>
-        <div style="font-size: 26px; font-weight: 800; font-family: monospace; color: #8e8e93;">
-          {{ $stats['cancelled_count'] }}
-        </div>
-      </div>
-    </div>
-    <div class="col-md-2 col-sm-4 col-xs-6">
-      <div class="card" style="border-radius: 14px; border: 1px solid rgba(0,0,0,0.06); padding: 18px 20px; margin-bottom: 15px; background: #ffffff;">
-        <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; color: #86868b; margin-bottom: 4px;">
-          Applications
-        </div>
-        <div style="font-size: 26px; font-weight: 800; font-family: monospace; color: #ff9500;">
-          {{ $stats['total_requests'] }}
-        </div>
-      </div>
-    </div>
+  <div class="os-metrics">
+    @foreach(['total_listings'=>'Total flights','open_count'=>'Open decks','paired_count'=>'Paired crews','completed_count'=>'Completed','cancelled_count'=>'Cancelled','total_requests'=>'Applications'] as $key=>$label)
+      <div><span>{{ $label }}</span><strong>{{ $stats[$key] }}</strong></div>
+    @endforeach
   </div>
 
   {{-- Main Listings Card --}}
-  <div class="card" style="border-radius: 16px; margin-bottom: 25px; box-shadow: 0 4px 16px rgba(0,0,0,0.04); border: 1px solid rgba(0,0,0,0.06); background: #ffffff;">
-    <div class="header" style="padding: 20px 24px; border-bottom: 1px solid rgba(0,0,0,0.06); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+  <div class="card">
+    <div class="header">
       <div>
-        <h4 class="title" style="font-weight: 700; color: #1d1d1f; margin: 0;">
+        <h4 class="title">
           <i class="pe-7s-plane text-primary" style="font-size: 20px; margin-right: 6px; vertical-align: middle;"></i> Flight Deck Pairings Inventory
         </h4>
-        <p class="category" style="margin: 4px 0 0 0; color: #86868b; font-size: 13px;">All registered flights across MSFS, X-Plane, and Prepar3D</p>
+        <p class="category" style="margin: 4px 0 0 0; color: var(--muted); font-size: 13px;">All registered flights across MSFS, X-Plane, and Prepar3D</p>
       </div>
 
       {{-- Search / Filter Form --}}
@@ -141,9 +52,9 @@
       </form>
     </div>
 
-    <div class="content table-responsive table-full-width" style="padding: 10px 24px 20px 24px;">
+    <div class="content table-responsive table-full-width">
       @if($listings->isEmpty())
-        <div style="text-align: center; padding: 40px 0; color: #86868b;">
+        <div style="text-align: center; padding: 40px 0; color: var(--muted);">
           <i class="pe-7s-info" style="font-size: 38px; display: block; margin-bottom: 10px;"></i>
           <strong>No flight deck pairings found matching your criteria.</strong>
         </div>
@@ -165,22 +76,22 @@
             @foreach($listings as $listing)
             <tr>
               <td>
-                <strong style="color: #0071e3; font-family: monospace; font-size: 14px;">{{ $listing->flight_number }}</strong>
-                <div style="font-size: 12px; color: #1d1d1f; margin-top: 2px;">
+                <strong style="color: var(--accent); font-family: monospace; font-size: 14px;">{{ $listing->flight_number }}</strong>
+                <div style="font-size: 12px; color: var(--ink); margin-top: 2px;">
                   <span class="label label-default" style="font-family: monospace;">{{ $listing->dpt_airport_id }}</span>
                   <i class="fa fa-arrow-right text-muted" style="font-size: 10px; margin: 0 4px;"></i>
                   <span class="label label-default" style="font-family: monospace;">{{ $listing->arr_airport_id }}</span>
                 </div>
               </td>
               <td>
-                <div style="font-weight: 600; color: #1d1d1f; font-size: 13px;">{{ $listing->user->name ?? 'Host Pilot' }}</div>
+                <div style="font-weight: 600; color: var(--ink); font-size: 13px;">{{ $listing->user->name ?? 'Host Pilot' }}</div>
                 @if($listing->discord_tag)
                   <div style="font-size: 11.5px; color: #5856d6;"><i class="fa fa-comments"></i> {{ $listing->discord_tag }}</div>
                 @endif
               </td>
               <td>
-                <div style="font-size: 13px; font-weight: 600; color: #1d1d1f;">{{ $listing->aircraft_type }}</div>
-                <div style="font-size: 11px; color: #86868b; margin-top: 2px;">
+                <div style="font-size: 13px; font-weight: 600; color: var(--ink);">{{ $listing->aircraft_type }}</div>
+                <div style="font-size: 11px; color: var(--muted); margin-top: 2px;">
                   <span class="badge" style="background-color: #f1f2f6; color: #333; font-weight: normal;">{{ $listing->simulator }}</span>
                   <span class="badge" style="background-color: #f1f2f6; color: #333; font-weight: normal;">{{ $listing->connection_tool }}</span>
                 </div>
@@ -189,25 +100,25 @@
                 <div style="font-weight: 600; font-family: monospace; font-size: 12.5px;">
                   {{ \Carbon\Carbon::parse($listing->departure_time)->format('M d, H:i') }} UTC
                 </div>
-                <div style="font-size: 11px; color: #86868b;">
+                <div style="font-size: 11px; color: var(--muted);">
                   {{ \Carbon\Carbon::parse($listing->departure_time)->diffForHumans() }}
                 </div>
               </td>
               <td>
-                <div style="font-size: 12px; color: #86868b;">{{ $listing->required_role }}</div>
+                <div style="font-size: 12px; color: var(--muted);">{{ $listing->required_role }}</div>
                 @if($listing->status === 'paired' && $listing->paired_user)
-                  <span class="badge" style="background-color: #0071e3; color: #fff; font-size: 11px; padding: 4px 8px; border-radius: 6px;">
+                  <span class="badge" style="background-color: var(--accent); color: #fff; font-size: 11px; padding: 4px 8px; border-radius: 6px;">
                     <i class="fa fa-check"></i> {{ $listing->paired_user->name }}
                   </span>
                 @else
-                  <span style="font-size: 11px; color: #86868b; font-style: italic;">Awaiting Partner</span>
+                  <span style="font-size: 11px; color: var(--muted); font-style: italic;">Awaiting Partner</span>
                 @endif
               </td>
               <td>
                 @if($listing->status === 'open')
                   <span class="label label-success" style="font-size: 11px;">OPEN</span>
                 @elseif($listing->status === 'paired')
-                  <span class="label label-primary" style="font-size: 11px; background-color: #0071e3;">PAIRED</span>
+                  <span class="label label-primary" style="font-size: 11px; background-color: var(--accent);">PAIRED</span>
                 @elseif($listing->status === 'completed')
                   <span class="label label-info" style="font-size: 11px;">COMPLETED</span>
                 @else
@@ -242,7 +153,7 @@
                       <form method="POST" action="{{ url('/admin/shared-cockpit/' . $listing->id . '/status') }}">
                         @csrf
                         <input type="hidden" name="status" value="paired">
-                        <button type="submit" class="btn btn-link btn-sm text-left" style="width: 100%; text-align: left; color: #0071e3; padding: 6px 16px;">
+                        <button type="submit" class="btn btn-link btn-sm text-left" style="width: 100%; text-align: left; color: var(--accent); padding: 6px 16px;">
                           <i class="fa fa-user"></i> Set Paired
                         </button>
                       </form>
@@ -288,7 +199,7 @@
 
         {{-- Pagination --}}
         <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px; padding: 0 10px;">
-          <span style="font-size: 13px; color: #86868b;">
+          <span style="font-size: 13px; color: var(--muted);">
             Showing {{ $listings->firstItem() ?? 0 }} to {{ $listings->lastItem() ?? 0 }} of {{ $listings->total() }} pairings
           </span>
           <div>
@@ -300,17 +211,17 @@
   </div>
 
   {{-- Applications Moderation Card --}}
-  <div class="card" style="border-radius: 16px; margin-bottom: 25px; box-shadow: 0 4px 16px rgba(0,0,0,0.04); border: 1px solid rgba(0,0,0,0.06); background: #ffffff;">
-    <div class="header" style="padding: 20px 24px; border-bottom: 1px solid rgba(0,0,0,0.06);">
-      <h4 class="title" style="font-weight: 700; color: #1d1d1f; margin: 0;">
+  <div class="card">
+    <div class="header">
+      <h4 class="title">
         <i class="pe-7s-id text-warning" style="font-size: 20px; margin-right: 6px; vertical-align: middle;"></i> Co-Pilot Applications &amp; Moderation Queue
       </h4>
-      <p class="category" style="margin: 4px 0 0 0; color: #86868b; font-size: 13px;">Review and moderate pilot join pitches across all flight decks</p>
+      <p class="category" style="margin: 4px 0 0 0; color: var(--muted); font-size: 13px;">Review and moderate pilot join pitches across all flight decks</p>
     </div>
 
-    <div class="content table-responsive table-full-width" style="padding: 10px 24px 20px 24px;">
+    <div class="content table-responsive table-full-width">
       @if($recentRequests->isEmpty())
-        <div style="text-align: center; padding: 30px 0; color: #86868b;">
+        <div style="text-align: center; padding: 30px 0; color: var(--muted);">
           <i class="pe-7s-mail" style="font-size: 34px; display: block; margin-bottom: 8px;"></i>
           <strong>No co-pilot applications on record.</strong>
         </div>
@@ -331,17 +242,17 @@
           <tbody>
             @foreach($recentRequests as $req)
             <tr>
-              <td style="font-family: monospace; font-weight: 700; color: #86868b;">#{{ $req->id }}</td>
+              <td style="font-family: monospace; font-weight: 700; color: var(--muted);">#{{ $req->id }}</td>
               <td>
                 @if($req->listing)
-                  <strong style="color: #0071e3; font-family: monospace;">{{ $req->listing->flight_number }}</strong>
-                  <div style="font-size: 11px; color: #86868b;">{{ $req->listing->dpt_airport_id }} &rarr; {{ $req->listing->arr_airport_id }}</div>
+                  <strong style="color: var(--accent); font-family: monospace;">{{ $req->listing->flight_number }}</strong>
+                  <div style="font-size: 11px; color: var(--muted);">{{ $req->listing->dpt_airport_id }} &rarr; {{ $req->listing->arr_airport_id }}</div>
                 @else
                   <span class="text-muted" style="font-size: 11px; font-style: italic;">Flight Deleted</span>
                 @endif
               </td>
               <td>
-                <div style="font-weight: 600; color: #1d1d1f; font-size: 13px;">{{ $req->user->name ?? 'Unknown Pilot' }}</div>
+                <div style="font-weight: 600; color: var(--ink); font-size: 13px;">{{ $req->user->name ?? 'Unknown Pilot' }}</div>
                 @if($req->discord_tag)
                   <div style="font-size: 11.5px; color: #5856d6;"><i class="fa fa-comments"></i> {{ $req->discord_tag }}</div>
                 @endif
@@ -354,7 +265,7 @@
                   {{ $req->message ?: 'No message provided.' }}
                 </div>
               </td>
-              <td style="font-size: 12px; color: #86868b;">
+              <td style="font-size: 12px; color: var(--muted);">
                 {{ $req->created_at->diffForHumans() }}
               </td>
               <td>
@@ -397,6 +308,9 @@
 
 </div>
 
+{{-- Keep Bootstrap dialogs outside the admin panel stacking context. --}}
+<div class="os-admin os-dialogs" style="display:contents" id="os-crew-dialogs">
+<div class="os-page">
 {{-- MODAL: CREATE FLIGHT PAIRING --}}
 <div class="modal fade" id="createPairingModal" tabindex="-1" role="dialog" aria-labelledby="createPairingModalLabel">
   <div class="modal-dialog modal-lg" role="document">
@@ -405,7 +319,7 @@
         @csrf
         <div class="modal-header" style="border-bottom: 1px solid rgba(0,0,0,0.06); padding: 20px 24px;">
           <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-          <h4 class="modal-title" id="createPairingModalLabel" style="font-weight: 700; color: #1d1d1f;">
+          <h4 class="modal-title" id="createPairingModalLabel" style="font-weight: 700; color: var(--ink);">
             <i class="pe-7s-plus text-primary" style="font-size: 22px; vertical-align: middle; margin-right: 6px;"></i> Create Flight Deck Pairing
           </h4>
         </div>
@@ -491,7 +405,7 @@
         </div>
         <div class="modal-footer" style="border-top: 1px solid rgba(0,0,0,0.06); padding: 16px 24px;">
           <button type="button" class="btn btn-default btn-fill" data-dismiss="modal" style="border-radius: 8px;">Cancel</button>
-          <button type="submit" class="btn btn-primary btn-fill" style="background-color: #0071e3; border: none; border-radius: 8px;">
+          <button type="submit" class="btn btn-primary btn-fill" style="background-color: var(--accent); border: none; border-radius: 8px;">
             <i class="fa fa-paper-plane"></i> Create Flight
           </button>
         </div>
@@ -545,4 +459,9 @@
     </div>
   </div>
 </div>
+</div>
+</div>
+<script>
+    document.body.appendChild(document.getElementById('os-crew-dialogs'));
+</script>
 @endsection

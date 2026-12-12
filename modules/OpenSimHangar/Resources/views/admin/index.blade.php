@@ -1,11 +1,17 @@
-@extends('admin.app')
-@section('title', 'Fleet Registry')
-@section('content')
+@extends('opensimcore::admin-layout')
+@section('title', 'Fleet registry')
+@section('os_intro')Register aircraft and manage subfleet defaults.@endsection
+@section('os_actions')
+<span class="os-tag">Next tail · {{ $nextTail }}</span>
+<a href="{{ route('opensimhangar.admin.specs.index') }}">Aircraft library</a>
+<a href="{{ route('admin.aircraft.index') }}">Core aircraft list</a>
+@endsection
+@section('os_body')
 @include('opensimhangar::style')
 @php($selectedSubfleet = $subfleets->firstWhere('id', old('subfleet_id', request('subfleet'))) ?: $subfleets->first())
 @php($firstTemplate = $templates->get(optional($selectedSubfleet)->id))
 <main class="jfr content">
-  <header class="jfr-hero"><div><span class="jfr-overline">Fleet management</span><h1>Fleet registry<span>.</span></h1><p>Add airframes with the next available registration. Keep aircraft profiles and reusable subfleet defaults alongside the core fleet.</p><div class="jfr-hero-links"><a href="{{ route('opensimhangar.admin.specs.index') }}">Aircraft library <i class="fa fa-arrow-right" aria-hidden="true"></i></a><a href="{{ route('admin.aircraft.index') }}">Core aircraft list <i class="fa fa-arrow-right" aria-hidden="true"></i></a></div></div><div class="jfr-hero-tail"><small>Next suggested tail</small><strong>{{ $nextTail }}</strong><span>Reserved when you save</span></div></header>
+
   @if(session('success'))<div class="jfr-feedback" role="status">{{ session('success') }}</div>@endif
   @if($errors->any())<div class="jfr-errors" role="alert"><strong>Please review these fields:</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
   <div class="jfr-metrics"><div><span>Aircraft</span><strong>{{ number_format($total) }}</strong></div><div><span>Subfleets with defaults</span><strong>{{ $templates->count() }} <small>/ {{ $subfleets->count() }}</small></strong></div><div><span>Saved aircraft profiles</span><strong>{{ $profileCount }}</strong></div></div>

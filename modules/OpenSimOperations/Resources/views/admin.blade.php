@@ -1,19 +1,20 @@
-@extends('admin.app')
-@section('title','Fleet operations')
-@section('content')
+@extends('opensimcore::admin-layout')
+@section('title', 'Fleet operations')
+@section('os_intro')Monitor scheduled jobs, maintenance and pilot points.@endsection
+@section('os_body')
 <div class="container-fluid">
-<h2>Fleet operations</h2>
+
 @if(session('status'))<div role="status" class="alert alert-info">{{ session('status') }}</div>@endif
 @if(isset($errors) && $errors->any())<div role="alert" class="alert alert-danger">{{ $errors->first() }}</div>@endif
 
-@foreach($health as $job)
-<p>{{ $job['label'] }} · {{ $job['status'] }} · {{ $job['observed_at'] ?? 'No run recorded' }} {{ $job['message'] ?? '' }}</p>
-@endforeach
-<div class="row"><section class="col-md-6">
+<div class="os-status">@foreach($health as $job)
+<div><strong>{{ $job['label'] }}</strong> <span class="os-tag {{ $job['status']==='Succeeded' ? 'os-good' : '' }}">{{ $job['status'] }}</span><small>{{ $job['observed_at'] ?? 'No run recorded' }} {{ $job['message'] ?? '' }}</small></div>
+@endforeach</div>
+<div class="os-grid"><section class="os-panel">
 <h3>Maintenance</h3>
 <form method="post" action="{{ route('opensimoperations.admin.policy') }}">@csrf
-<label><input name="auto_start" type="checkbox" value="1" @checked($auto->auto_start)> Authorize automatic work orders and airline charges</label>
-<button class="btn btn-secondary">Save policy</button></form>
+<label class="os-toggle"><input name="auto_start" type="checkbox" value="1" @checked($auto->auto_start)> Authorize automatic work orders and airline charges</label>
+<button class="btn btn-primary">Save policy</button></form>
 <details><summary>Open a work order</summary>
 <form method="post" action="{{ route('opensimoperations.admin.start') }}">@csrf
 <label class="d-block">Aircraft<select name="aircraft" class="form-control" required>
@@ -23,7 +24,7 @@
 @foreach($kinds as $id=>$kind)<option value="{{ $id }}">{{ $kind['name'] }} · {{ $kind['minutes'] }} min · {{ $kind['cost'] }}</option>@endforeach
 </select></label>
 <label class="d-block">Work notes<input class="form-control" name="notes"></label>
-<label><input type="checkbox" required name="confirm"> Charge the airline at the applicable subfleet rate</label>
+<label class="os-toggle"><input type="checkbox" required name="confirm"> Charge the airline at the applicable subfleet rate</label>
 <button class="btn btn-primary">Start maintenance</button>
 </form></details>
 @foreach($jobs as $job)
@@ -56,7 +57,7 @@
 <p>No open issues.</p>
 @endforelse
 {{ $defects->links() }}
-</section><section class="col-md-6">
+</section><section class="os-panel">
 <h3>Points recovery</h3>
 @forelse($pending as $item)
 <p>Pilot #{{ $item->user_id }} · {{ $item->attempts }} attempts · {{ $item->updated_at }}</p>

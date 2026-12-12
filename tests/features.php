@@ -186,6 +186,9 @@ foreach(glob(__DIR__.'/../modules/*/Resources/views') as $directory) {
         if(!str_ends_with($file,'.blade.php')) continue;
         $source=file_get_contents($file);
         verify(!preg_match('/layouts\.JetsGo|theme_helpers|jetsgo-[^\s]+\.(css|js)/',$source),'Theme dependency: '.$file);
+        if (str_contains($source,"@extends('admin.app')")) {
+            verify($file->getFilename()==='admin-layout.blade.php','Admin view bypasses shared layout: '.$file);
+        }
         token_get_all($compiler->compileString($source), TOKEN_PARSE);$views++;
     }
 }

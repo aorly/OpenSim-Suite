@@ -33,7 +33,7 @@
             <div class="acars-toolbar acars-actions">
                 <button type="button" class="btn btn-default" data-edit-rule="{{ $rule->id }}" aria-label="Edit {{ $rule->name }}">Edit</button>
                 <form method="POST" action="{{ route('opensimacars.admin.rules.toggle',$rule) }}">@csrf<input type="hidden" name="revision" value="{{ $ruleService->revision($rule) }}"><button class="btn btn-default" type="submit">{{ $rule->enabled?'Disable':'Enable' }}</button></form>
-                <form method="POST" action="{{ route('opensimacars.admin.rules.delete',$rule) }}" data-confirm="Delete this rule permanently? Export a backup first.">@csrf @method('DELETE')<input type="hidden" name="revision" value="{{ $ruleService->revision($rule) }}"><button class="btn btn-default" type="submit">Delete</button></form>
+                <form method="POST" action="{{ route('opensimacars.admin.rules.delete',$rule) }}" data-confirm="Delete this rule permanently? Export a backup first.">@csrf @method('DELETE')<input type="hidden" name="revision" value="{{ $ruleService->revision($rule) }}"><button class="btn os-remove" type="submit">Delete</button></form>
             </div>
         </article>
     @empty

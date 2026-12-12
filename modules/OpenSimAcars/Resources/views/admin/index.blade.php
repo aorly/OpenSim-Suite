@@ -1,18 +1,8 @@
-@extends('admin.app')
-
-@section('title', 'OpenSim ACARS')
-
-@section('content')
-<div class="card border-blue-bottom">
-    <div class="content">
-        <div class="header">
-            <h4 class="title">ACARS management</h4>
-            <p class="category">
-                Manage the desktop app, flight policy and airline integrations.
-            </p>
-        </div>
-
-        @if(session('status'))
+@extends('opensimcore::admin-layout')
+@section('title', 'ACARS management')
+@section('os_intro')Configure the desktop app, flight rules and airline integrations.@endsection
+@section('os_body')
+@if(session('status'))
             <div class="alert alert-success">{{ session('status') }}</div>
         @endif
         @if($errors->any())
@@ -27,9 +17,6 @@
                 </form>
             </div>
         @endif
-    </div>
-</div>
-
 <div id="acars-management">
     <nav class="acars-section-nav" aria-label="ACARS settings">
         <a href="#overview" data-acars-section="overview">Overview</a>
