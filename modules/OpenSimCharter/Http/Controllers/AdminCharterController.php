@@ -1,6 +1,7 @@
 <?php
 namespace Modules\OpenSimCharter\Http\Controllers;
 use App\Contracts\Controller;
+use Modules\OpenSimCharter\Services\RunwayCsv;
 use App\Models\Aircraft;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -9,11 +10,27 @@ use Modules\OpenSimCharter\Services\{CharterPolicyService,CharterManagementServi
 class AdminCharterController extends Controller
 {
     public function __construct(private readonly CharterPolicyService $policies){}
-    public function runways()
+    public function runways(Request $request)
     {
+        $request->validate(['airport'=>'nullable|alpha_num|max:4']);
+        $airport=strtoupper((string)$request->input('airport'));
         return view('opensimcharter::admin.runways',[
-            'rows'=>DB::table('opensim_charter_runways')->orderBy('airport_id')->orderBy('designator')->paginate(40),
+            'airport'=>$airport,
+            'rows'=>DB::table('opensim_charter_runways')->when($airport!=='',fn($q)=>$q->where('airport_id','like',$airport.'%'))
+                ->when($request->boolean('review'),fn($q)=>$q->where('surface','UNKNOWN'))
+                ->orderBy('airport_id')->orderBy('designator')->paginate(40)->withQueryString(),
         ]);
+    }
+
+    public function importRunways(Request $request,RunwayCsv $csv)
+    {
+        $this->ready();
+        $request->validate(['runways'=>'required|file|max:8192']);
+        $result=$csv->import($request->file('runways')->getRealPath(),$request->user()->id);
+        return back()->with('success',sprintf(
+            '%d added for review. Skipped %d existing or repeated directions, %d unknown airports and %d invalid rows.',
+            $result['added'],$result['existing'],$result['unmatched'],$result['invalid']
+        ));
     }
 
     public function saveRunway(Request $request)

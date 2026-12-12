@@ -62,6 +62,7 @@ class OpenSimCharterServiceProvider extends ServiceProvider
         $c=\Modules\OpenSimCharter\Http\Controllers\AdminCharterController::class;
         Route::middleware(['web','auth','role:admin'])->prefix('admin/charters')->name('opensimcharter.manage.')->group(function()use($c){
             Route::get('/runways',[$c,'runways'])->name('runways');
+            Route::post('/runways/import',[$c,'importRunways'])->middleware('throttle:6,1')->name('runways.import');
             Route::post('/runways',[$c,'saveRunway'])->name('runways.save');
             Route::get('/',[$c,'index'])->name('index');Route::post('/install',[$c,'install'])->name('install');
             Route::get('/create',[$c,'create'])->name('create');Route::post('/missions',[$c,'store'])->name('store');
