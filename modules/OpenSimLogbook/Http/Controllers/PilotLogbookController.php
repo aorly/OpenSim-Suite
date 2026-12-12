@@ -26,7 +26,7 @@ class PilotLogbookController extends Controller
         $preview = $request->boolean('preview_data') && $request->expectsJson();
         $recent = $preview && $request->query('history') === 'submissions';
         $reviewStates = ['pending' => PirepState::PENDING, 'accepted' => PirepState::ACCEPTED, 'rejected' => PirepState::REJECTED];
-        $points = $registry->resolve('points.history');
+        $points = $registry->resolve('points.history') ?? $registry->resolve('pilot.points');
         abort_if($preview && $request->filled('user_id'), 403);
         validator($request->query(), [
             'search' => 'nullable|string|max:100', 'aircraft' => 'nullable|string|max:24',

@@ -1,0 +1,19 @@
+{
+  "name": "OpenSimChallenges",
+  "alias": "opensimchallenges",
+  "description": "OpenSimChallenges for stock phpVMS",
+  "keywords": [
+    "opensim",
+    "phpvms"
+  ],
+  "active": 1,
+  "order": 25,
+  "providers": [
+    "Modules\\OpenSimChallenges\\Providers\\OpenSimChallengesServiceProvider"
+  ],
+  "aliases": {},
+  "files": [],
+  "requires": [
+    "OpenSimCore"
+  ]
+}

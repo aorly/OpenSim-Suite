@@ -1,0 +1,19 @@
+{
+  "name": "OpenSimAcars",
+  "alias": "opensimacars",
+  "description": "OpenSimAcars for stock phpVMS",
+  "keywords": [
+    "opensim",
+    "phpvms"
+  ],
+  "active": 1,
+  "order": 25,
+  "providers": [
+    "Modules\\OpenSimAcars\\Providers\\OpenSimAcarsServiceProvider"
+  ],
+  "aliases": {},
+  "files": [],
+  "requires": [
+    "OpenSimCore"
+  ]
+}

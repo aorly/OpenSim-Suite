@@ -4,7 +4,7 @@
 $stock = $argv[1] ?? throw new RuntimeException('Pass stock phpVMS root');
 require $stock.'/vendor/autoload.php';
 $only = $argv[2] ?? null;
-if ($only) verify(in_array($only,['OpenSimDeadhead','OpenSimReposition','OpenSimCharter'],true),'Unexpected isolation target');
+if ($only) verify(in_array($only,['OpenSimDeadhead','OpenSimReposition','OpenSimCharter','OpenSimAcars','OpenSimChallenges','OpenSimOperations'],true),'Unexpected isolation target');
 spl_autoload_register(function($class) use ($only) {
     if ($only && str_starts_with($class,'Modules\\') && !in_array(explode('\\',$class)[1],['OpenSimCore',$only],true)) return;
     if(str_starts_with($class, 'Modules\\OpenSim')) {
@@ -46,11 +46,17 @@ foreach([
     Modules\OpenSimCharter\Providers\OpenSimCharterServiceProvider::class,
     Modules\OpenSimAtlas\Providers\PilotPassportServiceProvider::class,
     Modules\OpenSimLogbook\Providers\PilotLogbookServiceProvider::class,
+    Modules\OpenSimChallenges\Providers\OpenSimChallengesServiceProvider::class,
+    Modules\OpenSimOperations\Providers\OpenSimOperationsServiceProvider::class,
+    Modules\OpenSimAcars\Providers\OpenSimAcarsServiceProvider::class,
     Modules\OpenSimCabin\Providers\PaxExperienceServiceProvider::class,
 ] as $provider) {
     if ($only && str_starts_with($provider,'Modules\\') && !in_array(explode('\\',$provider)[1],['OpenSimCore',$only],true)) continue;
     $app->register($provider);
 }
+config(['phpvms.airport_lookup'=>App\Services\AirportLookup\VaCentralLookup::class,
+    'phpvms.metar_lookup'=>App\Services\Metar\AviationWeather::class]);
+$app->register(App\Providers\BindServiceProviders::class);
 $app->boot();
 verify(app('view')->exists('app') && app('view')->exists('admin.app'), 'Stock frontend and admin layouts resolve');
 verify(Illuminate\Support\Facades\Schema::getTableListing()===[], 'Provider boot must not create tables');
@@ -61,11 +67,11 @@ foreach(glob(__DIR__.'/../modules/*/Database/migrations/*.php') as $path) {
 }
 if ($only) {
     $available=app(Modules\OpenSimCore\Services\CapabilityRegistry::class)->available();
-    verify(array_values($available)===[$only],'Only one capability installed');
+    verify(array_unique(array_values($available))===[$only],'Only one capability installed');
     $routes=0;
     foreach ($app['router']->getRoutes() as $route) {
         if (!str_contains($route->getActionName(),$only)) continue;
-        verify(in_array('auth',$route->gatherMiddleware()),'Missing auth');
+        verify(in_array(str_starts_with($route->uri(),'api/') ? 'api.auth' : 'auth',$route->gatherMiddleware()),'Missing auth');
         if(str_starts_with($route->uri(),'admin/')) verify(in_array('role:admin',$route->gatherMiddleware()),'Missing admin guard');
         [$controller,$method]=explode('@',$route->getActionName());
         verify(is_callable([app($controller),$method]),'Unresolved controller');
@@ -89,12 +95,12 @@ Illuminate\Support\Facades\Schema::create('pirep_field_values',function($t){$t->
 foreach($app['router']->getRoutes() as $route) {
     $action=$route->getActionName();
     if(!str_contains($action,'OpenSim')) continue;
-    verify(in_array('auth',$route->gatherMiddleware()),'Route must require login: '.$route->uri());
+    verify(in_array(str_starts_with($route->uri(),'api/') ? 'api.auth' : 'auth',$route->gatherMiddleware()),'Route must require login: '.$route->uri());
     if(preg_match('/destroy|cancel|accept|submit|store|update|purge/i',$action)) {
         verify(!in_array('GET',$route->methods()),'Mutation over GET: '.$action);
     }
 }
-verify(count(app(Modules\OpenSimCore\Services\CapabilityRegistry::class)->available())===13,'Thirteen capabilities registered');
+verify(count(app(Modules\OpenSimCore\Services\CapabilityRegistry::class)->available())===17,'Seventeen capability bindings registered');
 $app->instance('modules',new class {
     public function find($name){return $name==='SharedCockpit' ? new class {public function isEnabled(){return true;}} : null;}
 });
@@ -148,11 +154,17 @@ verify($review->pax_count===null && $review->cargo_weight===null,'Missing load i
 Illuminate\Support\Facades\Auth::setUser($guest);
 try{(new Modules\OpenSimCabin\Http\Controllers\PaxExperienceController)->apiFlight($report->id);throw new LogicException('Other pilot report disclosed');}catch(Symfony\Component\HttpKernel\Exception\HttpException $expected){verify($expected->getStatusCode()===403,'Other pilot report denied');}
 
+// Also exercise the optional logbook without a points provider.
+$registryClass=Modules\OpenSimCore\Services\CapabilityRegistry::class;
+$allCapabilities=app($registryClass);
+$app->instance($registryClass,new $registryClass);
 require __DIR__.'/pilot-history.php';
+$app->instance($registryClass,$allCapabilities);
 require __DIR__.'/fleet-dispatch.php';
 require __DIR__.'/ground-load.php';
 require __DIR__.'/operations.php';
 require __DIR__.'/travel.php';
+require __DIR__.'/suite.php';
 
 $compiler=$app['blade.compiler'];$views=0;
 foreach(glob(__DIR__.'/../modules/*/Resources/views') as $directory) {

@@ -10,9 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def build(output, full=False, module='OpenSimCore'):
     catalogue = json.loads((ROOT / 'suite.json').read_text())
-    if full:
-        raise ValueError('Full suite release blocked: remaining modules have not passed migration acceptance.')
-    allowed = {'OpenSimCore', 'OpenSimCrewlink', 'OpenSimAcademy', 'OpenSimCabin', 'OpenSimLogbook', 'OpenSimAtlas', 'OpenSimStandplan', 'OpenSimLoadsheet', 'OpenSimHangar', 'OpenSimRoster', 'OpenSimDispatch', 'OpenSimDeadhead', 'OpenSimReposition', 'OpenSimCharter'}
+    allowed = {'OpenSimCore', 'OpenSimCrewlink', 'OpenSimAcademy', 'OpenSimCabin', 'OpenSimLogbook', 'OpenSimAtlas', 'OpenSimStandplan', 'OpenSimLoadsheet', 'OpenSimHangar', 'OpenSimRoster', 'OpenSimDispatch', 'OpenSimDeadhead', 'OpenSimReposition', 'OpenSimCharter', 'OpenSimOperations', 'OpenSimChallenges', 'OpenSimAcars'}
     if module not in allowed:
         raise ValueError('Module is not in the reviewed development package allowlist.')
     packaged_catalogue = json.loads((ROOT / 'modules/OpenSimCore/Config/catalogue.json').read_text())
@@ -20,16 +18,26 @@ def build(output, full=False, module='OpenSimCore'):
         raise ValueError('Package catalogue differs from the suite manifest.')
     if output.exists():
         raise ValueError('Choose a new output file; existing artifacts are not overwritten.')
+    selection = [module]
+    if full:
+        selection = ['OpenSimCore'] + [item.get('module') for item in catalogue['modules']]
+        if (set(selection) != allowed or len(selection) != len(allowed) or
+                any(item['stage'] != 'ported-integration-tested' for item in catalogue['modules'])):
+            raise ValueError('Unreviewed or incomplete module inventory.')
     files = {}
-    for path in sorted((ROOT / 'modules' / module).rglob('*')):
-        if not path.is_file():
-            continue
-        if path.is_symlink() or path.suffix not in {'.php', '.json'}:
-            raise ValueError('Unexpected packaged file: ' + path.name)
-        content = path.read_bytes()
-        if b'Modules\\AiracManager' in content or b'navigraph.sqlite' in content.lower():
-            raise ValueError('Excluded navigation integration in package.')
-        files[path.relative_to(ROOT / 'modules').as_posix()] = content
+    for name in selection:
+        directory = ROOT / 'modules' / name
+        if directory.is_symlink() or not (directory / 'module.json').is_file():
+            raise ValueError('Missing or linked module directory: ' + name)
+        for path in sorted(directory.rglob('*')):
+            if not path.is_file():
+                continue
+            if path.is_symlink() or path.suffix not in {'.php', '.json'}:
+                raise ValueError('Unexpected packaged file: ' + path.name)
+            content = path.read_bytes()
+            if b'Modules\\AiracManager' in content or b'navigraph.sqlite' in content.lower():
+                raise ValueError('Excluded navigation integration in package.')
+            files[path.relative_to(ROOT / 'modules').as_posix()] = content
     output.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(output, 'x', zipfile.ZIP_DEFLATED) as archive:
         for name, content in files.items():
@@ -37,6 +45,9 @@ def build(output, full=False, module='OpenSimCore'):
     with zipfile.ZipFile(output) as archive:
         assert archive.testzip() is None
         assert all(archive.read(name) == content for name, content in files.items())
+    if full:
+        return {'status':'development-suite', 'modules':len(selection), 'files':len(files),
+                'sha256':hashlib.sha256(output.read_bytes()).hexdigest()}
     return {'status': 'foundation-only' if module == 'OpenSimCore' else 'development-port', 'module': module, 'files': len(files),
             'sha256': hashlib.sha256(output.read_bytes()).hexdigest()}
 

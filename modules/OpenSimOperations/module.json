@@ -1,0 +1,19 @@
+{
+  "name": "OpenSimOperations",
+  "alias": "opensimoperations",
+  "description": "OpenSimOperations for stock phpVMS",
+  "keywords": [
+    "opensim",
+    "phpvms"
+  ],
+  "active": 1,
+  "order": 25,
+  "providers": [
+    "Modules\\OpenSimOperations\\Providers\\OpenSimOperationsServiceProvider"
+  ],
+  "aliases": {},
+  "files": [],
+  "requires": [
+    "OpenSimCore"
+  ]
+}

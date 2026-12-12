@@ -24,7 +24,7 @@
       "id": "operations",
       "name": "OpenSim Operations",
       "legacy_id": "JetsGoTheme",
-      "stage": "migration-required",
+      "stage": "ported-integration-tested",
       "legacy_dependencies": {
         "required": [],
         "optional": [
@@ -38,7 +38,13 @@
       "target_dependencies": [
         "OpenSimCore"
       ],
-      "migration_note": "Extract points, maintenance and operations from theme; retain visual theme as an optional adapter."
+      "migration_note": "Points, work orders, defects and hourly automation extracted from the theme.",
+      "module": "OpenSimOperations",
+      "acceptance_pending": [
+        "Clean stock HTTP and MySQL installation",
+        "Existing production schema upgrade",
+        "Visual verification with default theme"
+      ]
     },
     {
       "id": "roster",
@@ -217,7 +223,7 @@
       "id": "challenges",
       "name": "OpenSim Challenges",
       "legacy_id": "VAEvents",
-      "stage": "migration-required",
+      "stage": "ported-integration-tested",
       "legacy_dependencies": {
         "required": [],
         "optional": [
@@ -227,7 +233,14 @@
       },
       "target_dependencies": [
         "OpenSimCore"
-      ]
+      ],
+      "module": "OpenSimChallenges",
+      "acceptance_pending": [
+        "Clean stock HTTP and MySQL installation",
+        "Existing production schema upgrade",
+        "Visual verification with default theme"
+      ],
+      "migration_note": "Ordered tours, group flights and count or time targets. Review granted awards manually after reversal."
     },
     {
       "id": "crewlink",
@@ -330,14 +343,21 @@
       "id": "acars",
       "name": "OpenSim ACARS",
       "legacy_id": "JetsGoAcars",
-      "stage": "migration-required",
+      "stage": "ported-integration-tested",
       "legacy_dependencies": {
         "required": [],
         "optional": []
       },
       "target_dependencies": [
         "OpenSimCore"
-      ]
+      ],
+      "module": "OpenSimAcars",
+      "acceptance_pending": [
+        "Clean stock HTTP and MySQL installation",
+        "Existing production schema upgrade",
+        "Visual verification with default theme"
+      ],
+      "migration_note": "Preserves desktop API paths and tables. Excludes the standalone updater and hosted navigation integration. Test desktop tracking before rollout."
     }
   ],
   "foundation": {

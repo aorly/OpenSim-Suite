@@ -11,7 +11,7 @@
       "id": "operations",
       "name": "OpenSim Operations",
       "legacy_id": "JetsGoTheme",
-      "stage": "migration-required",
+      "stage": "ported-integration-tested",
       "legacy_dependencies": {
         "required": [],
         "optional": [
@@ -25,7 +25,13 @@
       "target_dependencies": [
         "OpenSimCore"
       ],
-      "migration_note": "Extract points, maintenance and operations from theme; retain visual theme as an optional adapter.",
+      "migration_note": "Points, work orders, defects and hourly automation extracted from the theme.",
+      "module": "OpenSimOperations",
+      "acceptance_pending": [
+        "Clean stock HTTP and MySQL installation",
+        "Existing production schema upgrade",
+        "Visual verification with default theme"
+      ],
       "source_files": 111,
       "source_fingerprint": "40eb6bd36c89406b854e369fe82e83e21f1f59850b8792eea2cccd45ea494e31",
       "detected_modules": [
@@ -2239,7 +2245,7 @@
       "id": "challenges",
       "name": "OpenSim Challenges",
       "legacy_id": "VAEvents",
-      "stage": "migration-required",
+      "stage": "ported-integration-tested",
       "legacy_dependencies": {
         "required": [],
         "optional": [
@@ -2250,6 +2256,13 @@
       "target_dependencies": [
         "OpenSimCore"
       ],
+      "module": "OpenSimChallenges",
+      "acceptance_pending": [
+        "Clean stock HTTP and MySQL installation",
+        "Existing production schema upgrade",
+        "Visual verification with default theme"
+      ],
+      "migration_note": "Ordered tours, group flights and count or time targets. Review granted awards manually after reversal.",
       "source_files": 17,
       "source_fingerprint": "e27fad2011ebad6efeda84b34ea178401384df9e7599af9ee26c6dc0506a35e4",
       "detected_modules": [
@@ -2554,7 +2567,7 @@
       "id": "acars",
       "name": "OpenSim ACARS",
       "legacy_id": "JetsGoAcars",
-      "stage": "migration-required",
+      "stage": "ported-integration-tested",
       "legacy_dependencies": {
         "required": [],
         "optional": []
@@ -2562,6 +2575,13 @@
       "target_dependencies": [
         "OpenSimCore"
       ],
+      "module": "OpenSimAcars",
+      "acceptance_pending": [
+        "Clean stock HTTP and MySQL installation",
+        "Existing production schema upgrade",
+        "Visual verification with default theme"
+      ],
+      "migration_note": "Preserves desktop API paths and tables. Excludes the standalone updater and hosted navigation integration. Test desktop tracking before rollout.",
       "source_files": 51,
       "source_fingerprint": "a04c7a0f21e665a39e42cb54454696bbf99e663971fecf4cb3e0c3b9d9d5e983",
       "detected_modules": [

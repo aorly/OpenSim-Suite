@@ -22,16 +22,18 @@ class PackagingTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 builder.build(target)
 
-    def test_incomplete_suite_cannot_release(self):
+    def test_complete_development_bundle(self):
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory) / 'suite.zip'
-            with self.assertRaises(ValueError):
-                builder.build(target, full=True)
-            self.assertFalse(target.exists())
+            result = builder.build(target, full=True)
+            self.assertEqual('development-suite', result['status'])
+            with zipfile.ZipFile(target) as archive:
+                self.assertEqual(17, sum(n.endswith('/module.json') for n in archive.namelist()))
+                self.assertFalse(any('AiracManager/' in n or n.endswith(('.sqlite','.db','.env')) for n in archive.namelist()))
 
     def test_feature_packages_and_path_guard(self):
         with tempfile.TemporaryDirectory() as directory:
-            for name in ['OpenSimCrewlink','OpenSimAcademy','OpenSimCabin','OpenSimLogbook','OpenSimAtlas', 'OpenSimStandplan', 'OpenSimLoadsheet', 'OpenSimHangar', 'OpenSimRoster', 'OpenSimDispatch', 'OpenSimDeadhead', 'OpenSimReposition', 'OpenSimCharter']:
+            for name in ['OpenSimCrewlink','OpenSimAcademy','OpenSimCabin','OpenSimLogbook','OpenSimAtlas', 'OpenSimStandplan', 'OpenSimLoadsheet', 'OpenSimHangar', 'OpenSimRoster', 'OpenSimDispatch', 'OpenSimDeadhead', 'OpenSimReposition', 'OpenSimCharter', 'OpenSimOperations', 'OpenSimChallenges', 'OpenSimAcars']:
                 target=Path(directory)/(name+'.zip')
                 result=builder.build(target,module=name)
                 self.assertEqual('development-port',result['status'])
