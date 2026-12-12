@@ -45,6 +45,7 @@ class SuiteController extends Controller
         $catalogue = json_decode(file_get_contents(__DIR__.'/../../Config/catalogue.json'), true, 512, JSON_THROW_ON_ERROR);
         return view('opensimcore::index', ['catalogue' => $catalogue,
             'modules' => $health->inspect($catalogue, fn ($name) => app('modules')->find($name)),
+            'integrations' => $health->integrations($registry),
             'capabilities' => $registry->available(), 'airportCapabilities' => $airports->capabilities()]);
     }
 }

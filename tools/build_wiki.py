@@ -42,6 +42,10 @@ def main(out):
     features = {item["module"]: item for item in catalog["modules"]}
     if set(features) | {"OpenSimCore"} != set(summaries):
         raise ValueError("Update the module descriptions in README.md")
+    guide, rest = guide.split("### Optional integrations", 1)
+    optional, travel = rest.split("### Travel and charters", 1)
+    add("Optional-integrations", optional)
+    guide += link("Optional integrations", "Optional-integrations") + "\n\n### Travel and charters" + travel
     add("Installation", f"""
 ## Install on stock phpVMS 7.0.13
 
@@ -142,7 +146,7 @@ Browse the full template source by module. The final row contains test fixtures.
 Revision [{rev[:8]}]({REPO}/commit/{rev})
 
 """ + "\n".join(rows))
-    nav = [("Home","OpenSim Suite"), ("Installation","Installation and configuration"), ("Migration","Migration checklist"), ("Architecture","Architecture and scenery"), ("Blade","Blade library"), ("Development","Build and test"), ("Stock-tests","Stock installation results")]
+    nav = [("Home","OpenSim Suite"), ("Installation","Installation and configuration"), ("Optional-integrations","Optional integrations"), ("Migration","Migration checklist"), ("Architecture","Architecture and scenery"), ("Blade","Blade library"), ("Development","Build and test"), ("Stock-tests","Stock installation results")]
     add("_Sidebar","\n".join("- "+link(label,page) for page,label in nav))
     add("Home", table.split("| Module |")[0] + "\n" + pages["_Sidebar"].split("\n",1)[1] + "\n## Module guides and source\n\n" + "\n".join(rows[:-1]) + f"\n\n[Source repository]({REPO})")
     for page, body in pages.items():

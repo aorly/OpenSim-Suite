@@ -7,6 +7,11 @@ use App\Models\Enums\PirepState;
 
 $hub=app(Modules\OpenSimCore\Http\Controllers\SuiteController::class)->pilot()->render();
 verify(substr_count($hub,'list-group-item-action')===16,'All enabled pilot tools are reachable through one menu');
+$registry=app(Modules\OpenSimCore\Services\CapabilityRegistry::class);
+$connections=app(Modules\OpenSimCore\Services\DependencyHealth::class)->integrations($registry);
+verify(count($connections)===8 && !array_filter($connections,fn($row)=>$row['missing']), 'All eight optional integrations registered');
+$html=view('opensimcore::index',['integrations'=>$connections,'capabilities'=>$registry->available(),'airportCapabilities'=>[],'modules'=>[]])->render();
+verify(substr_count($html,'Connected')===8,'Admin connection overview');
 $rules=app(Modules\OpenSimAcars\Services\AcarsRuleService::class);
 verify($rules->seedMissing()>0 && $rules->seedMissing()===0,'Seed ACARS rules exactly once');
 DB::table('jgo_acars_rules')->where('id',1)->update(['enabled'=>true]);
@@ -34,6 +39,8 @@ verify(DB::table('event_registrations')->value('progress_percent')===100 && DB::
 $points=app(PilotPointsService::class);
 $points->syncUser(1);
 verify(DB::table('jetsgo_pilot_points')->where('award_key','event-complete:'.$id)->whereNull('revoked_at')->exists(),'Challenge points');
+$history=$registry->resolve('points.history')->totalsForPireps(1,['roster-pirep']);
+verify($history->get('roster-pirep')>0,'Logbook includes accepted flight points');
 DB::table('pireps')->where('id','roster-pirep')->update(['state'=>PirepState::REJECTED]);
 $challenge->refresh(1);
 verify(DB::table('event_registrations')->value('progress_percent')===0,'Reversed credit');

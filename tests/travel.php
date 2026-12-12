@@ -17,7 +17,6 @@ Schema::table('users',fn($t)=>$t->timestamps());
 config(['phpvms.internal_units.fuel'=>'lbs']);
 Schema::table('aircraft',fn($t)=>$t->timestamp('landing_time')->nullable());
 Bid::query()->delete();
-Schema::create('simbrief',function($t){$t->increments('id');$t->integer('aircraft_id');$t->string('pirep_id')->nullable();});
 Schema::create('journals',function($t){
     $t->increments('id');$t->string('currency');$t->integer('balance')->default(0);$t->morphs('morphed');$t->timestamps();
 });
@@ -48,6 +47,11 @@ $foreign=clone $pilot;
 $foreign->id=2;
 try { $jump->confirm($foreign,$fare); throw new LogicException('Other pilot used fare'); }
 catch (Symfony\Component\HttpKernel\Exception\HttpException $e) { verify($e->getStatusCode()===404,'Foreign quote concealed'); }
+DB::statement("CREATE TRIGGER reject_points BEFORE INSERT ON jetsgo_point_spends BEGIN SELECT RAISE(ABORT,'points offline'); END");
+try { $jump->confirm($pilot,$fare); throw new LogicException('Failed points write allowed movement'); }
+catch (Illuminate\Database\QueryException $e) { verify(str_contains($e->getMessage(),'points offline'),'Expected points write failure'); }
+DB::statement('DROP TRIGGER reject_points');
+verify($pilot->fresh()->curr_airport_id==='EGLL' && DB::table('journal_transactions')->count()===1,'Points failure rolls back travel');
 $receipt=$jump->confirm($pilot,$fare);
 verify($receipt->id===$jump->confirm($pilot,$fare)->id && $pilot->fresh()->curr_airport_id==='LFPG','Jumpseat retries');
 DB::table('jetsgo_transfer_settings')->where('key','policy')->update(['value'=>json_encode(['pricing_mode'=>'fixed','fixed_amount_minor'=>1250])]);
@@ -62,6 +66,15 @@ DB::table('jetsgo_transfer_settings')->where('key','policy')->update(['value'=>j
 $transfer=$move->confirm($pilot,$quote);
 verify($transfer->id===$move->confirm($pilot,$quote)->id && $plane->fresh()->airport_id==='LFPG','Transfer retries');
 verify(DB::table('journal_transactions')->count()===5 && DB::table('journals')->sum('balance')===500000,'Paired ledger entries');
+verify($registry->resolve('fleet.registry')->referenceMtowKg('a320')===78000.0,'Hangar reference in kg');
+verify($receipt->fresh()->points_synced_at && $transfer->fresh()->points_synced_at, 'Travel points synced');
+$jump->retryPoints();
+$move->retryPoints();
+verify(DB::table('jetsgo_point_spends')->count()===2, 'One spend per movement');
+verify((int)DB::table('jetsgo_pilot_points')->whereIn('category',['jumpseat','aircraft_transfer'])->whereNull('revoked_at')->sum('points')===-45,'Both travel costs posted once');
+$app->instance(CapabilityRegistry::class, new CapabilityRegistry);
+verify($jump->pointsCost()===0, 'No points required without Operations');
+$app->instance(CapabilityRegistry::class, $registry);
 echo "PASS paid travel, credit failure rollback, availability and retry protection.\n";
 
 Route::get('/dashboard',fn()=>null)->name('frontend.dashboard.index');
@@ -69,6 +82,12 @@ $app['router']->getRoutes()->refreshNameLookups();
 $board=app(Modules\OpenSimCharter\Http\Controllers\BoardController::class);
 $admin=app(Modules\OpenSimCharter\Http\Controllers\AdminCharterController::class);
 $screen=app(CharterRunwayService::class);
+DB::table('jetsgo_fleet_profiles')->where('aircraft_id',$plane->id)->update(['seats'=>85]);
+verify(\Modules\OpenSimCharter\Services\CharterValidationService::limits($plane)['seats']===85, 'Charter uses Hangar cabin limit');
+$app->instance(CapabilityRegistry::class,new CapabilityRegistry);
+verify(\Modules\OpenSimCharter\Services\CharterValidationService::limits($plane)['seats']===120, 'Charter uses stock fare without Hangar');
+$app->instance(CapabilityRegistry::class,$registry);
+DB::table('jetsgo_fleet_profiles')->where('aircraft_id',$plane->id)->update(['seats'=>120]);
 $plane->refresh();
 verify($screen->issues($plane,'LFPG','EGLL')!==[],'Missing runway data blocks publication');
 foreach (['EGLL','LFPG'] as $airport) {

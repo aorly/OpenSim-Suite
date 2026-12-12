@@ -34,6 +34,23 @@ Install the updated Core first and apply migrations before opening the new pages
 
 My assignments uses eligible scheduled flights operating on the issue date. The roster links to the stock flight details page for booking. A private free-route booking cannot earn credit for a scheduled assignment. Completion and reversal run on report events and hourly recovery. Bonus points depend on OpenSimOperations. Free Route Dispatch uses phpVMS airport records only. It opens SimBrief preparation when configured and falls back to My bookings. Gates and loads are optional.
 
+### Optional integrations
+
+Install the matching Core and feature versions together. Enable the partners you need and run their migrations. Go to **Admin → OpenSim Suite → Optional integrations** at `/admin/opensim`. Connected means the modules registered their services. It does not certify the availability of aircraft data, completed bookings or a working scheduler.
+
+| Feature | Optional partner | Benefit |
+| --- | --- | --- |
+| Loadsheet | Hangar | Warn when a load exceeds the configured cabin size |
+| Loadsheet | Standplan | Show the pilot's gate pair alongside the booking |
+| Charter | Hangar | Cap passenger capacity by configured seats and use reference weight when stock weight is missing |
+| Deadhead | Operations | Apply jumpseat points costs |
+| Reposition | Operations | Apply aircraft transfer points costs |
+| Roster | Operations | Reconcile assignment points on completion and reversal |
+| Challenges | Operations | Reconcile event points when progress changes |
+| Logbook | Operations | Show points per accepted report |
+
+Travel records its points event in the same transaction as the journal and movement. Operations reconciles after commit. Keep phpVMS hourly tasks running for retries. Trips taken without an active points connection are excluded from later deductions. Before updating, review older unsynced receipts with no recorded points event separately.
+
 ### Travel and charters
 
 Install the matching Core before updating Dispatch or installing any of these three modules. Disable the corresponding legacy provider first. Each new module requires only Core. Apply the migrations before serving requests. Configure tariffs in JumpSeat Travel and Aircraft Transfers. Paid movements require funded pilot and airline journals in the configured currency. For new fleets without accepted fuel records, choose a fixed or free transfer policy. Quotes last five minutes. Each successful confirmation records one movement and its payment references. Install OpenSimOperations to enable points.
@@ -58,6 +75,7 @@ Run these commands from this repository, with the original airline source and a 
 python tools/audit.py --repo PATH_TO_AIRLINE_SOURCE --stock PATH_TO_STOCK_PHPVMS --output compatibility.json
 php tests/core.php PATH_TO_STOCK_PHPVMS
 php tests/features.php PATH_TO_STOCK_PHPVMS
+php tests/integrations.php PATH_TO_STOCK_PHPVMS
 php tests/features.php PATH_TO_STOCK_PHPVMS OpenSimDeadhead
 php tests/features.php PATH_TO_STOCK_PHPVMS OpenSimReposition
 php tests/features.php PATH_TO_STOCK_PHPVMS OpenSimCharter

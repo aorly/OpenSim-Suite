@@ -3,7 +3,29 @@
 @section('content')
 <section class="card"><div class="card-body">
     <h1>OpenSim Suite</h1>
-    <p>Migration workspace for standard phpVMS. This foundation does not activate or replace existing modules.</p>
+    <h2>Optional integrations</h2>
+    <p>Connections activate when both modules register their services. Each feature can run with Core alone.</p>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>Feature</th><th>Partner</th><th>Benefit</th><th>Connection</th></tr></thead>
+            <tbody>
+            @foreach($integrations as $row)
+                <tr>
+                    <th scope="row">{{ $row['feature'] }}</th>
+                    <td>{{ $row['partner'] }}</td>
+                    <td>{{ $row['description'] }}</td>
+                    <td>
+                        @if($row['missing'])
+                            <span class="text-muted">Optional · Enable or update {{ implode(' and ', $row['missing']) }}</span>
+                        @else
+                            <span class="badge bg-success">Connected</span>
+                        @endif
+                    </td>
+                </tr>
+            @endforeach
+            </tbody>
+        </table>
+    </div>
     <h2>Capabilities registered with the suite</h2>
     <ul>@forelse($capabilities as $capability => $module)<li>{{ $capability }} · {{ $module }}</li>@empty<li>No migrated feature providers registered yet.</li>@endforelse</ul>
     <h2>Airport reference</h2>

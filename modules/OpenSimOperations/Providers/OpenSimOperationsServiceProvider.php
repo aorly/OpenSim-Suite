@@ -13,6 +13,9 @@ class OpenSimOperationsServiceProvider extends ServiceProvider
         app(\Modules\OpenSimCore\Services\FeatureActivation::class)->assertNoLegacyModule('JetsGoTheme');
         app(\Modules\OpenSimCore\Services\CapabilityRegistry::class)->register('pilot.points', 'OpenSimOperations', app(PilotPointsService::class));
         app(\Modules\OpenSimCore\Services\CapabilityRegistry::class)->register('points.recovery', 'OpenSimOperations', app(\Modules\OpenSimOperations\Services\PointsRecoveryService::class));
+        $registry = app(\Modules\OpenSimCore\Services\CapabilityRegistry::class);
+        $registry->register('points.history', 'OpenSimOperations', $registry->resolve('pilot.points'));
+        $registry->register('points.travel', 'OpenSimOperations', app(\Modules\OpenSimOperations\Services\TravelPoints::class));
         $this->loadMigrationsFrom(__DIR__.'/../Database/migrations');
         $this->loadViewsFrom(__DIR__.'/../Resources/views','opensimoperations');
         Route::middleware(['web','auth'])->prefix('operations')->name('opensimoperations.')->group(function () {

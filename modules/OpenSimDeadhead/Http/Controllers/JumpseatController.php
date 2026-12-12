@@ -135,7 +135,7 @@ class JumpseatController
     }
     public function admin(JumpseatSchema $schema)
     {
-        $ready=$schema->ready();$policy=$ready?$schema->policy():JumpseatSchema::DEFAULTS;$history=$ready?JumpseatTravel::with('pilot')->latest('id')->paginate(25):null;$pending=$ready?JumpseatTravel::whereNull('points_synced_at')->count():0;
+        $ready=$schema->ready();$policy=$ready?$schema->policy():JumpseatSchema::DEFAULTS;$history=$ready?JumpseatTravel::with('pilot')->latest('id')->paginate(25):null;$pending=$ready?JumpseatTravel::whereNotNull('points_recorded_at')->whereNull('points_synced_at')->count():0;
         return view('opensimdeadhead::admin',compact('ready','policy','history','pending'));
     }
     public function install(JumpseatSchema $schema){$schema->install();flash()->success('JumpSeat settings, fare quotes and travel ledger are installed.');return redirect()->route('opensimdeadhead.admin.index');}

@@ -16,7 +16,7 @@ class TransferAdminController
         $ready = $schema->ready();
         $policy = $ready ? $schema->settings() : TransferSchema::DEFAULTS;
         $transfers = $ready ? AircraftTransfer::with('pilot')->orderByDesc('id')->paginate(25) : null;
-        $pendingPoints = $ready ? AircraftTransfer::whereNull('points_synced_at')->count() : 0;
+        $pendingPoints = $ready ? AircraftTransfer::whereNotNull('points_recorded_at')->whereNull('points_synced_at')->count() : 0;
         return view('opensimreposition::admin', compact('ready', 'policy', 'transfers', 'pendingPoints'));
     }
 

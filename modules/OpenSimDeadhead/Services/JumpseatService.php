@@ -3,7 +3,7 @@ namespace Modules\OpenSimDeadhead\Services;
 use App\Models\{Airport,User};
 use Modules\OpenSimCore\Services\{TravelLedger,CapabilityRegistry};
 use Carbon\Carbon;
-use Illuminate\Support\Facades\{DB,Schema,Log};
+use Illuminate\Support\Facades\{DB,Log};
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Modules\OpenSimDeadhead\Models\JumpseatTravel;
@@ -12,8 +12,7 @@ class JumpseatService
     public function __construct(private readonly JumpseatSchema $schema,private readonly JumpseatEligibility $eligibility,private readonly JumpseatPricing $pricing,private readonly TravelLedger $ledger){}
     public function pointsCost():int
     {
-        if(!app(CapabilityRegistry::class)->resolve('pilot.points'))return 0;
-        return Schema::hasTable('jetsgo_points_settings') ? max(0,(int)(DB::table('jetsgo_points_settings')->where('key','jumpseat_cost')->value('points')??15)) : 15;
+        return app(CapabilityRegistry::class)->resolve('points.travel')?->jumpseatCost() ?? 0;
     }
     public function fingerprint(array $policy):string{return hash('sha256',json_encode([$policy,$this->pointsCost()],JSON_THROW_ON_ERROR));}
     public function quote(User $pilot,string $destination):string
@@ -46,22 +45,39 @@ class JumpseatService
         },3);
         $this->syncPoints($travel->id);return $travel->fresh();
     }
-    private function recordPoints(JumpseatTravel $travel):void
+    private function recordPoints(JumpseatTravel $row): void
     {
-        if(!app(CapabilityRegistry::class)->resolve('pilot.points')||$travel->points_recorded_at||!Schema::hasTable('jetsgo_point_spends'))return;
-        DB::table('jetsgo_point_spends')->insertOrIgnore(['id'=>$travel->points_event_id,'user_id'=>$travel->user_id,'category'=>'jumpseat','subject_id'=>(string)$travel->id,'origin'=>$travel->origin,'destination'=>$travel->destination,'label'=>'JumpSeat #'.$travel->id.' · '.$travel->origin.' to '.$travel->destination,'occurred_at'=>$travel->completed_at,'created_at'=>now('UTC'),'updated_at'=>now('UTC')]);
-        if(!DB::table('jetsgo_point_spends')->where('id',$travel->points_event_id)->exists())throw new \RuntimeException('JumpSeat points event was not recorded.');$travel->points_recorded_at=now('UTC');
+        $points = app(CapabilityRegistry::class)->resolve('points.travel');
+        if (!$points || $row->points_recorded_at) return;
+        $points->record($row->points_event_id, (int) $row->user_id, 'jumpseat',
+            (string) $row->id, $row->origin, $row->destination,
+            'JumpSeat #'.$row->id.' · '.$row->origin.' to '.$row->destination, Carbon::parse($row->completed_at, 'UTC'));
+        $row->points_recorded_at = now('UTC');
     }
-    public function syncPoints(int $id):void
+
+    public function syncPoints(int $id): void
     {
-        try{
-            if(!app(CapabilityRegistry::class)->resolve('pilot.points')||!Schema::hasTable('jetsgo_point_spends'))return;
-            $travel=DB::transaction(function()use($id){$t=JumpseatTravel::where('id',$id)->lockForUpdate()->firstOrFail();$this->recordPoints($t);$t->save();return $t;});
-            if($travel->points_synced_at)return;
-            app(CapabilityRegistry::class)->resolve('pilot.points')->syncUser((int)$travel->user_id);
-            JumpseatTravel::where('id',$id)->update(['points_synced_at'=>now('UTC')]);
-        }catch(\Throwable $e){Log::error('JumpSeat points pending retry',['travel_id'=>$id,'exception'=>$e]);}
+        try {
+            $points = app(CapabilityRegistry::class)->resolve('points.travel');
+            if (!$points) return;
+            $row = JumpseatTravel::findOrFail($id);
+            if (!$row->points_recorded_at || $row->points_synced_at) return;
+            if ($points->sync((int) $row->user_id)) {
+                JumpseatTravel::whereKey($id)->update(['points_synced_at'=>now('UTC')]);
+            }
+        } catch (\Throwable $error) {
+            Log::error('Deadhead points pending retry', ['id'=>$id, 'exception'=>$error]);
+        }
     }
-    public function retryPoints($event=null):void{if(!app(CapabilityRegistry::class)->resolve('pilot.points') || !$this->schema->ready())return;foreach(JumpseatTravel::whereNull('points_synced_at')->orderBy('id')->limit(100)->pluck('id') as $id)$this->syncPoints((int)$id);}
+
+    public function retryPoints($event = null): void
+    {
+        if (!app(CapabilityRegistry::class)->resolve('points.travel') || !$this->schema->ready()) return;
+        // Never charge trips taken while Operations was disabled.
+        $ids = JumpseatTravel::whereNotNull('points_recorded_at')->whereNull('points_synced_at')
+            ->orderBy('id')->limit(100)->pluck('id');
+        foreach ($ids as $id) $this->syncPoints((int) $id);
+    }
+
     private function fail(string $message):never{throw ValidationException::withMessages(['destination'=>$message]);}
 }

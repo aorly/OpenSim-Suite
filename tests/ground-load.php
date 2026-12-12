@@ -39,6 +39,12 @@ verify($pair->arr_gate_text==='B2' && $stands->assign(1,1)->id===$pair->id,'Dupl
 expectUnavailable(fn()=>$stands->assign(2,2));
 $preview = $loads->plan(1,1,$input,false)['manifest'];
 verify($preview->payload_kg===9150 && !$loads->history(1)->count(),'Preview only');
+DB::table('jetsgo_fleet_profiles')->insert(['aircraft_id'=>1,'seats'=>90]);
+verify(str_contains(implode(' ', $loads->plan(1,1,$input,false)['warnings']), '90 seats'), 'Configured cabin warning');
+$app->instance(CapabilityRegistry::class, new CapabilityRegistry);
+verify(!str_contains(implode(' ', $loads->plan(1,1,$input,false)['warnings']), '90 seats'), 'Disabled Hangar ignored');
+$app->instance(CapabilityRegistry::class, $registry);
+DB::table('jetsgo_fleet_profiles')->where('aircraft_id',1)->delete();
 $saved = $loads->plan(1,1,$input,true)['manifest'];
 verify($saved->tow_kg===$saved->zfw_kg+2000 && $saved->zfw_kg>9150 && !$loads->history(2)->count(),'Server weights and ownership');
 $bids = app(PilotBookings::class)->available(1);

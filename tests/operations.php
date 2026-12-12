@@ -64,9 +64,14 @@ DB::table('pireps')->insert(['id'=>'roster-pirep','user_id'=>1,'flight_id'=>'pub
     'dpt_airport_id'=>'EGLL','arr_airport_id'=>'LPPT','flight_number'=>'123','submitted_at'=>now('UTC')]);
 $roster->reconcile(1);
 verify(DB::table('jetsgo_assignments')->value('status')==='completed','Accepted sector');
+Schema::create('simbrief',function($t){$t->increments('id');$t->integer('aircraft_id');$t->string('pirep_id')->nullable();});
+verify($registry->resolve('points.recovery')->process(1,true), 'Assignment points recovery');
+verify(DB::table('jetsgo_pilot_points')->where('category','assignment')->where('pirep_id','roster-pirep')->whereNull('revoked_at')->count()===1,'One assignment award');
 DB::table('pireps')->where('id','roster-pirep')->update(['state'=>PirepState::REJECTED]);
 $roster->hourly();
 verify(DB::table('jetsgo_assignments')->value('status')==='assigned','Reversed completion');
+verify($registry->resolve('points.recovery')->process(1,true), 'Roster reversal sync');
+verify(!DB::table('jetsgo_pilot_points')->where('category','assignment')->whereNull('revoked_at')->exists(),'Reversed roster points');
 $payload=['dpt_airport_id'=>'EGLL','arr_airport_id'=>'LFPG','aircraft_id'=>$plane->id,'flight_type'=>'C',
           'planning_minutes'=>60,'request_key'=>(string)Illuminate\Support\Str::uuid()];
 try { $dispatch->dispatch($pilot,$payload); throw new LogicException('Second bid accepted'); } catch(ValidationException $expected) {}

@@ -19,8 +19,9 @@ class CharterRunwayService
         if(!$weight && $aircraft->subfleet && (float)$aircraft->subfleet->gross_weight>0){
             $weight=(new \App\Support\Units\Mass($aircraft->subfleet->gross_weight,config('phpvms.internal_units.mass','lbs')))->toUnit('kg');
         }
-        if(!$weight && class_exists(\Modules\OpenSimHangar\Services\AircraftReference::class)){
-            $weight=\Modules\OpenSimHangar\Services\AircraftReference::operatingFigures()[$type][2]??null; // Published library figures are kg.
+        if (!$weight) {
+            $fleet = app(\Modules\OpenSimCore\Services\CapabilityRegistry::class)->resolve('fleet.registry');
+            if ($fleet && method_exists($fleet, 'referenceMtowKg')) $weight = $fleet->referenceMtowKg($type);
         }
         if(!is_numeric($weight)||!is_finite((float)$weight)||$weight<=0)return null;
         foreach((config('opensimcharter.runway_mass_bands')??$this->defaults['runway_mass_bands']) as $band)if($weight<=$band['max_kg'])return $this->validProfile($band)?$band:null;

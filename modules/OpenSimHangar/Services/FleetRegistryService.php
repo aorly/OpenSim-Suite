@@ -17,6 +17,12 @@ class FleetRegistryService
         return preg_match('/^[A-Z0-9]{1,2}$/D', $prefix) ? $prefix : 'OS';
     }
 
+    public function referenceMtowKg(string $icao): ?float
+    {
+        $kg = AircraftReference::operatingFigures()[strtoupper(trim($icao))][2] ?? null;
+        return is_numeric($kg) && $kg > 0 ? (float) $kg : null;
+    }
+
     public function seats(int $aircraft): ?int
     {
         return DB::table('jetsgo_fleet_profiles')->where('aircraft_id', $aircraft)->value('seats');

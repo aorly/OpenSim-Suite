@@ -8,7 +8,6 @@ use Modules\OpenSimCore\Services\{TravelLedger,CapabilityRegistry};
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Modules\OpenSimReposition\Models\AircraftTransfer;
@@ -84,8 +83,6 @@ class AircraftTransferService
             $aircraft->airport_id = $quote->destination;
             $aircraft->save();
 
-            // Persist the points source inside this same transaction when its table is installed.
-            // The event UUID on the transfer is a durable outbox if the optional integration is absent.
             $this->recordPointsEvent($transfer);
             $transfer->save();
             DB::table('jetsgo_transfer_quotes')->where('id', $quote->id)->update([
@@ -116,44 +113,38 @@ class AircraftTransferService
         }
     }
 
-    private function recordPointsEvent(AircraftTransfer $transfer): void
+    private function recordPointsEvent(AircraftTransfer $row): void
     {
-        if (!app(CapabilityRegistry::class)->resolve('pilot.points') || $transfer->points_recorded_at || !Schema::hasTable('jetsgo_point_spends')) return;
-        DB::table('jetsgo_point_spends')->insertOrIgnore([
-            'id' => $transfer->points_event_id, 'user_id' => $transfer->user_id, 'category' => 'aircraft_transfer',
-            'subject_id' => (string) $transfer->aircraft_id, 'origin' => $transfer->origin, 'destination' => $transfer->destination,
-            'label' => 'Aircraft transfer #'.$transfer->id.' · '.$transfer->registration.' to '.$transfer->destination,
-            'occurred_at' => $transfer->completed_at, 'created_at' => now('UTC'), 'updated_at' => now('UTC'),
-        ]);
-        if (!DB::table('jetsgo_point_spends')->where('id', $transfer->points_event_id)->exists()) {
-            throw new \RuntimeException('The transfer points event could not be persisted.');
-        }
-        $transfer->points_recorded_at = now('UTC');
+        $points = app(CapabilityRegistry::class)->resolve('points.travel');
+        if (!$points || $row->points_recorded_at) return;
+        $points->record($row->points_event_id, (int) $row->user_id, 'aircraft_transfer',
+            (string) $row->aircraft_id, $row->origin, $row->destination,
+            'Aircraft transfer #'.$row->id.' · '.$row->registration.' to '.$row->destination, Carbon::parse($row->completed_at, 'UTC'));
+        $row->points_recorded_at = now('UTC');
     }
 
-    public function syncPointsSafely(int $transferId): void
+    public function syncPointsSafely(int $id): void
     {
         try {
-            if (!app(CapabilityRegistry::class)->resolve('pilot.points')) return;
-            $transfer = AircraftTransfer::findOrFail($transferId);
-            if ($transfer->points_synced_at) return;
-            if (!Schema::hasTable('jetsgo_point_spends')) return;
-            DB::transaction(function () use ($transferId) {
-                $transfer = AircraftTransfer::where('id', $transferId)->lockForUpdate()->firstOrFail();
-                $this->recordPointsEvent($transfer);
-                $transfer->save();
-            });
-            app(CapabilityRegistry::class)->resolve('pilot.points')->syncUser((int) $transfer->user_id);
-            AircraftTransfer::where('id', $transferId)->update(['points_synced_at' => now('UTC')]);
+            $points = app(CapabilityRegistry::class)->resolve('points.travel');
+            if (!$points) return;
+            $row = AircraftTransfer::findOrFail($id);
+            if (!$row->points_recorded_at || $row->points_synced_at) return;
+            if ($points->sync((int) $row->user_id)) {
+                AircraftTransfer::whereKey($id)->update(['points_synced_at'=>now('UTC')]);
+            }
         } catch (\Throwable $error) {
-            Log::error('Aircraft transfer points sync pending retry', ['transfer_id' => $transferId, 'exception' => $error]);
+            Log::error('Reposition points pending retry', ['id'=>$id, 'exception'=>$error]);
         }
     }
 
     public function retryPoints($event = null): void
     {
-        if (!app(CapabilityRegistry::class)->resolve('pilot.points') || !$this->schema->ready()) return;
-        foreach (AircraftTransfer::whereNull('points_synced_at')->orderBy('id')->limit(50)->pluck('id') as $id) $this->syncPointsSafely((int) $id);
+        if (!app(CapabilityRegistry::class)->resolve('points.travel') || !$this->schema->ready()) return;
+        // Never charge trips taken while Operations was disabled.
+        $ids = AircraftTransfer::whereNotNull('points_recorded_at')->whereNull('points_synced_at')
+            ->orderBy('id')->limit(50)->pluck('id');
+        foreach ($ids as $id) $this->syncPointsSafely((int) $id);
     }
 
     private function fingerprint(array $policy): string
