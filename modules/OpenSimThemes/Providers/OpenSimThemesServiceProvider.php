@@ -6,6 +6,7 @@ use Illuminate\Support\ServiceProvider;
 use Modules\OpenSimCore\Services\CapabilityRegistry;
 use Modules\OpenSimThemes\Http\Controllers\ThemeController;
 use Modules\OpenSimThemes\Services\Library;
+use Modules\OpenSimThemes\Http\Controllers\PilotLifeController;
 
 class OpenSimThemesServiceProvider extends ServiceProvider
 {
@@ -18,6 +19,12 @@ class OpenSimThemesServiceProvider extends ServiceProvider
         $this->app->singleton('horizon.navigation',\Modules\OpenSimThemes\Services\Navigation::class);
         $this->loadViewsFrom(__DIR__.'/../Resources/themes/horizon','horizontemplates');
         $this->app['view']->composer('opensimthemes::navigation',\App\Http\Composers\PageLinksComposer::class);
+        if (!$this->app->routesAreCached()) {
+            Route::middleware(['web','auth'])->prefix('opensim')->group(function () {
+                Route::get('career',[PilotLifeController::class,'career'])->name('opensimthemes.career');
+                Route::get('statistics',[PilotLifeController::class,'statistics'])->name('opensimthemes.statistics');
+            });
+        }
         Route::middleware(['web','auth','role:admin'])->prefix('admin/opensim/themes')->group(function () {
             Route::get('/',[ThemeController::class,'index'])->name('opensimthemes.admin.index');
             Route::post('/',[ThemeController::class,'save'])->middleware('throttle:20,1')->name('opensimthemes.admin.save');

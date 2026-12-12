@@ -67,7 +67,17 @@
             @if(request()->routeIs('frontend.simbrief.generate','frontend.simbrief.briefing'))
                 @include('horizon-plan')
             @endif
+            @guest
+                @if(request()->is('register'))
+                    @include('horizon-join')
+                @endif
+            @endguest
             @yield('content')
+            @guest
+                @if(request()->is('register'))
+                    @include('horizon-registration')
+                @endif
+            @endguest
         </main>
         <footer class="hz-footer"><span>© {{ date('Y') }} {{ config('app.name') }}</span><span>Powered by <a href="https://phpvms.net">phpVMS</a></span></footer>
     </div>

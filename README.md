@@ -64,6 +64,14 @@ With OpenSimHangar enabled, signed-in pilots can open `/opensim/fleet` on stock 
 
 Horizon groups SimBrief aircraft by departure station, using only the choices supplied by phpVMS. The planning page previews route edits. Briefings offer route copying on supported secure connections and a format filter for long FMS lists. Flight report forms and the account editor use phpVMS fields and submission routes. For pilots viewing their own reports, the debrief uses recorded ACARS measurements and separates simulated cabin satisfaction. Missing measurements are omitted and measured zeroes are retained.
 
+**Career, activity and joining**
+
+- Open Pilot tools → Pilot career (`/opensim/career`) to see credited time, the next automatic rank threshold, permitted subfleets and earned phpVMS awards. Transferred time follows the airline setting. Manual ranks and pilots placed above their credited hours display a review notice. The page never assigns a rank.
+- Airline statistics (`/opensim/statistics`) covers 7, 30 or 90 calendar days including today in UTC. Counts use accepted reports and submission dates. The ten highest flight totals are anonymous except for the signed-in pilot. Equal totals share a position. Select a route to search the schedule.
+- OpenSimAtlas stamps expand to reveal airport links. Filter by country, ICAO or airport name. OpenSimCharter searches the open board across all pages by station, mission, route, registration or type. Assigned flights stay visible. OpenSimRoster shows monthly completion and offers a jumpseat review when available.
+- With OpenSimOperations available, OpenSimHangar shows the five most recent in-progress or completed maintenance jobs for each permitted aircraft on the current fleet page. Staff notes, costs and cancelled jobs are excluded.
+- Horizon adds a guest checklist and optional rank preview on the homepage and registration page. Choose a country explicitly. The browser's detected time zone is applied only when selected. The native registration handler, validation, captcha and approval policy remain in place. New pilots without a booking or flights see setup and fleet access links on the dashboard.
+
 **Flight operations**
 
 - Flight search maps the current results page. Time-band recommendations have a separate map for local aircraft. Direct airport connections are illustrative. Dashed sectors are free route ideas. Opening the map requests OpenStreetMap tiles and does not send the flight record to the tile service.

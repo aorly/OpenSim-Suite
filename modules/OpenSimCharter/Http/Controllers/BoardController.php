@@ -8,8 +8,23 @@ class BoardController
 {
     public function index()
     {
+        $request=request();
+        $request->validate(['from'=>'nullable|string|max:5','q'=>'nullable|string|max:64']);
+        $from=strtoupper(trim((string)$request->input('from')));
+        $query=trim((string)$request->input('q'));
+        $station=auth()->user()->curr_airport_id ?: auth()->user()->home_airport_id;
+        $board=CharterRequest::open()->with('aircraft.subfleet.fares');
+        if ($from!=='') $board->where('dpt_airport_id',$from);
+        if ($query!=='') {
+            $like='%'.$query.'%';
+            $board->where(fn($q)=>$q->where('title','like',$like)
+                ->orWhere('dpt_airport_id','like',$like)->orWhere('arr_airport_id','like',$like)
+                ->orWhereHas('aircraft',fn($a)=>$a->where(fn($fields)=>
+                    $fields->where('registration','like',$like)->orWhere('icao','like',$like))));
+        }
         return view('opensimcharter::board',[
-            'missions'=>CharterRequest::open()->with('aircraft.subfleet.fares')->orderBy('expires_at')->paginate(18),
+            'from'=>$from,'query'=>$query,'station'=>$station,
+            'missions'=>$board->orderBy('expires_at')->orderBy('id')->paginate(18)->withQueryString(),
             'mine'=>CharterRequest::where('accepted_by_user_id',auth()->id())->whereIn('status',['accepted','flying'])->get(),
         ]);
     }

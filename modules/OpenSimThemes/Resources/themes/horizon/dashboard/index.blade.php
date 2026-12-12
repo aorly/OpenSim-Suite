@@ -25,6 +25,18 @@
             <a class="hz-bids" href="{{ route('frontend.flights.bids') }}">My bids</a>
         </div>
     </section>
+    @if(app('router')->has('opensimthemes.career'))
+        @if(!$user->flights && !$nextLeg)
+            <section class="hz-panel mb-3">
+                <h2>Before your first flight</h2>
+                <ol class="mb-0">
+                    <li>@if(app('router')->has('opensimacars.download'))<a href="{{ route('opensimacars.download') }}">Set up ACARS</a>@else Review tracking requirements with your airline @endif</li>
+                    <li><a href="{{ route('opensimthemes.career') }}">Check fleet access for {{ $user->rank?->name ?: 'your rank' }}</a></li>
+                    <li><a href="{{ route('frontend.flights.index') }}">Find and reserve a departure {{ $current_airport?'from '.$current_airport:'' }}</a></li>
+                </ol>
+            </section>
+        @endif
+    @endif
     <dl class="hz-stats {{ $points!==null?'hz-five':'' }}">
         <div><dt><i class="bi bi-geo-alt"></i> Current station</dt><dd>{{ $current_airport ?: '—' }}</dd></div>
         <div><dt><i class="bi bi-airplane"></i> Flights</dt><dd>{{ number_format($user->flights ?? 0) }}</dd></div>

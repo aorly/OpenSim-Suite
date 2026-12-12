@@ -130,7 +130,7 @@ final class PilotContext
             case 'frontend.pilots.show.public':
                 if ((int)($view['user']->id ?? 0) === (int)$pilot->id) {
                     $add('frontend.profile.edit','Edit profile','pencil',[$pilot->id]);
-                    $tools(['pilotpassport.index','typerating-exams.index','opensimoperations.index','opensimacars.profile.scenery']);
+                    $tools(['opensimthemes.career','pilotpassport.index','typerating-exams.index','opensimoperations.index','opensimacars.profile.scenery']);
                     $reports();
                 }
                 break;
@@ -142,7 +142,7 @@ final class PilotContext
             case 'frontend.users.index':
             case 'frontend.pilots.index':
                 $map();
-                $tools(['sharedcockpit.index','opensimchallenges.index','pilotpassport.index']);
+                $tools(['opensimthemes.statistics','sharedcockpit.index','opensimchallenges.index','pilotpassport.index']);
                 break;
             case 'frontend.downloads.index':
                 $tools(['opensimacars.download','opensimacars.profile.scenery','typerating-exams.index']);

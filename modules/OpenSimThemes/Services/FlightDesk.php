@@ -15,6 +15,9 @@ final class FlightDesk
         if (app('router')->has('opensimhangar.index')) {
             $groups['Prepare and travel']['opensimhangar.index'] = ['Fleet','airplane-engines'];
         }
+        foreach (['opensimthemes.career'=>['Pilot career','award'],'opensimthemes.statistics'=>['Airline statistics','bar-chart']] as $name=>$tool) {
+            if (app('router')->has($name)) $groups['My flying'][$name]=$tool;
+        }
         return $groups;
     }
 

@@ -32,6 +32,20 @@
                                     <a href="{{ route('frontend.airports.show',[$tail->airport_id]) }}">{{ $tail->airport_id }}</a>
                                 @endif
                                 <p class="mt-2">{{ $reasons[$tail->id] ?? 'Available for route checks' }}</p>
+                                @if($history!==null)
+                                    <details class="mb-3">
+                                        <summary>Recent maintenance</summary>
+                                        @forelse($history->get($tail->id,[]) as $work)
+                                            <div class="mt-2">
+                                                <strong>{{ ucfirst(str_replace('_',' ',$work->kind)) }}</strong>
+                                                <div>{{ $work->status==='completed'?'Completed':'In progress since' }}
+                                                    {{ $work->status==='completed'?($work->completed_at ?: '· date unavailable'):$work->started_at }}</div>
+                                            </div>
+                                        @empty
+                                            <p>No recorded maintenance for this aircraft.</p>
+                                        @endforelse
+                                    </details>
+                                @endif
                                 @if(!$reasons[$tail->id])
                                     <a href="{{ route('frontend.flights.search',['dep_icao'=>$station,'subfleet_id'=>$tail->subfleet_id]) }}">Find flights for this subfleet</a>
                                 @elseif($tail->airport_id && $tail->airport_id !== $station && app('router')->has('opensimdeadhead.index'))

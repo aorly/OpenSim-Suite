@@ -85,9 +85,10 @@ if ($targets) {
     foreach ($tools as $group) foreach ($group as $routeName=>$tool) {
         verify($app['router']->has($routeName),'Only available pilot tools');
     }
+    $app['router']->getRoutes()->refreshNameLookups();
     if ($targets===['OpenSimThemes']) {
         $desk=app('horizon.desk');
-        verify(!$desk->groups() && !$desk->planning()['configured'],'Standalone Horizon without optional tools');
+        verify(array_keys($desk->groups()['My flying']??[])===['opensimthemes.career','opensimthemes.statistics'] && count($desk->groups())===1 && !$desk->planning()['configured'],'Standalone Horizon without optional tools');
         verify($desk->summary(new App\Models\User(),null,null)===[],'Disabled modules need no tables');
     }
     foreach ($targets as $only) {

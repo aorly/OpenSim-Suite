@@ -13,6 +13,16 @@
             <a class="hz-bids" href="{{ route('frontend.livemap.index') }}">Live map</a>
         </div>
     </section>
+    @guest
+        @include('horizon-join')
+    @else
+        @if(app('router')->has('opensimthemes.career'))
+            <nav class="hz-context" aria-label="Pilot activity">
+                <a href="{{ route('opensimthemes.career') }}">My career →</a>
+                <a href="{{ route('opensimthemes.statistics') }}">Airline statistics →</a>
+            </nav>
+        @endif
+    @endguest
     <section class="hz-panel">
         <div class="hz-line"><h2>@lang('common.newestpilots')</h2><a href="{{ route('frontend.pilots.index') }}">All pilots ↗</a></div>
         <div class="hz-crew">

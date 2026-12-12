@@ -28,11 +28,19 @@ final class PilotFleetController
         $seats = Schema::hasTable('jetsgo_fleet_profiles')
             ? DB::table('jetsgo_fleet_profiles')->whereIn('aircraft_id',$fleet->pluck('id'))->pluck('seats','aircraft_id')
             : collect();
+        $history = null;
+        if (app('router')->has('opensimoperations.index') && Schema::hasColumns('jetsgo_maintenance_jobs',
+            ['aircraft_id','kind','status','started_at','completed_at','cancelled_at'])) {
+            $history = DB::table('jetsgo_maintenance_jobs')->whereIn('aircraft_id',$fleet->pluck('id'))
+                ->whereNull('cancelled_at')->whereIn('status',['completed','in_progress'])
+                ->orderByDesc('started_at')->get(['aircraft_id','kind','status','started_at','completed_at'])
+                ->groupBy('aircraft_id')->map(fn($jobs) => $jobs->take(5));
+        }
         $reasons = [];
         foreach ($fleet as $tail) {
             $reasons[$tail->id] = !$station ? 'Pilot station unknown' : (!$tail->airport_id ? 'Aircraft station unknown'
                 : $availability->reason($pilot,$tail,$station,$context));
         }
-        return view('opensimhangar::fleet',compact('station','fleet','search','local','seats','reasons'));
+        return view('opensimhangar::fleet',compact('station','fleet','search','local','seats','reasons','history'));
     }
 }
