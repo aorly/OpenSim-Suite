@@ -25,6 +25,35 @@
             {{ Widget::AirspaceMap(['width'=>'100%','height'=>'370px','lat'=>$airport->lat,'lon'=>$airport->lon]) }}
         </section>
     </div>
+    @auth
+        @if(app()->bound('horizon.desk') && method_exists(app('horizon.desk'),'atAirport'))
+            @php($parked=app('horizon.desk')->atAirport(auth()->user(),$airport->id))
+            @if($parked!==null)
+                <section class="hz-panel mt-4">
+                    <div class="hz-line">
+                        <h2>Fleet at {{ $airport->icao }}</h2>
+                        @if(app('router')->has('opensimhangar.index'))
+                            <a href="{{ route('opensimhangar.index',['q'=>$airport->id]) }}">Browse fleet →</a>
+                        @endif
+                    </div>
+                    @forelse(array_slice($parked,0,6) as $entry)
+                        <div class="hz-leg">
+                            <strong>{{ $entry['tail']->registration }}</strong>
+                            <span>{{ $entry['tail']->icao }} · {{ $entry['reason'] ?: 'Available for route checks' }}</span>
+                            @if(!$entry['reason'])
+                                <a href="{{ route('frontend.flights.search',['dep_icao'=>$airport->id,'subfleet_id'=>$entry['tail']->subfleet_id]) }}">Flights</a>
+                            @endif
+                        </div>
+                    @empty
+                        <p>No aircraft from your permitted subfleets at this station.</p>
+                    @endforelse
+                    @if($airport->id===(auth()->user()->curr_airport_id ?: auth()->user()->home_airport_id) && app('router')->has('opensimreposition.index'))
+                        <a href="{{ route('opensimreposition.index') }}">Review aircraft transfers →</a>
+                    @endif
+                </section>
+            @endif
+        @endif
+    @endauth
     <div class="hz-library mt-4">
         @foreach(['outbound'=>$outbound_flights,'inbound'=>$inbound_flights] as $direction=>$legs)
             @php($out=$direction==='outbound')

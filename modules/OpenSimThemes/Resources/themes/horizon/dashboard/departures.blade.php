@@ -42,8 +42,11 @@
             @endforelse
         </div>
     @endforeach
+    @if(($finder??false) && $options)
+        @include('flights.route-map')
+    @endif
     <div class="hz-tool-grid">
-        <a href="{{ route('frontend.flights.index') }}"><i class="bi bi-calendar3"></i>Full schedule</a>
+        <a href="{{ ($finder??false)?'#schedule':route('frontend.flights.index') }}"><i class="bi bi-calendar3"></i>Full schedule</a>
         @foreach(['opensimdispatch.index'=>['Free route','airplane'],'opensimcharter.index'=>['Charters','briefcase'],'opensimroster.index'=>['Assignments','calendar-check']] as $name=>[$title,$icon])
             @if(app('router')->has($name))<a href="{{ route($name) }}"><i class="bi bi-{{ $icon }}"></i>{{ $title }}</a>@endif
         @endforeach

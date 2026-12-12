@@ -6,6 +6,12 @@
         @endforeach
     </dl>
     @if(isset($context['metrics']['Cabin satisfaction']))
-        <small class="hz-sub">Cabin satisfaction comes from the simulated cabin review.</small>
+        <details class="mt-2">
+            <summary>Simulated cabin review · {{ $context['cabin']['count'] }} passengers</summary>
+            <p class="mt-2">{{ $context['cabin']['comment'] ?: 'No written feedback recorded.' }}</p>
+            @if(isset($context['actions']['paxexperience.flight']))
+                <a href="{{ $context['actions']['paxexperience.flight'][0] }}">Full cabin review →</a>
+            @endif
+        </details>
     @endif
 </section>

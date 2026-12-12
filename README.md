@@ -64,6 +64,14 @@ With OpenSimHangar enabled, signed-in pilots can open `/opensim/fleet` on stock 
 
 Horizon groups SimBrief aircraft by departure station, using only the choices supplied by phpVMS. The planning page previews route edits. Briefings offer route copying on supported secure connections and a format filter for long FMS lists. Flight report forms and the account editor use phpVMS fields and submission routes. For pilots viewing their own reports, the debrief uses recorded ACARS measurements and separates simulated cabin satisfaction. Missing measurements are omitted and measured zeroes are retained.
 
+**Flight operations**
+
+- Flight search maps the current results page. Time-band recommendations have a separate map for local aircraft. Direct airport connections are illustrative. Dashed sectors are free route ideas. Opening the map requests OpenStreetMap tiles and does not send the flight record to the tile service.
+- A progress strip follows bookings and tracked flights through planning, cargo, gates and the live map. Airport pages show up to six permitted aircraft with reasons for restrictions and a link to the fleet search.
+- The live map uses the existing phpVMS refresh cycle. Filter the flight table by identifier, aircraft or station. Airport counts reflect matching flights. The map continues tracking all aircraft.
+- SimBrief uses the native phpVMS generator. Horizon adds a live loading and fuel settings summary, saved fuel figures and briefing METARs. Actual generation requires the airline's SimBrief configuration.
+- OpenSimAcars reads the named columns in each recording. Select a phase and play or scrub timed samples to inspect height, indicated airspeed and vertical speed. Lines break at missing values and intervals over five seconds. The owner report shows simulated cabin comments when a passenger review exists.
+
 **Connected pilot pages**
 
 - Open a station from the profile to see its weather, map, files and arriving and departing flights. Search scheduled departures or review a jumpseat fare and free route for that station. Navigation alone never books travel.

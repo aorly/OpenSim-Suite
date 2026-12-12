@@ -15,6 +15,7 @@ final class PilotContext
         $groups = $desk->groups();
         $actions = [];
         $metrics = [];
+        $cabin = null;
         $description = '';
         $add = function ($route, $label, $icon, $params = []) use (&$actions, $page) {
             if ($route !== $page && app('router')->has($route)) {
@@ -105,6 +106,7 @@ final class PilotContext
                                     if (is_numeric($landing[$key] ?? null)) $metrics[$caption] = $landing[$key].$unit;
                                 }
                             } elseif ($record->pax_count > 0 && isset($record->satisfaction_score)) {
+                                $cabin = ['count'=>(int)$record->pax_count, 'comment'=>$record->purser_report];
                                 $metrics['Cabin satisfaction'] = $record->satisfaction_score.'/100';
                             }
                             $add($route,$label,$icon,[$report->id]);
@@ -165,6 +167,6 @@ final class PilotContext
                     }
                 }
         }
-        return compact('description','actions','metrics');
+        return compact('description','actions','metrics','cabin');
     }
 }

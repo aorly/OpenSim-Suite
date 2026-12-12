@@ -86,4 +86,25 @@
 .hz #hz-report .card-body:has(.ts-wrapper){overflow:visible}
 .hz [data-hz-page^="frontend.simbrief"] :is(pre,img){max-width:100%}
 .hz [data-hz-page^="frontend.simbrief"] pre{overflow:auto;max-height:70vh}
+
+.hz .hz-journey,.hz-journey ol,.hz-traffic-list{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hz .hz-journey{justify-content:space-between;padding:14px 18px}
+.hz-journey ol{list-style:none;padding:0;margin:0;font-size:14px;color:var(--quiet)}
+.hz-journey li[aria-current]{background:var(--action);color:white;padding:6px 12px;border-radius:20px;font-weight:650}
+.hz-traffic-list a{background:var(--sky);padding:6px 10px;border-radius:8px}
+.hz-live #live_flights_table{display:block;overflow:auto}
+.hz-live #live_flights_table tr[hidden]{display:none}
+.hz-live .map-info-box{height:auto;max-height:45%;overflow:auto}
+.hz :is(#hz-routes,#hz-schedule-routes) summary{font-weight:650;color:var(--link);padding:12px 0}
+.hz .hz-planning{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px;margin-top:16px}
+.hz .hz-planning div{background:var(--sky);border-radius:12px;padding:12px}
+.hz .hz-planning dt{font-size:14px;color:var(--quiet)}
+.hz .hz-planning dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.hz #sbapiform .card-header{background:var(--night)!important}
+.hz #sbapiform input[type=button]{min-height:44px;width:100%}
+@media(max-width:850px){
+    .hz #sbapiform .row>.col-8,.hz #sbapiform .row>.col-4{width:100%}
+    .hz .hz-journey ol{gap:7px;font-size:12px}
+    .hz .hz-journey li[aria-current]{padding:5px 7px}
+}
 </style>

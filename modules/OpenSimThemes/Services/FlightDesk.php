@@ -121,6 +121,21 @@ final class FlightDesk
         return $state;
     }
 
+    public function atAirport(User $user, string $station): ?array
+    {
+        if (!$this->registry->resolve('fleet.registry')) return null;
+        return $this->read(function () use ($user,$station) {
+            $availability=app(FlightAvailability::class);
+            $context=$availability->context($user);
+            $fleet=Aircraft::with('subfleet.airline')->where('airport_id',$station)
+                ->whereIn('subfleet_id',$context['allowed'])->orderBy('registration')->get();
+            return $fleet->map(fn($tail)=>[
+                'tail'=>$tail,
+                'reason'=>$availability->reason($user,$tail,$station,$context),
+            ])->all();
+        });
+    }
+
     public function departures(User $user, ?string $station): ?array
     {
         if (!$station) return ['bands'=>[]];
@@ -145,7 +160,7 @@ final class FlightDesk
                 ->whereHas('airline',fn($a)=>$a->where('active',true))
                 ->when(setting('pilots.restrict_to_company'),fn($q)=>$q->where('airline_id',$user->airline_id))
                 ->where(fn($q)=>$q->doesntHave('subfleets')->orWhereHas('subfleets',fn($s)=>$s->whereIn('subfleets.id',$ids)))
-                ->with(['airline','subfleets'])->orderBy('flight_time')->orderBy('id');
+                ->with(['airline','subfleets','dpt_airport','arr_airport'])->orderBy('flight_time')->orderBy('id');
             $choices=[];
             // Each time band includes 30 minutes for preparation and arrival.
             foreach ([90=>[1,60],180=>[61,150],300=>[151,270]] as $band=>$bounds) {

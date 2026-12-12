@@ -58,6 +58,9 @@
             @include('flash.message')
             @auth
                 @if(app()->bound('horizon.desk') && class_exists(\Modules\OpenSimThemes\Services\PilotContext::class))
+                    @if(request()->routeIs('frontend.flights.*','frontend.simbrief.*','frontend.livemap.index','frontend.pireps.show','opensimdispatch.index','loadsheet.index','standplan.index','opensimacars.debrief.show'))
+                        @include('horizon-journey')
+                    @endif
                     @include('horizon-context')
                 @endif
             @endauth

@@ -56,6 +56,18 @@ use Illuminate\Validation\ValidationException;
         $html=Illuminate\Support\Facades\Blade::render($partial,compact('flight','aircrafts'));
         verify(str_contains($html,'LOCAL') && strpos($html,'LOCAL')<strpos($html,'AWAY')
             && substr_count($html,'name="aircraft_id"')===2,'SimBrief preserves supplied aircraft and sorts local first');
+        $request=app('request');
+        $previous=$request->getRouteResolver();
+        try {
+            $route=(new Illuminate\Routing\Route('GET','simbrief/{id}',fn()=>null))->name('frontend.simbrief.briefing');
+            $request->setRouteResolver(fn()=>$route);
+            $simbrief=(object)['xml'=>simplexml_load_string('<ofp><params><units>kg</units></params><fuel><plan_ramp>4500</plan_ramp><reserve>0</reserve></fuel><general><route>DCT ABC</route></general><weather><orig_metar>EGLL SAMPLE</orig_metar></weather></ofp>')];
+            $preview=Illuminate\Support\Facades\Blade::render(file_get_contents($dir.'/horizon-plan.blade.php'),compact('simbrief'));
+            verify(str_contains($preview,'4,500 kg') && str_contains($preview,'0 kg') && str_contains($preview,'EGLL SAMPLE')
+                && str_contains($preview,'DCT ABC') && !str_contains($preview,'Trip fuel'),'Saved OFP uses supplied figures only');
+        } finally {
+            $request->setRouteResolver($previous);
+        }
         echo "PASS Horizon views, colour contrast, path guard, style selection and removal.\n";
     } finally {
         if (is_dir($root)) app('files')->deleteDirectory($root);
