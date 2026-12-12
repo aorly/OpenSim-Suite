@@ -41,9 +41,9 @@
       "migration_note": "Points, work orders, defects and hourly automation extracted from the theme.",
       "module": "OpenSimOperations",
       "acceptance_pending": [
-        "Clean stock HTTP and MySQL installation",
+        "Extended per-feature HTTP write workflows",
         "Existing production schema upgrade",
-        "Visual verification with default theme"
+        "Visual review of remaining default-theme states"
       ]
     },
     {
@@ -62,9 +62,9 @@
       ],
       "module": "OpenSimRoster",
       "acceptance_pending": [
-        "Clean stock HTTP and MySQL installation",
+        "Extended per-feature HTTP write workflows",
         "Existing production schema upgrade",
-        "Visual verification with default theme"
+        "Visual review of remaining default-theme states"
       ]
     },
     {
@@ -83,9 +83,9 @@
       ],
       "module": "OpenSimDispatch",
       "acceptance_pending": [
-        "Clean stock HTTP and MySQL installation",
+        "Extended per-feature HTTP write workflows",
         "Existing production schema upgrade",
-        "Visual verification with default theme"
+        "Visual review of remaining default-theme states"
       ]
     },
     {
@@ -104,9 +104,9 @@
       ],
       "module": "OpenSimHangar",
       "acceptance_pending": [
-        "Clean stock HTTP and MySQL installation",
+        "Extended per-feature HTTP write workflows",
         "Existing production schema upgrade",
-        "Visual verification with default theme"
+        "Visual review of remaining default-theme states"
       ]
     },
     {
@@ -125,9 +125,9 @@
       ],
       "module": "OpenSimDeadhead",
       "acceptance_pending": [
-        "Clean stock HTTP and MySQL installation",
+        "Extended per-feature HTTP write workflows",
         "Existing production schema upgrade",
-        "Visual verification with default theme"
+        "Visual review of remaining default-theme states"
       ]
     },
     {
@@ -146,9 +146,9 @@
       ],
       "module": "OpenSimReposition",
       "acceptance_pending": [
-        "Clean stock HTTP and MySQL installation",
+        "Extended per-feature HTTP write workflows",
         "Existing production schema upgrade",
-        "Visual verification with default theme"
+        "Visual review of remaining default-theme states"
       ]
     },
     {
@@ -172,9 +172,9 @@
       ],
       "module": "OpenSimCharter",
       "acceptance_pending": [
-        "Clean stock HTTP and MySQL installation",
+        "Extended per-feature HTTP write workflows",
         "Existing production schema upgrade",
-        "Visual verification with default theme"
+        "Visual review of remaining default-theme states"
       ]
     },
     {
@@ -193,9 +193,9 @@
       ],
       "module": "OpenSimStandplan",
       "acceptance_pending": [
-        "Clean stock HTTP and MySQL installation",
+        "Extended per-feature HTTP write workflows",
         "Existing production schema upgrade",
-        "Visual verification with default theme"
+        "Visual review of remaining default-theme states"
       ]
     },
     {
@@ -214,9 +214,9 @@
       ],
       "module": "OpenSimLoadsheet",
       "acceptance_pending": [
-        "Clean stock HTTP and MySQL installation",
+        "Extended per-feature HTTP write workflows",
         "Existing production schema upgrade",
-        "Visual verification with default theme"
+        "Visual review of remaining default-theme states"
       ]
     },
     {
@@ -236,9 +236,9 @@
       ],
       "module": "OpenSimChallenges",
       "acceptance_pending": [
-        "Clean stock HTTP and MySQL installation",
+        "Extended per-feature HTTP write workflows",
         "Existing production schema upgrade",
-        "Visual verification with default theme"
+        "Visual review of remaining default-theme states"
       ],
       "migration_note": "Ordered tours, group flights and count or time targets. Review granted awards manually after reversal."
     },
@@ -256,9 +256,9 @@
       ],
       "module": "OpenSimCrewlink",
       "acceptance_pending": [
-        "Clean stock HTTP and MySQL installation",
+        "Extended per-feature HTTP write workflows",
         "Existing production schema upgrade",
-        "Visual verification with default theme"
+        "Visual review of remaining default-theme states"
       ]
     },
     {
@@ -275,9 +275,9 @@
       ],
       "module": "OpenSimCabin",
       "acceptance_pending": [
-        "Clean stock HTTP and MySQL installation",
+        "Extended per-feature HTTP write workflows",
         "Existing production schema upgrade",
-        "Visual verification with default theme"
+        "Visual review of remaining default-theme states"
       ]
     },
     {
@@ -296,9 +296,9 @@
       ],
       "module": "OpenSimLogbook",
       "acceptance_pending": [
-        "Clean stock HTTP and MySQL installation",
+        "Extended per-feature HTTP write workflows",
         "Existing production schema upgrade",
-        "Visual verification with default theme"
+        "Visual review of remaining default-theme states"
       ]
     },
     {
@@ -315,9 +315,9 @@
       ],
       "module": "OpenSimAtlas",
       "acceptance_pending": [
-        "Clean stock HTTP and MySQL installation",
+        "Extended per-feature HTTP write workflows",
         "Existing production schema upgrade",
-        "Visual verification with default theme"
+        "Visual review of remaining default-theme states"
       ]
     },
     {
@@ -334,9 +334,9 @@
       ],
       "module": "OpenSimAcademy",
       "acceptance_pending": [
-        "Clean stock HTTP and MySQL installation",
+        "Extended per-feature HTTP write workflows",
         "Existing production schema upgrade",
-        "Visual verification with default theme"
+        "Visual review of remaining default-theme states"
       ]
     },
     {
@@ -353,9 +353,9 @@
       ],
       "module": "OpenSimAcars",
       "acceptance_pending": [
-        "Clean stock HTTP and MySQL installation",
+        "Extended per-feature HTTP write workflows",
         "Existing production schema upgrade",
-        "Visual verification with default theme"
+        "Visual review of remaining default-theme states"
       ],
       "migration_note": "Preserves desktop API paths and tables. Excludes the standalone updater and hosted navigation integration. Test desktop tracking before rollout."
     }

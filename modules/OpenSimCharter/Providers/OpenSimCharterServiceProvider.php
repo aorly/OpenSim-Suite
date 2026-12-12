@@ -43,7 +43,6 @@ class OpenSimCharterServiceProvider extends ServiceProvider
     {
         if ($this->moduleSvc) {
             $this->moduleSvc->addAdminLink('Charter management','/admin/charters','pe-7s-note2');
-            $this->moduleSvc->addFrontendLink('Charter Request Board', '/charter', 'fas fa-clipboard-list');
         }
     }
 

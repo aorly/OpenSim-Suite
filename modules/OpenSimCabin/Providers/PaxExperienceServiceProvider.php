@@ -14,7 +14,6 @@ class PaxExperienceServiceProvider extends ServiceProvider
         $this->loadViewsFrom(__DIR__.'/../Resources/views', 'paxexperience');
         $this->loadMigrationsFrom(__DIR__.'/../Database/migrations');
         Route::middleware(['web','auth'])->name('paxexperience.')->namespace('Modules\OpenSimCabin\Http\Controllers')->group(__DIR__.'/../Http/Routes/web.php');
-        app(ModuleService::class)->addFrontendLink('Cabin experience', '/pax-experience', 'bi bi-airplane');
         app(CapabilityRegistry::class)->register('cabin.reviews', 'OpenSimCabin', app(\Modules\OpenSimCabin\Services\PaxExperienceService::class));
     }
 }

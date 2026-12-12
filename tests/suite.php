@@ -5,6 +5,8 @@ use Modules\OpenSimOperations\Http\Controllers\BoardController as OperationsBoar
 use Modules\OpenSimOperations\Services\{MaintenanceService,PilotPointsService};
 use App\Models\Enums\PirepState;
 
+$hub=app(Modules\OpenSimCore\Http\Controllers\SuiteController::class)->pilot()->render();
+verify(substr_count($hub,'list-group-item-action')===16,'All enabled pilot tools are reachable through one menu');
 $rules=app(Modules\OpenSimAcars\Services\AcarsRuleService::class);
 verify($rules->seedMissing()>0 && $rules->seedMissing()===0,'Seed ACARS rules exactly once');
 DB::table('jgo_acars_rules')->where('id',1)->update(['enabled'=>true]);

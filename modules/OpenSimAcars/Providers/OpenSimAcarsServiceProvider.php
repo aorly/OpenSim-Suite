@@ -82,7 +82,6 @@ class OpenSimAcarsServiceProvider extends ServiceProvider
                 Route::post('/discord', [AcarsAdminController::class, 'saveDiscord'])->name('discord.save');
             });
 
-        app(ModuleService::class)->addFrontendLink('My scenery', '/acars/profile/scenery', 'bi bi-map', true);
         app(ModuleService::class)->addAdminLink('OpenSim ACARS', '/admin/opensim-acars', 'pe-7s-radio');
     }
 }

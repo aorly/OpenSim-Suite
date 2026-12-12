@@ -10,7 +10,6 @@ class JumpseatServiceProvider extends ServiceProvider
     {
         app(\Modules\OpenSimCore\Services\FeatureActivation::class)->assertNoLegacyModule('JetsGoJumpseat');
         app(\Modules\OpenSimCore\Services\CapabilityRegistry::class)->register('travel.pilot', 'OpenSimDeadhead', app(\Modules\OpenSimDeadhead\Services\JumpseatService::class));
-        app(\App\Services\ModuleService::class)->addFrontendLink('Jumpseat','/jumpseat','bi bi-airplane');
 
         $this->loadViewsFrom(__DIR__.'/../Resources/views','opensimdeadhead');$this->loadMigrationsFrom(__DIR__.'/../Database/migrations');
         Route::middleware(['web','auth'])->prefix('jumpseat')->name('opensimdeadhead.')->group(function(){

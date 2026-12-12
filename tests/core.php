@@ -14,6 +14,8 @@ $routes=$app['router']->getRoutes();
 $route=collect($routes)->first(fn($r)=>$r->getName()==='opensim.admin.index');
 check($route && $route->uri()==='admin/opensim','Route registered on stock Laravel');
 check($route->gatherMiddleware()===['web','auth','role:admin'],'Admin protected');
+$pilotRoute=collect($routes)->first(fn($r)=>$r->getName()==='opensim.pilot');
+check($pilotRoute && $pilotRoute->gatherMiddleware()===['web','auth'],'Single authenticated pilot menu');
 $registry=$app->make(Modules\OpenSimCore\Services\CapabilityRegistry::class);
 check($registry->resolve('points')===null,'Missing capability remains missing');
 $service=new stdClass;$registry->register('test','test-module',$service);

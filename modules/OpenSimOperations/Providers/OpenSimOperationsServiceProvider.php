@@ -25,7 +25,6 @@ class OpenSimOperationsServiceProvider extends ServiceProvider
                 Route::post('/'.$action,[BoardController::class,$action])->name($action);
             }
         });
-        app(\App\Services\ModuleService::class)->addFrontendLink('Pilot operations','/operations','bi bi-calendar');
         app(\App\Services\ModuleService::class)->addAdminLink('Fleet operations','/admin/opensim-operations','pe-7s-note2');
         Event::listen(\App\Events\PirepAccepted::class,[\Modules\OpenSimOperations\Services\PilotPointsService::class,'accepted']);
         Event::listen(\App\Events\PirepAccepted::class,[\Modules\OpenSimOperations\Services\MaintenanceAutomation::class,'accepted']);

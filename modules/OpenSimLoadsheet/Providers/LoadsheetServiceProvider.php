@@ -19,7 +19,6 @@ class LoadsheetServiceProvider extends ServiceProvider
             Route::get('/cargo-planner', [Controller::class,'index'])->name('loadsheet.index');
             Route::post('/cargo-planner', [Controller::class,'store'])->name('loadsheet.store');
         });
-        app(ModuleService::class)->addFrontendLink('Cargo planner', '/cargo-planner', 'bi bi-airplane');
         app(CapabilityRegistry::class)->register('dispatch.loadsheet', 'OpenSimLoadsheet', app(LoadService::class));
     }
 }

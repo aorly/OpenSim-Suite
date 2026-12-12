@@ -24,7 +24,6 @@ class OpenSimChallengesServiceProvider extends ServiceProvider
                 Route::post('/'.$action,[BoardController::class,$action])->name($action);
             }
         });
-        app(\App\Services\ModuleService::class)->addFrontendLink('Events and challenges','/challenges','bi bi-calendar');
         app(\App\Services\ModuleService::class)->addAdminLink('Manage challenges','/admin/opensim-challenges','pe-7s-note2');
         Event::listen(\App\Events\PirepAccepted::class,[\Modules\OpenSimChallenges\Services\ChallengeService::class,'accepted']);
         Event::listen(\App\Events\PirepRejected::class,[\Modules\OpenSimChallenges\Services\ChallengeService::class,'rejected']);

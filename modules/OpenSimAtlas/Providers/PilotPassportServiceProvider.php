@@ -12,7 +12,6 @@ class PilotPassportServiceProvider extends ServiceProvider
         app(FeatureActivation::class)->assertNoLegacyModule('PilotPassport');
         $this->loadViewsFrom(__DIR__.'/../Resources/views','pilotpassport');
         Route::middleware(['web','auth'])->name('pilotpassport.')->namespace('Modules\OpenSimAtlas\Http\Controllers')->group(__DIR__.'/../Http/Routes/web.php');
-        app(ModuleService::class)->addFrontendLink('Pilot Passport', '/passport', 'bi bi-globe');
         app(CapabilityRegistry::class)->register('pilot.passport', 'OpenSimAtlas', app(PassportService::class));
     }
 }

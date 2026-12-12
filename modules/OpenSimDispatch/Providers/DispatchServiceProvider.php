@@ -23,7 +23,6 @@ class DispatchServiceProvider extends ServiceProvider
         Route::middleware(['web','auth','role:admin'])->prefix('admin/opensim-dispatch')->name('opensimdispatch.admin.')->group(function(){
             Route::get('/',[DispatchController::class,'admin'])->name('index');Route::post('/install',[DispatchController::class,'install'])->name('install');Route::post('/settings',[DispatchController::class,'settings'])->name('settings');
         });
-        app(\App\Services\ModuleService::class)->addFrontendLink('Free Route Dispatch','/free-route','fas fa-route');
         app(\App\Services\ModuleService::class)->addAdminLink('Free Route Dispatch','/admin/opensim-dispatch','pe-7s-plane');
     }
 }

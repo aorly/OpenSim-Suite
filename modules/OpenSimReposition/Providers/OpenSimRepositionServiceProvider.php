@@ -17,7 +17,6 @@ class OpenSimRepositionServiceProvider extends ServiceProvider
     {
         app(\Modules\OpenSimCore\Services\FeatureActivation::class)->assertNoLegacyModule('JetsGoTransfers');
         app(\Modules\OpenSimCore\Services\CapabilityRegistry::class)->register('travel.aircraft', 'OpenSimReposition', app(\Modules\OpenSimReposition\Services\AircraftTransferService::class));
-        app(\App\Services\ModuleService::class)->addFrontendLink('Aircraft transfers','/aircraft-transfers','bi bi-airplane');
 
         $this->loadViewsFrom(__DIR__.'/../Resources/views', 'opensimreposition');
         $this->loadMigrationsFrom(__DIR__.'/../Database/migrations');

@@ -24,6 +24,9 @@ class OpenSimCoreServiceProvider extends ServiceProvider
             ->group(function () {
                 Route::get('/', [SuiteController::class, 'index'])->name('opensim.admin.index');
             });
+        Route::get('/opensim', [SuiteController::class, 'pilot'])
+            ->middleware(['web','auth'])->name('opensim.pilot');
+        app(ModuleService::class)->addFrontendLink('OpenSim', '/opensim', 'bi bi-grid', true);
         app(ModuleService::class)->addAdminLink('OpenSim Suite', '/admin/opensim', 'pe-7s-box2');
     }
 }

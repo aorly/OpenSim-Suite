@@ -19,7 +19,6 @@ class StandplanServiceProvider extends ServiceProvider
             Route::get('/gates', [Controller::class,'index'])->name('standplan.index');
             Route::post('/gates', [Controller::class,'store'])->name('standplan.store');
         });
-        app(ModuleService::class)->addFrontendLink('Gate assignments', '/gates', 'bi bi-airplane');
         Route::middleware(['web','auth','role:admin'])->group(function () {
             Route::get('/admin/gates', [Controller::class,'manage'])->name('standplan.manage');
             Route::post('/admin/gates', [Controller::class,'configure'])->name('standplan.configure');

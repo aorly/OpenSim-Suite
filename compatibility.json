@@ -28,9 +28,9 @@
       "migration_note": "Points, work orders, defects and hourly automation extracted from the theme.",
       "module": "OpenSimOperations",
       "acceptance_pending": [
-        "Clean stock HTTP and MySQL installation",
+        "Extended per-feature HTTP write workflows",
         "Existing production schema upgrade",
-        "Visual verification with default theme"
+        "Visual review of remaining default-theme states"
       ],
       "source_files": 111,
       "source_fingerprint": "40eb6bd36c89406b854e369fe82e83e21f1f59850b8792eea2cccd45ea494e31",
@@ -1701,9 +1701,9 @@
       ],
       "module": "OpenSimRoster",
       "acceptance_pending": [
-        "Clean stock HTTP and MySQL installation",
+        "Extended per-feature HTTP write workflows",
         "Existing production schema upgrade",
-        "Visual verification with default theme"
+        "Visual review of remaining default-theme states"
       ],
       "source_files": 8,
       "source_fingerprint": "c4980e406c8065556c1ecf6eb57925bb36832bac6735d03dd6611f83c64096ef",
@@ -1757,9 +1757,9 @@
       ],
       "module": "OpenSimDispatch",
       "acceptance_pending": [
-        "Clean stock HTTP and MySQL installation",
+        "Extended per-feature HTTP write workflows",
         "Existing production schema upgrade",
-        "Visual verification with default theme"
+        "Visual review of remaining default-theme states"
       ],
       "source_files": 12,
       "source_fingerprint": "cc10582424ac22f0b016015af959bb5fb37db6e7af9ebeed751b56d6ee38f95a",
@@ -1852,9 +1852,9 @@
       ],
       "module": "OpenSimHangar",
       "acceptance_pending": [
-        "Clean stock HTTP and MySQL installation",
+        "Extended per-feature HTTP write workflows",
         "Existing production schema upgrade",
-        "Visual verification with default theme"
+        "Visual review of remaining default-theme states"
       ],
       "source_files": 8,
       "source_fingerprint": "3898d7715a23b2bbcdd932b8bd6acade18dbd5f5a3cca49b41fb62231fc0629d",
@@ -1892,9 +1892,9 @@
       ],
       "module": "OpenSimDeadhead",
       "acceptance_pending": [
-        "Clean stock HTTP and MySQL installation",
+        "Extended per-feature HTTP write workflows",
         "Existing production schema upgrade",
-        "Visual verification with default theme"
+        "Visual review of remaining default-theme states"
       ],
       "source_files": 16,
       "source_fingerprint": "963258667d0aa2d3b05657150bd0862d96a067ac3dcd0558d35e2d65074dc38b",
@@ -1944,9 +1944,9 @@
       ],
       "module": "OpenSimReposition",
       "acceptance_pending": [
-        "Clean stock HTTP and MySQL installation",
+        "Extended per-feature HTTP write workflows",
         "Existing production schema upgrade",
-        "Visual verification with default theme"
+        "Visual review of remaining default-theme states"
       ],
       "source_files": 16,
       "source_fingerprint": "f8e3fae3266fbc88239a8107bed90458a0054107f0527e72355c53367a24db3e",
@@ -1989,9 +1989,9 @@
       ],
       "module": "OpenSimCharter",
       "acceptance_pending": [
-        "Clean stock HTTP and MySQL installation",
+        "Extended per-feature HTTP write workflows",
         "Existing production schema upgrade",
-        "Visual verification with default theme"
+        "Visual review of remaining default-theme states"
       ],
       "source_files": 27,
       "source_fingerprint": "ed9c45a8d8569ef9c209dd43794cdd4f849bfdaeb90049ded0ff2667055afc67",
@@ -2177,9 +2177,9 @@
       ],
       "module": "OpenSimStandplan",
       "acceptance_pending": [
-        "Clean stock HTTP and MySQL installation",
+        "Extended per-feature HTTP write workflows",
         "Existing production schema upgrade",
-        "Visual verification with default theme"
+        "Visual review of remaining default-theme states"
       ],
       "source_files": 14,
       "source_fingerprint": "ef1f9f2d144f46bc238edeb3d76abb6ad2ce899baa4535d697f240b77f95f3df",
@@ -2217,9 +2217,9 @@
       ],
       "module": "OpenSimLoadsheet",
       "acceptance_pending": [
-        "Clean stock HTTP and MySQL installation",
+        "Extended per-feature HTTP write workflows",
         "Existing production schema upgrade",
-        "Visual verification with default theme"
+        "Visual review of remaining default-theme states"
       ],
       "source_files": 10,
       "source_fingerprint": "0fe32251a4a8bb2cb075f035308420afb2e99b7941188a81acc586f822047981",
@@ -2258,9 +2258,9 @@
       ],
       "module": "OpenSimChallenges",
       "acceptance_pending": [
-        "Clean stock HTTP and MySQL installation",
+        "Extended per-feature HTTP write workflows",
         "Existing production schema upgrade",
-        "Visual verification with default theme"
+        "Visual review of remaining default-theme states"
       ],
       "migration_note": "Ordered tours, group flights and count or time targets. Review granted awards manually after reversal.",
       "source_files": 17,
@@ -2418,9 +2418,9 @@
       ],
       "module": "OpenSimCrewlink",
       "acceptance_pending": [
-        "Clean stock HTTP and MySQL installation",
+        "Extended per-feature HTTP write workflows",
         "Existing production schema upgrade",
-        "Visual verification with default theme"
+        "Visual review of remaining default-theme states"
       ],
       "source_files": 13,
       "source_fingerprint": "718142713a9afb3aae9f64045617f3ae660609abad3b677aae4537c4bac6f4b1",
@@ -2441,9 +2441,9 @@
       ],
       "module": "OpenSimCabin",
       "acceptance_pending": [
-        "Clean stock HTTP and MySQL installation",
+        "Extended per-feature HTTP write workflows",
         "Existing production schema upgrade",
-        "Visual verification with default theme"
+        "Visual review of remaining default-theme states"
       ],
       "source_files": 9,
       "source_fingerprint": "0c1d715964438e87b5d95f8bc3adac53816defdc9edfbd1045911e4b620bf0bf",
@@ -2466,9 +2466,9 @@
       ],
       "module": "OpenSimLogbook",
       "acceptance_pending": [
-        "Clean stock HTTP and MySQL installation",
+        "Extended per-feature HTTP write workflows",
         "Existing production schema upgrade",
-        "Visual verification with default theme"
+        "Visual review of remaining default-theme states"
       ],
       "source_files": 7,
       "source_fingerprint": "ef98eac14136f456871ace273b2b6ed3de9e3c8c139487de1d9ed1ed9b2eb121",
@@ -2520,9 +2520,9 @@
       ],
       "module": "OpenSimAtlas",
       "acceptance_pending": [
-        "Clean stock HTTP and MySQL installation",
+        "Extended per-feature HTTP write workflows",
         "Existing production schema upgrade",
-        "Visual verification with default theme"
+        "Visual review of remaining default-theme states"
       ],
       "source_files": 7,
       "source_fingerprint": "75ac692f7111e81a4b94b35c7737cf70f70f7df88ae8bc44e7d7b4aa027ce2eb",
@@ -2554,9 +2554,9 @@
       ],
       "module": "OpenSimAcademy",
       "acceptance_pending": [
-        "Clean stock HTTP and MySQL installation",
+        "Extended per-feature HTTP write workflows",
         "Existing production schema upgrade",
-        "Visual verification with default theme"
+        "Visual review of remaining default-theme states"
       ],
       "source_files": 18,
       "source_fingerprint": "f25061e2f6c386f5a043bf29e6857568d3af278be78225110e6d88f92a0ab7bd",
@@ -2577,9 +2577,9 @@
       ],
       "module": "OpenSimAcars",
       "acceptance_pending": [
-        "Clean stock HTTP and MySQL installation",
+        "Extended per-feature HTTP write workflows",
         "Existing production schema upgrade",
-        "Visual verification with default theme"
+        "Visual review of remaining default-theme states"
       ],
       "migration_note": "Preserves desktop API paths and tables. Excludes the standalone updater and hosted navigation integration. Test desktop tracking before rollout.",
       "source_files": 51,
