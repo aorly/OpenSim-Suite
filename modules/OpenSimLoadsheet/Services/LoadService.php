@@ -30,6 +30,12 @@ final class LoadService
             $warnings = $calc['warnings'];
             if (!$spec) $warnings[] = 'No reference weights for this booking. Only payload is available.';
             if ($spec && $calc['pax_count'] > $spec['max_pax']) $warnings[] = 'Passenger count exceeds the reference capacity.';
+            $seats = $bid->aircraft_id
+                ? app(\Modules\OpenSimCore\Services\CapabilityRegistry::class)->resolve('fleet.registry')?->seats($bid->aircraft_id)
+                : null;
+            if ($seats !== null && $calc['pax_count'] > $seats) {
+                $warnings[] = 'Passenger count exceeds the configured cabin of '.$seats.' seats.';
+            }
             if ($save) {
                 if ($calc['cargo_kg'] > 0) {
                     $cargo = $calc['pax_count'] > 0

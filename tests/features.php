@@ -35,6 +35,9 @@ foreach([
     Modules\OpenSimAcademy\Providers\TypeRatingExamsServiceProvider::class,
     Modules\OpenSimStandplan\Providers\StandplanServiceProvider::class,
     Modules\OpenSimLoadsheet\Providers\LoadsheetServiceProvider::class,
+    Modules\OpenSimHangar\Providers\OpenSimHangarServiceProvider::class,
+    Modules\OpenSimRoster\Providers\AssignmentsServiceProvider::class,
+    Modules\OpenSimDispatch\Providers\DispatchServiceProvider::class,
     Modules\OpenSimAtlas\Providers\PilotPassportServiceProvider::class,
     Modules\OpenSimLogbook\Providers\PilotLogbookServiceProvider::class,
     Modules\OpenSimCabin\Providers\PaxExperienceServiceProvider::class,
@@ -43,6 +46,7 @@ $app->boot();
 verify(app('view')->exists('app') && app('view')->exists('admin.app'), 'Stock frontend and admin layouts resolve');
 verify(Illuminate\Support\Facades\Schema::getTableListing()===[], 'Provider boot must not create tables');
 foreach(glob(__DIR__.'/../modules/*/Database/migrations/*.php') as $path) {
+    if (str_contains($path,'OpenSimHangar')) continue; // Needs stock fleet tables, installed below.
     $migration=require $path; $migration->up(); $migration->up();
 }
 verify(Illuminate\Support\Facades\DB::table('type_rating_exams')->count()===0,'No airline-specific exams seeded');
@@ -64,7 +68,7 @@ foreach($app['router']->getRoutes() as $route) {
         verify(!in_array('GET',$route->methods()),'Mutation over GET: '.$action);
     }
 }
-verify(count(app(Modules\OpenSimCore\Services\CapabilityRegistry::class)->available())===7,'Seven capabilities registered');
+verify(count(app(Modules\OpenSimCore\Services\CapabilityRegistry::class)->available())===10,'Ten capabilities registered');
 $app->instance('modules',new class {
     public function find($name){return $name==='SharedCockpit' ? new class {public function isEnabled(){return true;}} : null;}
 });
@@ -119,7 +123,9 @@ Illuminate\Support\Facades\Auth::setUser($guest);
 try{(new Modules\OpenSimCabin\Http\Controllers\PaxExperienceController)->apiFlight($report->id);throw new LogicException('Other pilot report disclosed');}catch(Symfony\Component\HttpKernel\Exception\HttpException $expected){verify($expected->getStatusCode()===403,'Other pilot report denied');}
 
 require __DIR__.'/pilot-history.php';
+require __DIR__.'/fleet-dispatch.php';
 require __DIR__.'/ground-load.php';
+require __DIR__.'/operations.php';
 
 $compiler=$app['blade.compiler'];$views=0;
 foreach(glob(__DIR__.'/../modules/*/Resources/views') as $directory) {

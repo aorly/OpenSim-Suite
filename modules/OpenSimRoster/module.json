@@ -1,0 +1,19 @@
+{
+  "name": "OpenSimRoster",
+  "alias": "opensimroster",
+  "description": "OpenSimRoster for stock phpVMS",
+  "keywords": [
+    "opensim",
+    "phpvms"
+  ],
+  "active": 1,
+  "order": 25,
+  "providers": [
+    "Modules\\OpenSimRoster\\Providers\\AssignmentsServiceProvider"
+  ],
+  "aliases": {},
+  "files": [],
+  "requires": [
+    "OpenSimCore"
+  ]
+}

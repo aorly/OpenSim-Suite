@@ -1,0 +1,19 @@
+{
+  "name": "OpenSimHangar",
+  "alias": "opensimhangar",
+  "description": "OpenSimHangar for stock phpVMS",
+  "keywords": [
+    "opensim",
+    "phpvms"
+  ],
+  "active": 1,
+  "order": 25,
+  "providers": [
+    "Modules\\OpenSimHangar\\Providers\\OpenSimHangarServiceProvider"
+  ],
+  "aliases": {},
+  "files": [],
+  "requires": [
+    "OpenSimCore"
+  ]
+}

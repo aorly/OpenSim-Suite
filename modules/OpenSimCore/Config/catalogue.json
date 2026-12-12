@@ -44,7 +44,7 @@
       "id": "roster",
       "name": "OpenSim Roster",
       "legacy_id": "JetsGoAssignments",
-      "stage": "migration-required",
+      "stage": "ported-integration-tested",
       "legacy_dependencies": {
         "required": [
           "JetsGoTheme"
@@ -53,13 +53,19 @@
       },
       "target_dependencies": [
         "OpenSimCore"
+      ],
+      "module": "OpenSimRoster",
+      "acceptance_pending": [
+        "Clean stock HTTP and MySQL installation",
+        "Existing production schema upgrade",
+        "Visual verification with default theme"
       ]
     },
     {
       "id": "dispatch",
       "name": "OpenSim Dispatch",
       "legacy_id": "JetsGoDispatch",
-      "stage": "migration-required",
+      "stage": "ported-integration-tested",
       "legacy_dependencies": {
         "required": [],
         "optional": [
@@ -68,13 +74,19 @@
       },
       "target_dependencies": [
         "OpenSimCore"
+      ],
+      "module": "OpenSimDispatch",
+      "acceptance_pending": [
+        "Clean stock HTTP and MySQL installation",
+        "Existing production schema upgrade",
+        "Visual verification with default theme"
       ]
     },
     {
       "id": "hangar",
       "name": "OpenSim Hangar",
       "legacy_id": "JetsGoFleet",
-      "stage": "migration-required",
+      "stage": "ported-integration-tested",
       "legacy_dependencies": {
         "required": [
           "JetsGoTheme"
@@ -83,6 +95,12 @@
       },
       "target_dependencies": [
         "OpenSimCore"
+      ],
+      "module": "OpenSimHangar",
+      "acceptance_pending": [
+        "Clean stock HTTP and MySQL installation",
+        "Existing production schema upgrade",
+        "Visual verification with default theme"
       ]
     },
     {

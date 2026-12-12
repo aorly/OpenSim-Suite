@@ -2,7 +2,7 @@
 
 Standard phpVMS first. React optional. No AIRAC module or navigation dataset bundled.
 
-This is **not the full suite**. OpenSimCore and seven feature ports are available for development testing. The remaining 9 feature entries in `suite.json` still require migration. Production installation is not yet validated.
+This is **not the full suite**. OpenSimCore and ten feature ports are available for development testing. The remaining 6 feature entries in `suite.json` still require migration. Production installation is not yet validated.
 
 | Module | Development status |
 | --- | --- |
@@ -14,12 +14,19 @@ This is **not the full suite**. OpenSimCore and seven feature ports are availabl
 | OpenSimAtlas | Passport stamps from accepted reports and suggestions from today’s operating calendar |
 | OpenSimStandplan | Administrator-managed gates, paired stand requests, release and expiry against stock bookings |
 | OpenSimLoadsheet | Booking-based payload estimates, simulated consignments and private manifest history |
+| OpenSimHangar | Fleet registry, airline selection, aircraft profiles, photo uploads and subfleet templates |
+| OpenSimRoster | Connected monthly assignments with eligibility checks and accepted-report reconciliation |
+| OpenSimDispatch | Private free-route bookings, local airport lookup, fare capacity and aircraft checks |
 
-These ports use phpVMS's `app`/`admin.app` layouts. No JetsGo theme files, operator assets or core patches are required by these seven modules. Existing operational table names are retained; legacy modules must be disabled before enabling their replacements. Rollback deliberately preserves historical data. Academy configuration starts empty, and passing an exam only grants an explicitly linked, active type rating.
+These ports use phpVMS's `app`/`admin.app` layouts. No JetsGo theme files, operator assets or core patches are required by these ten modules. Existing operational table names are retained; legacy modules must be disabled before enabling their replacements. Rollback deliberately preserves historical data. Academy configuration starts empty, and passing an exam only grants an explicitly linked, active type rating.
 
 Install the updated Core before adding Standplan or Loadsheet. Run the module migrations. In Admin → Gate assignments, configure open gates at both airports. A booking with no known aircraft category can only use unrestricted gates. Standplan reserves both ends for up to 24 hours. Newly assigned gates stop blocking other bookings when their bid disappears. Existing legacy rows keep their original expiry rules.
 
 Loadsheet works independently of Standplan and displays its gates when available. Choose an existing bid, enter the load and fuel in kilograms and calculate or save. Saving creates a historical snapshot with simulated freight details. Reference weights are estimates for simulation. Unknown types show payload only. The planner makes no changes to bids or pilot reports.
+
+Install the updated Core first and apply migrations before opening the new pages. Disable JetsGoFleet, JetsGoAssignments and JetsGoDispatch before enabling their respective replacements. Fleet Registry is in the admin menu. Select the owning airline, configure the subfleet and enter a registration or use the simulated OS prefix. Set opensimhangar.prefix to one or two alphanumeric characters in Laravel configuration to change automatic registrations. Loadsheet reads the saved cabin size when available.
+
+My assignments uses eligible scheduled flights operating on the issue date. The roster links to the stock flight details page for booking. A private free-route booking cannot earn credit for a scheduled assignment. Completion and reversal run on report events and hourly recovery. Bonus points depend on a future points provider. Free Route Dispatch uses phpVMS airport records only. It opens SimBrief preparation when configured and falls back to My bookings. Gates and loads are optional.
 
 This repository is independent of the ACARS module. Architecture and migration instructions are intended for this repository's Wiki; the draft pages have not been published. `suite.json` records the feature migration status and `compatibility.json` contains the current source audit.
 

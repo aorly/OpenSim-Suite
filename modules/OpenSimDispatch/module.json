@@ -1,0 +1,19 @@
+{
+  "name": "OpenSimDispatch",
+  "alias": "opensimdispatch",
+  "description": "OpenSimDispatch for stock phpVMS",
+  "keywords": [
+    "opensim",
+    "phpvms"
+  ],
+  "active": 1,
+  "order": 25,
+  "providers": [
+    "Modules\\OpenSimDispatch\\Providers\\DispatchServiceProvider"
+  ],
+  "aliases": {},
+  "files": [],
+  "requires": [
+    "OpenSimCore"
+  ]
+}
