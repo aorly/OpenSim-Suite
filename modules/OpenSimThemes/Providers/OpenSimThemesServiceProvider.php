@@ -14,6 +14,7 @@ class OpenSimThemesServiceProvider extends ServiceProvider
         $this->app->singleton('horizon.styles',Library::class);
         app(CapabilityRegistry::class)->register('pilot.themes','OpenSimThemes',app(Library::class));
         $this->loadViewsFrom(__DIR__.'/../Resources/views','opensimthemes');
+        $this->app->singleton('horizon.desk',\Modules\OpenSimThemes\Services\FlightDesk::class);
         $this->app->singleton('horizon.navigation',\Modules\OpenSimThemes\Services\Navigation::class);
         $this->loadViewsFrom(__DIR__.'/../Resources/themes/horizon','horizontemplates');
         $this->app['view']->composer('opensimthemes::navigation',\App\Http\Composers\PageLinksComposer::class);

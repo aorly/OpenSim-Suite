@@ -32,7 +32,9 @@ DB::table('flight_subfleet')->insert(['flight_id'=>'published','subfleet_id'=>1]
 DB::table('airports')->where('id','LFPG')->update(['lat'=>49,'lon'=>2]);
 config(['phpvms.internal_units.mass'=>'lbs','phpvms.internal_units.distance'=>'nmi','activitylog.enabled'=>false]);
 $app->instance(App\Repositories\SettingRepository::class,new class {
+    public bool $simConfigured=false;
     public function retrieve($key) {
+        if ($key==='simbrief.api_key' && $this->simConfigured) return 'fixture';
         return match($key) {
             'units.fuel'=>'lbs','units.weight'=>'kg','units.distance'=>'nmi',
             'pireps.restrict_aircraft_to_rank','simbrief.block_aircraft','bids.allow_multiple_bids'=>false,
@@ -57,8 +59,21 @@ verify($plane->registration==='N123AB' && $hangar->seats($plane->id)===120,'Manu
 try { $hangar->createAircraft($tail,1); throw new LogicException('Duplicate tail'); } catch(ValidationException $expected) {}
 verify($hangar->createAircraft(['registration_mode'=>'auto']+$tail,1)->registration==='OS-AAA','Sequence');
 app(App\Services\UserService::class)->access=false;
+$desk=app('horizon.desk');
+verify($desk->departures($pilot,'EGLL')['bands']===[],'No departures for inaccessible aircraft');
 verify($roster->generate($pilot)===0,'No access to assigned fleet');
 app(App\Services\UserService::class)->access=true;
+$picks=$desk->departures($pilot,'EGLL');
+verify(array_keys($picks['bands']??[])===[180] && $picks['bands'][180][0]['flight']->id==='published','Three hour band isolates eligible departure');
+DB::table('flights')->where('id','published')->update(['flight_time'=>60]);
+verify(array_keys($desk->departures($pilot,'EGLL')['bands'])===[90],'Short departures stay in the 90 minute band');
+DB::table('flights')->where('id','published')->update(['flight_time'=>151]);
+verify(array_keys($desk->departures($pilot,'EGLL')['bands'])===[300],'Long departures stay in the five hour band');
+DB::table('flights')->where('id','published')->update(['flight_time'=>90]);
+DB::table('flights')->where('id','published')->update(['dpt_airport_id'=>'LPPT','arr_airport_id'=>'EGLL']);
+$idea=$desk->departures($pilot,'EGLL')['bands'][180][0]??null;
+verify(!empty($idea['suggestion']),'Reverse leg labelled as a free route idea');
+DB::table('flights')->where('id','published')->update(['dpt_airport_id'=>'EGLL','arr_airport_id'=>'LPPT']);
 verify($roster->generate($pilot)===1 && $roster->generate($pilot)===0,'Only eligible sectors assigned once');
 DB::table('pireps')->insert(['id'=>'roster-pirep','user_id'=>1,'flight_id'=>'published','state'=>PirepState::ACCEPTED,
     'dpt_airport_id'=>'EGLL','arr_airport_id'=>'LPPT','flight_number'=>'123','submitted_at'=>now('UTC')]);
@@ -94,7 +109,7 @@ echo "PASS fleet creation, roster eligibility, completion reversal, private disp
 $app['view']->getFinder()->prependLocation(__DIR__.'/views');
 $app['view']->getFinder()->flush();
 $app['view']->share('errors', new Illuminate\Support\ViewErrorBag());
-foreach(['frontend.flights.bids','frontend.flights.show','admin.aircraft.index','admin.aircraft.edit'] as $name) {
+foreach(['frontend.simbrief.generate','frontend.simbrief.briefing','frontend.simbrief.prefile','frontend.flights.bids','frontend.flights.show','admin.aircraft.index','admin.aircraft.edit'] as $name) {
     Illuminate\Support\Facades\Route::get('/fixture/'.$name.'/{id?}',fn()=>null)->name($name);
 }
 $app['router']->getRoutes()->refreshNameLookups();

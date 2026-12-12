@@ -18,7 +18,7 @@
             <div class="hz-drop"></div>
         </details>
         <details id="hz-tools" class="mt-auto" open>
-            <summary><i class="bi bi-three-dots"></i> Tools</summary>
+            <summary><i class="bi bi-three-dots"></i> Account</summary>
             <div class="hz-drop">
             @can('access_admin')
                 <a href="{{ url('/admin') }}"><i class="bi bi-gear"></i>@lang('common.administration')</a>

@@ -65,7 +65,6 @@ foreach ([$board,app(OperationsBoard::class)] as $controller) {
 echo "PASS stock operations and challenge board rendering.\n";
 
 // A different pilot's plan and a mismatched tail must not start a report.
-Schema::table('simbrief',function($t){$t->integer('user_id')->nullable();$t->string('flight_id')->nullable();$t->timestamps();});
 Schema::table('pireps',function($t){$t->string('source_name')->nullable();});
 $app->instance('path.storage',sys_get_temp_dir());
 $app->useStoragePath(sys_get_temp_dir().'/opensim-test-'.bin2hex(random_bytes(6)));

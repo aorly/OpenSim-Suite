@@ -81,6 +81,15 @@ if ($targets) {
     verify(!array_diff($targets,$available) && !array_diff($available,$targets),'Exactly the requested providers registered');
     $connections = app(Modules\OpenSimCore\Services\DependencyHealth::class)->integrations(app(Modules\OpenSimCore\Services\CapabilityRegistry::class));
     verify(count(array_filter($connections, fn($row) => !$row['missing'])) === count($targets)-1, 'Expected one connection per tested pair or zero in isolation');
+    $tools = app(Modules\OpenSimCore\Services\PilotTools::class)->groups();
+    foreach ($tools as $group) foreach ($group as $routeName=>$tool) {
+        verify($app['router']->has($routeName),'Only available pilot tools');
+    }
+    if ($targets===['OpenSimThemes']) {
+        $desk=app('horizon.desk');
+        verify(!$desk->groups() && !$desk->planning()['configured'],'Standalone Horizon without optional tools');
+        verify($desk->summary(new App\Models\User(),null,null)===[],'Disabled modules need no tables');
+    }
     foreach ($targets as $only) {
         $routes=0;
         foreach ($app['router']->getRoutes() as $route) {
