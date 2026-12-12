@@ -21,21 +21,11 @@ class DispatchService
             $aircraft=Aircraft::where('id',$data['aircraft_id'])->lockForUpdate()->firstOrFail();$user=User::where('id',$actor->id)->lockForUpdate()->firstOrFail();
             $policy=$this->schema->policy();if(!$policy['enabled'])$this->fail('Dispatch is currently disabled by the airline.');
             $aircraft->load('subfleet.fares','subfleet.airline');
-            $this->eligibility->assert($user,$aircraft,$data['dpt_airport_id']);
-            if(!setting('bids.allow_multiple_bids',false)&&Bid::where('user_id',$user->id)->lockForUpdate()->first())$this->fail('You already have a reservation. Keep or cancel it from My bookings before dispatching another flight.');
             if($data['dpt_airport_id']===$data['arr_airport_id'])$this->fail('Departure and destination must be different airports.');
             $from=$this->airports->persist($data['dpt_airport_id']);$to=$this->airports->persist($data['arr_airport_id']);if($data['alt_airport_id'])$this->airports->persist($data['alt_airport_id']);
             $distance=$this->airports->distance($from,$to);
-            $airline=Airline::where('id',$aircraft->subfleet->airline_id)->lockForUpdate()->firstOrFail();
-            $number=$this->number((int)$airline->id,$policy);$callsign=$this->callsign((int)$airline->id,$number);
-            $fares=$aircraft->subfleet->fares->where('active',true);
-            if($data['flight_type']==='C'&&$fares->where('type',0)->sum(fn($f)=>(int)($f->pivot->capacity??$f->capacity))<1)$this->fail('This subfleet has no configured passenger fare capacity. Ask the airline team to configure it or select a suitable operation.');
-            $departure=now('UTC')->addMinutes(30);$flight=new Flight();$flight->id=bin2hex(random_bytes(8));$flight->airline_id=$airline->id;$flight->flight_number=$number;$flight->callsign=$callsign;$flight->route_code='FREE';$flight->route_leg=1;
-            $flight->dpt_airport_id=$from->id;$flight->arr_airport_id=$to->id;$flight->alt_airport_id=$data['alt_airport_id'];$flight->dpt_time=$departure->format('H:i');$flight->arr_time=$data['planning_minutes']?$departure->copy()->addMinutes($data['planning_minutes'])->format('H:i'):null;
-            $flight->distance=new \App\Support\Units\Distance($distance,'nmi');$flight->flight_time=$data['planning_minutes']??0;$flight->flight_type=$data['flight_type'];$flight->route=$data['route'];$flight->notes=$data['notes'];$flight->level=0;$flight->active=true;$flight->visible=false;$flight->user_id=$user->id;$flight->days=0;$flight->has_bid=true;$flight->save();
-            $flight->subfleets()->sync([$aircraft->subfleet_id]);
-            foreach($fares as $fare)$flight->fares()->attach($fare->id,['price'=>$fare->pivot->price??$fare->price,'cost'=>$fare->pivot->cost??$fare->cost,'capacity'=>($data['flight_type']==='C'||($data['flight_type']==='H'&&(int)$fare->type===1))?($fare->pivot->capacity??$fare->capacity):0]);
-            $bid=Bid::create(['user_id'=>$user->id,'flight_id'=>$flight->id,'aircraft_id'=>$aircraft->id]);
+            ['flight'=>$flight,'bid'=>$bid] = app(\Modules\OpenSimCore\Services\PrivateFlight::class)
+                ->reserve($user,$aircraft,$from,$to,$distance,$data,$policy,'FREE');
             DB::table('jetsgo_dispatches')->where('id',$key)->update(['flight_id'=>$flight->id,'bid_id'=>$bid->id,'distance_nm'=>$distance,'planning_minutes'=>$data['planning_minutes'],'status'=>'dispatched','updated_at'=>now('UTC')]);
             return compact('flight','bid','aircraft');
         },3);

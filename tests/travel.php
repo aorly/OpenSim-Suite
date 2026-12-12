@@ -1,0 +1,124 @@
+<?php
+use Illuminate\Support\Facades\{DB,Schema,Route,Auth};
+use Illuminate\Validation\ValidationException;
+use App\Models\{Aircraft,User,Airline,Bid};
+use Modules\OpenSimCharter\Services\{CharterBooking,CharterGeneratorService,CharterRunwayService};
+use Modules\OpenSimCore\Services\CapabilityRegistry;
+function blockedTravel(callable $fn) {
+    try { $fn(); throw new LogicException('Expected validation failure'); }
+    catch (ValidationException $e) { return $e->errors(); }
+}
+$registry=app(CapabilityRegistry::class);
+$pilot=User::findOrFail(1);
+Auth::setUser($pilot);
+$jump=$registry->resolve('travel.pilot');
+$move=$registry->resolve('travel.aircraft');
+Schema::table('users',fn($t)=>$t->timestamps());
+config(['phpvms.internal_units.fuel'=>'lbs']);
+Schema::table('aircraft',fn($t)=>$t->timestamp('landing_time')->nullable());
+Bid::query()->delete();
+Schema::create('simbrief',function($t){$t->increments('id');$t->integer('aircraft_id');$t->string('pirep_id')->nullable();});
+Schema::create('journals',function($t){
+    $t->increments('id');$t->string('currency');$t->integer('balance')->default(0);$t->morphs('morphed');$t->timestamps();
+});
+Schema::create('journal_transactions',function($t){
+    $t->string('id')->primary();$t->integer('journal_id');
+    foreach(['credit','debit'] as $name)$t->integer($name)->nullable();
+    foreach(['currency','tags','ref_model','ref_model_id','memo','transaction_group','post_date'] as $name)$t->string($name)->nullable();
+    $t->timestamps();
+});
+foreach([User::class,Airline::class] as $class){
+    DB::table('journals')->insert(['morphed_type'=>$class,'morphed_id'=>1,'currency'=>'USD']);
+}
+config(['money'=>require $stock.'/config/money.php']);
+App\Models\JournalTransaction::observe(App\Models\Observers\JournalTransactionObserver::class);
+$fare=$jump->quote($pilot,'LFPG');
+blockedTravel(fn()=>$jump->confirm($pilot,$fare));
+verify($pilot->fresh()->curr_airport_id==='EGLL','Insufficient funds rollback');
+DB::table('journal_transactions')->insert(['id'=>'seed','journal_id'=>1,'credit'=>500000,'post_date'=>now()->subDay()]);
+DB::statement("CREATE TRIGGER reject_credit BEFORE INSERT ON journal_transactions WHEN NEW.journal_id=2 BEGIN SELECT RAISE(ABORT,'fixture credit failed'); END");
+try { $jump->confirm($pilot,$fare); throw new LogicException('Unexpected credit'); }
+catch(Illuminate\Database\QueryException $e){verify(str_contains($e->getMessage(),'fixture credit failed'),$e->getMessage());}
+verify(DB::table('journal_transactions')->count()===1 && DB::table('jetsgo_jumpseat_travels')->count()===0 && $pilot->fresh()->curr_airport_id==='EGLL','Failure rolls back movement, receipt and debit');
+DB::statement('DROP TRIGGER reject_credit');
+$stale=$jump->quote($pilot,'LFPG');
+DB::table('jetsgo_jumpseat_quotes')->where('id',$stale)->update(['expires_at'=>now()->subHour()]);
+blockedTravel(fn()=>$jump->confirm($pilot,$stale));
+$foreign=clone $pilot;
+$foreign->id=2;
+try { $jump->confirm($foreign,$fare); throw new LogicException('Other pilot used fare'); }
+catch (Symfony\Component\HttpKernel\Exception\HttpException $e) { verify($e->getStatusCode()===404,'Foreign quote concealed'); }
+$receipt=$jump->confirm($pilot,$fare);
+verify($receipt->id===$jump->confirm($pilot,$fare)->id && $pilot->fresh()->curr_airport_id==='LFPG','Jumpseat retries');
+DB::table('jetsgo_transfer_settings')->where('key','policy')->update(['value'=>json_encode(['pricing_mode'=>'fixed','fixed_amount_minor'=>1250])]);
+$pilot->refresh();
+$quote=$move->createQuote($pilot,$plane->id);
+$bid=Bid::create(['user_id'=>1,'aircraft_id'=>$plane->id,'flight_id'=>'published']);
+blockedTravel(fn()=>$move->confirm($pilot,$quote));
+$bid->delete();
+DB::table('jetsgo_transfer_settings')->where('key','policy')->update(['value'=>json_encode(['pricing_mode'=>'fixed','fixed_amount_minor'=>9999])]);
+blockedTravel(fn()=>$move->confirm($pilot,$quote));
+DB::table('jetsgo_transfer_settings')->where('key','policy')->update(['value'=>json_encode(['pricing_mode'=>'fixed','fixed_amount_minor'=>1250])]);
+$transfer=$move->confirm($pilot,$quote);
+verify($transfer->id===$move->confirm($pilot,$quote)->id && $plane->fresh()->airport_id==='LFPG','Transfer retries');
+verify(DB::table('journal_transactions')->count()===5 && DB::table('journals')->sum('balance')===500000,'Paired ledger entries');
+echo "PASS paid travel, credit failure rollback, availability and retry protection.\n";
+
+Route::get('/dashboard',fn()=>null)->name('frontend.dashboard.index');
+$app['router']->getRoutes()->refreshNameLookups();
+$board=app(Modules\OpenSimCharter\Http\Controllers\BoardController::class);
+$admin=app(Modules\OpenSimCharter\Http\Controllers\AdminCharterController::class);
+$screen=app(CharterRunwayService::class);
+$plane->refresh();
+verify($screen->issues($plane,'LFPG','EGLL')!==[],'Missing runway data blocks publication');
+foreach (['EGLL','LFPG'] as $airport) {
+    $runway=Illuminate\Http\Request::create('/admin/charters/runways','POST',[
+        'airport_id'=>$airport,'designator'=>'09','length_m'=>3200,'width_m'=>45,'surface'=>'PAVED','closed'=>0,
+    ]);
+    $runway->setUserResolver(fn()=>$pilot);
+    $admin->saveRunway($runway);
+}
+verify(str_contains($admin->runways()->render(),'3200'),'Runway configuration renders');
+$options=['origin'=>'LFPG','destination'=>'EGLL','aircraft_id'=>$plane->id,'posted_by_user_id'=>1,'category'=>'vip'];
+$mission=CharterGeneratorService::generateRandom($options);
+verify(str_contains($board->index()->render(),e($mission->title)) && str_contains($board->show($mission->id)->render(),'Reserve charter'),'Charter board and details');
+$booking=app(CharterBooking::class);
+DB::table('opensim_charter_runways')->where('airport_id','EGLL')->update(['closed'=>true]);
+blockedTravel(fn()=>$booking->accept($pilot,$mission->id));
+DB::table('opensim_charter_runways')->where('airport_id','EGLL')->update(['closed'=>false,'lda_m'=>800]);
+blockedTravel(fn()=>$booking->accept($pilot,$mission->id));
+DB::table('opensim_charter_runways')->where('airport_id','EGLL')->update(['lda_m'=>3000]);
+DB::table('airports')->where('id','EGLL')->update(['lon'=>160]);
+app()->forgetInstance(Modules\OpenSimCharter\Services\CharterRangeService::class);
+blockedTravel(fn()=>$booking->accept($pilot,$mission->id));
+DB::table('airports')->where('id','EGLL')->update(['lon'=>0]);
+app()->forgetInstance(Modules\OpenSimCharter\Services\CharterRangeService::class);
+$charterBid=$booking->accept($pilot,$mission->id);
+verify($booking->accept($pilot,$mission->id)->id===$charterBid->id && Bid::count()===1,'One booking per charter');
+verify(DB::table('flight_fare')->where('flight_id',$charterBid->flight_id)->sum('capacity')===$mission->pax_count,'Charter manifest preserved');
+$booking->cancel($pilot,$mission->id);
+verify(!Bid::count() && $mission->fresh()->status==='open','Release returns charter to board');
+$charterBid=$booking->accept($pilot,$mission->id);
+$report=App\Models\Pirep::findOrFail('roster-pirep');
+DB::table('pireps')->where('id',$report->id)->update(['flight_id'=>$charterBid->flight_id,'aircraft_id'=>$plane->id,
+    'dpt_airport_id'=>'LFPG','arr_airport_id'=>'EGLL','state'=>App\Models\Enums\PirepState::ACCEPTED]);
+$booking->reconcile((object)['pirep'=>$report->fresh()]);
+verify($mission->fresh()->status==='completed','Accepted charter credited');
+echo "PASS operator runways, charter generation, revalidation, retries, release and report matching.\n";
+
+$request->setUserResolver(fn()=>$pilot);
+$jumpController=app(Modules\OpenSimDeadhead\Http\Controllers\JumpseatController::class);
+$moveController=app(Modules\OpenSimReposition\Http\Controllers\AircraftTransferController::class);
+$moveAdmin=app(Modules\OpenSimReposition\Http\Controllers\TransferAdminController::class);
+foreach ([$jumpController,$moveController,$moveAdmin,$admin] as $page) {
+    $html=$app->call([$page,'index'],['request'=>$request])->render();
+    verify(str_contains($html,'LFPG'),'Operational content rendering for '.$page::class);
+}
+verify(str_contains($app->call([$jumpController,'admin'])->render(),'LFPG'),'Travel admin content');
+
+verify(str_contains($app->call([$moveController,'review'],['request'=>$request,'quote'=>$quote])->render(),'LFPG'),'Transfer quote view');
+verify(str_contains($app->call([$jumpController,'review'],['request'=>$request,'quote'=>$fare])->render(),'LFPG'),'Passenger quote view');
+foreach(['settings','audit','profiles','generateForm','create'] as $method) {
+    verify(strlen($app->call([$admin,$method])->render())>100,'Admin renders '.$method);
+}
+echo "PASS passenger and transfer receipts and charter administration views.\n";

@@ -1,0 +1,19 @@
+{
+  "name": "OpenSimReposition",
+  "alias": "opensimreposition",
+  "description": "OpenSimReposition for stock phpVMS",
+  "keywords": [
+    "opensim",
+    "phpvms"
+  ],
+  "active": 1,
+  "order": 25,
+  "providers": [
+    "Modules\\OpenSimReposition\\Providers\\OpenSimRepositionServiceProvider"
+  ],
+  "aliases": {},
+  "files": [],
+  "requires": [
+    "OpenSimCore"
+  ]
+}

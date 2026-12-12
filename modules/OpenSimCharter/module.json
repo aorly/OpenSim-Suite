@@ -1,0 +1,19 @@
+{
+  "name": "OpenSimCharter",
+  "alias": "opensimcharter",
+  "description": "OpenSimCharter for stock phpVMS",
+  "keywords": [
+    "opensim",
+    "phpvms"
+  ],
+  "active": 1,
+  "order": 25,
+  "providers": [
+    "Modules\\OpenSimCharter\\Providers\\OpenSimCharterServiceProvider"
+  ],
+  "aliases": {},
+  "files": [],
+  "requires": [
+    "OpenSimCore"
+  ]
+}

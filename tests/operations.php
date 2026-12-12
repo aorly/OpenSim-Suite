@@ -34,7 +34,7 @@ config(['phpvms.internal_units.mass'=>'lbs','phpvms.internal_units.distance'=>'n
 $app->instance(App\Repositories\SettingRepository::class,new class {
     public function retrieve($key) {
         return match($key) {
-            'units.weight'=>'kg','units.distance'=>'nmi',
+            'units.fuel'=>'lbs','units.weight'=>'kg','units.distance'=>'nmi',
             'pireps.restrict_aircraft_to_rank','simbrief.block_aircraft','bids.allow_multiple_bids'=>false,
             'bids.block_aircraft','pilots.only_flights_from_current','pireps.only_aircraft_at_dpt_airport'=>true,
             default=>throw new RuntimeException('Use setting default'),

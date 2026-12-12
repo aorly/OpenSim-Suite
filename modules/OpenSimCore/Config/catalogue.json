@@ -107,7 +107,7 @@
       "id": "deadhead",
       "name": "OpenSim Deadhead",
       "legacy_id": "JetsGoJumpseat",
-      "stage": "migration-required",
+      "stage": "ported-integration-tested",
       "legacy_dependencies": {
         "required": [
           "JetsGoTheme"
@@ -116,13 +116,19 @@
       },
       "target_dependencies": [
         "OpenSimCore"
+      ],
+      "module": "OpenSimDeadhead",
+      "acceptance_pending": [
+        "Clean stock HTTP and MySQL installation",
+        "Existing production schema upgrade",
+        "Visual verification with default theme"
       ]
     },
     {
       "id": "reposition",
       "name": "OpenSim Reposition",
       "legacy_id": "JetsGoTransfers",
-      "stage": "migration-required",
+      "stage": "ported-integration-tested",
       "legacy_dependencies": {
         "required": [
           "JetsGoTheme"
@@ -131,13 +137,19 @@
       },
       "target_dependencies": [
         "OpenSimCore"
+      ],
+      "module": "OpenSimReposition",
+      "acceptance_pending": [
+        "Clean stock HTTP and MySQL installation",
+        "Existing production schema upgrade",
+        "Visual verification with default theme"
       ]
     },
     {
       "id": "charter",
       "name": "OpenSim Charter",
       "legacy_id": "CharterBoard",
-      "stage": "migration-required",
+      "stage": "ported-integration-tested",
       "legacy_dependencies": {
         "required": [
           "JetsGoTheme",
@@ -151,6 +163,12 @@
       },
       "target_dependencies": [
         "OpenSimCore"
+      ],
+      "module": "OpenSimCharter",
+      "acceptance_pending": [
+        "Clean stock HTTP and MySQL installation",
+        "Existing production schema upgrade",
+        "Visual verification with default theme"
       ]
     },
     {

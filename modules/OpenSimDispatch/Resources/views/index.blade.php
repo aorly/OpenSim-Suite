@@ -4,6 +4,12 @@
 @if(!$ready)<section class="jgd-panel"><h2>Dispatch is being prepared.</h2><p>The airline needs to install the dispatch database.</p>@if(auth()->user()->hasRole('admin'))<a href="{{ route('opensimdispatch.admin.index') }}">Set up Free Route Dispatch</a>@endif</section>
 @elseif(!$policy['enabled'])<section class="jgd-panel"><h2>Dispatch is currently closed.</h2><p>The airline has temporarily disabled new free-route flights. Your existing bookings remain available.</p></section>
 @else
+@if(\Illuminate\Support\Facades\Route::has('opensimdeadhead.index') && $origin && $origin !== (auth()->user()->curr_airport_id ?: auth()->user()->home_airport_id))
+<a class="btn btn-secondary" href="{{ route('opensimdeadhead.index',['destination'=>$origin]) }}">Jumpseat to {{ $origin }}</a>
+@endif
+@if(\Illuminate\Support\Facades\Route::has('opensimreposition.index'))
+<a class="btn btn-secondary" href="{{ route('opensimreposition.index') }}">Transfer aircraft to my station</a>
+@endif
 @if($booking && \Illuminate\Support\Facades\Route::has('loadsheet.index'))
 <a class="btn btn-primary" href="{{ route('loadsheet.index',['bid'=>$booking->id]) }}">Plan booked load</a>
 @endif

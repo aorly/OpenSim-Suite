@@ -3,7 +3,10 @@
 // Does not replace clean-install HTTP/MySQL acceptance.
 $stock = $argv[1] ?? throw new RuntimeException('Pass stock phpVMS root');
 require $stock.'/vendor/autoload.php';
-spl_autoload_register(function($class) {
+$only = $argv[2] ?? null;
+if ($only) verify(in_array($only,['OpenSimDeadhead','OpenSimReposition','OpenSimCharter'],true),'Unexpected isolation target');
+spl_autoload_register(function($class) use ($only) {
+    if ($only && str_starts_with($class,'Modules\\') && !in_array(explode('\\',$class)[1],['OpenSimCore',$only],true)) return;
     if(str_starts_with($class, 'Modules\\OpenSim')) {
         $file = __DIR__.'/../modules/'.str_replace('\\','/',substr($class,8)).'.php';
         if(is_file($file)) require $file;
@@ -38,16 +41,39 @@ foreach([
     Modules\OpenSimHangar\Providers\OpenSimHangarServiceProvider::class,
     Modules\OpenSimRoster\Providers\AssignmentsServiceProvider::class,
     Modules\OpenSimDispatch\Providers\DispatchServiceProvider::class,
+    Modules\OpenSimDeadhead\Providers\JumpseatServiceProvider::class,
+    Modules\OpenSimReposition\Providers\OpenSimRepositionServiceProvider::class,
+    Modules\OpenSimCharter\Providers\OpenSimCharterServiceProvider::class,
     Modules\OpenSimAtlas\Providers\PilotPassportServiceProvider::class,
     Modules\OpenSimLogbook\Providers\PilotLogbookServiceProvider::class,
     Modules\OpenSimCabin\Providers\PaxExperienceServiceProvider::class,
-] as $provider) $app->register($provider);
+] as $provider) {
+    if ($only && str_starts_with($provider,'Modules\\') && !in_array(explode('\\',$provider)[1],['OpenSimCore',$only],true)) continue;
+    $app->register($provider);
+}
 $app->boot();
 verify(app('view')->exists('app') && app('view')->exists('admin.app'), 'Stock frontend and admin layouts resolve');
 verify(Illuminate\Support\Facades\Schema::getTableListing()===[], 'Provider boot must not create tables');
 foreach(glob(__DIR__.'/../modules/*/Database/migrations/*.php') as $path) {
+    if ($only && !str_contains($path,$only) && !str_contains($path,'OpenSimCore')) continue;
     if (str_contains($path,'OpenSimHangar')) continue; // Needs stock fleet tables, installed below.
     $migration=require $path; $migration->up(); $migration->up();
+}
+if ($only) {
+    $available=app(Modules\OpenSimCore\Services\CapabilityRegistry::class)->available();
+    verify(array_values($available)===[$only],'Only one capability installed');
+    $routes=0;
+    foreach ($app['router']->getRoutes() as $route) {
+        if (!str_contains($route->getActionName(),$only)) continue;
+        verify(in_array('auth',$route->gatherMiddleware()),'Missing auth');
+        if(str_starts_with($route->uri(),'admin/')) verify(in_array('role:admin',$route->gatherMiddleware()),'Missing admin guard');
+        [$controller,$method]=explode('@',$route->getActionName());
+        verify(is_callable([app($controller),$method]),'Unresolved controller');
+        $routes++;
+    }
+    verify($routes>0,'Missing module routes');
+    echo "PASS $only with Core only, $routes routes and repeatable migrations.\n";
+    return;
 }
 verify(Illuminate\Support\Facades\DB::table('type_rating_exams')->count()===0,'No airline-specific exams seeded');
 Illuminate\Support\Facades\Schema::create('typeratings', function($t){$t->increments('id');$t->string('name');$t->string('type');$t->boolean('active')->default(true);});
@@ -68,7 +94,7 @@ foreach($app['router']->getRoutes() as $route) {
         verify(!in_array('GET',$route->methods()),'Mutation over GET: '.$action);
     }
 }
-verify(count(app(Modules\OpenSimCore\Services\CapabilityRegistry::class)->available())===10,'Ten capabilities registered');
+verify(count(app(Modules\OpenSimCore\Services\CapabilityRegistry::class)->available())===13,'Thirteen capabilities registered');
 $app->instance('modules',new class {
     public function find($name){return $name==='SharedCockpit' ? new class {public function isEnabled(){return true;}} : null;}
 });
@@ -126,6 +152,7 @@ require __DIR__.'/pilot-history.php';
 require __DIR__.'/fleet-dispatch.php';
 require __DIR__.'/ground-load.php';
 require __DIR__.'/operations.php';
+require __DIR__.'/travel.php';
 
 $compiler=$app['blade.compiler'];$views=0;
 foreach(glob(__DIR__.'/../modules/*/Resources/views') as $directory) {

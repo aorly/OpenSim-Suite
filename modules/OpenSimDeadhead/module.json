@@ -1,0 +1,19 @@
+{
+  "name": "OpenSimDeadhead",
+  "alias": "opensimdeadhead",
+  "description": "OpenSimDeadhead for stock phpVMS",
+  "keywords": [
+    "opensim",
+    "phpvms"
+  ],
+  "active": 1,
+  "order": 25,
+  "providers": [
+    "Modules\\OpenSimDeadhead\\Providers\\JumpseatServiceProvider"
+  ],
+  "aliases": {},
+  "files": [],
+  "requires": [
+    "OpenSimCore"
+  ]
+}
