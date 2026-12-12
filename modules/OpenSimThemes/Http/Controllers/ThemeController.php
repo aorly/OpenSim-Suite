@@ -10,6 +10,24 @@ use Modules\OpenSimThemes\Services\Library;
 
 final class ThemeController
 {
+    public function navigation()
+    {
+        return view('opensimthemes::navigation',['hzNav'=>app('horizon.navigation')->display()]);
+    }
+
+    public function saveNavigation(Request $request)
+    {
+        try {
+            app('horizon.navigation')->save($request);
+        } catch (ValidationException $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            report($e);
+            return back()->withErrors(['navigation'=>'Could not save Horizon settings. Check the application log.']);
+        }
+        return redirect()->route('opensimthemes.admin.navigation')->with('theme_result','Horizon navigation updated.');
+    }
+
     public function index(Library $library)
     {
         $state=$library->state();

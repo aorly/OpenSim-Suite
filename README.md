@@ -50,6 +50,12 @@ When adding an admin screen, define `title`, `os_intro` and `os_body` sections. 
 3. Choose a preset or edit the navigation, button and highlight colours, spacing and corner radius. Save a uniquely named copy, then apply it. The example uses sample data. The selection applies to all Horizon pilots. Each browser remembers its own light or dark preference.
 4. Export the selected style as JSON. Import a style up to 8 KB with a unique name. No code, CSS or templates are accepted in style uploads. Keep `storage/app/opensim/themes` writable and backed up.
 
+**Logo and navigation**. In Pilot themes open **Logo & navigation**. Choose a sidebar or a horizontal top bar, enter the displayed airline name and upload a PNG, JPEG or WebP logo up to 256 KB and 2048 × 2048 pixels. The top bar moves overflow links into More. Both layouts use a collapsible menu on small screens. Leave the airline name blank for the site's configured name.
+
+Use the arrows to reorder links, replace labels, hide entries or add shortcuts to local paths or HTTPS URLs. Choose guests, pilots or everyone for each shortcut. Save the menu separately from branding. Page and module visibility rules still apply. A hidden menu item does not restrict direct URL access. Administration, language selection and logout stay available. Restore original menu removes shortcuts and label changes while keeping the logo, colours and layout. Navigation settings stay local when sharing a colour preset.
+
+**Upgrading an existing Horizon installation**. Back up your Horizon folder, update OpenSimThemes and copy the new Horizon templates over the matching files under `resources/views/layouts/horizon`. Merge any local template customizations and clear compiled views. Seven and Beta remain unchanged.
+
 **Manual install**. Copy `modules/OpenSimThemes/Resources/themes/horizon` into `resources/views/layouts/horizon` or extract the Horizon ZIP into the phpVMS root. Open phpVMS settings to refresh the theme list. The standalone layout uses the default palette when the manager is disabled. Layout files are independent copies. Back them up and update them separately when upgrading the suite.
 
 **Other layouts**. Stage only trusted, reviewed Blade templates in `storage/app/opensim/theme-packages/<name>/`. Use a matching lowercase theme name in `theme.json`, with `app.blade.php` beside it. Include only Blade files and theme.json. Install required assets separately. Refresh the manager, install and activate. Existing folders are protected against replacement. Third-party layouts retain their own styling.

@@ -2,6 +2,7 @@
 @section('title','Pilot themes')
 @section('os_intro')Manage the pilot website. Administration keeps its own layout.@endsection
 @section('os_actions')
+<a class="btn-primary" href="{{ route('opensimthemes.admin.navigation') }}">Logo &amp; navigation</a>
 <a href="{{ route('frontend.dashboard.index') }}" target="_blank" rel="noopener">Open dashboard ↗</a>
 @endsection
 @section('os_body')

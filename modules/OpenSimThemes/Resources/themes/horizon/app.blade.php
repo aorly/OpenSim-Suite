@@ -22,17 +22,21 @@
     @yield('css')
     @yield('scripts_head')
     @php
+        $hzNav = app()->bound('horizon.navigation') ? app('horizon.navigation')->display() :
+            ['layout'=>'sidebar','logo'=>null,'brand'=>'','logoOnly'=>false,'items'=>[]];
+        $hzBrand = $hzNav['brand'] ?: config('app.name');
         $hz = app()->bound('horizon.styles') ? app('horizon.styles')->active() :
             ['primary'=>'#142B4D','accent'=>'#FFAE67','action'=>'#1756C5','radius'=>18,'density'=>'regular'];
     @endphp
     @include('horizon-style')
 </head>
-<body class="hz">
+<body class="hz hz-{{ $hzNav['layout'] }}">
     <a class="visually-hidden-focusable" href="#hz-main">Skip to content</a>
     @include('nav')
     <div class="hz-shell">
         <header class="hz-bar">
             <button type="button" class="hz-icon d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#hz-nav" aria-controls="hz-nav" aria-label="Open menu"><i class="bi bi-list"></i></button>
+            @if($hzNav['logo'])<a class="d-lg-none" href="{{ url('/') }}"><img class="hz-small-logo" src="{{ $hzNav['logo'] }}" alt="{{ $hzBrand }}"></a>@endif
             <strong>@yield('title')</strong>
             <time class="ms-auto" id="hz-clock">{{ gmdate('H:i') }} UTC</time>
             <button type="button" class="hz-icon" id="hz-mode" aria-label="Switch light and dark mode"><i class="bi bi-circle-half"></i></button>
@@ -68,6 +72,7 @@
             palette:{popup:{background:'{{ $hz['primary'] }}',text:'#fff'},button:{background:'#fff',text:'{{ $hz['primary'] }}'}}
         }));
     </script>
+    @include('horizon-navigation')
     @yield('scripts')
     @if($tag = setting('general.google_analytics_id'))
         <script async src="https://www.googletagmanager.com/gtag/js?id={{ $tag }}"></script>

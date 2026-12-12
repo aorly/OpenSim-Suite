@@ -26,6 +26,21 @@ use Illuminate\Validation\ValidationException;
         $library->change('select','spruce');
         $library->change('remove',$key);
         verify(!$library->state()['custom'],'Remove inactive style');
+        $nav=new \Modules\OpenSimThemes\Services\Navigation($root);
+        $save=fn($values)=>$nav->save(\Illuminate\Http\Request::create('/','POST',$values));
+        $save(['operation'=>'brand','brand'=>'Sample Air','layout'=>'top']);
+        $reject(fn()=>$save(['operation'=>'brand','layout'=>'invalid']));
+        $shortcut=['key'=>'custom-test','label'=>'Logbook','audience'=>'pilot','url'=>'/pireps'];
+        $menu=['operation'=>'menu','complete'=>'yes'];
+        foreach (['javascript:alert(1)','//example.com','/\\example.com','http://example.com','https://user@example.com'] as $bad) {
+            $reject(fn()=>$save($menu+['links'=>[['url'=>$bad]+$shortcut]]));
+        }
+        $save($menu+['links'=>[$shortcut,['key'=>'flights','hide'=>1],['key'=>'dashboard','label'=>'Home']]]);
+        $state=$nav->state();
+        verify($state['layout']==='top' && $state['brand']==='Sample Air','Menu preserves branding');
+        verify(array_keys($state['items'])===['custom-test','flights','dashboard'] && $state['items']['flights']['hide'],'Menu order and visibility');
+        $save(['operation'=>'reset']);
+        verify(!$nav->state()['items'] && $nav->state()['layout']==='top','Reset menu only');
         $dir=__DIR__.'/../modules/OpenSimThemes/Resources/themes/horizon';
         foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir,FilesystemIterator::SKIP_DOTS)) as $file) {
             if (str_ends_with($file,'.blade.php')) token_get_all(app('blade.compiler')->compileString(file_get_contents($file)),TOKEN_PARSE);
