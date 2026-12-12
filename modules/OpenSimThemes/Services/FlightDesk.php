@@ -69,34 +69,52 @@ final class FlightDesk
             $bid=app(PilotBookings::class)->available($user->id)->first();
             if (!$bid || !$bid->flight) return null;
             $flight=$bid->flight;
-            $state=['leg'=>$flight,'status'=>'Booked','url'=>route('frontend.flights.show',$flight->id),'action'=>'Review flight'];
-            $station=$user->curr_airport_id ?: $user->home_airport_id;
-            if ($station && $station!==$flight->dpt_airport_id) {
-                $state['note']='Departure differs from your station.';
-                if ($this->registry->resolve('travel.pilot') && app('router')->has('opensimdeadhead.index')) {
-                    $state['url']=route('opensimdeadhead.index');
-                    $state['action']='Review jumpseat';
-                }
-                return $state;
-            }
-            $state['note']=$bid->aircraft?->registration ?: 'Aircraft to select';
-            if (!$this->planning()['configured']) return $state;
-            $plan=SimBrief::where('flight_id',$flight->id)->where('user_id',$user->id)
-                ->whereNull('pirep_id')->latest()->first(['id','created_at','aircraft_id']);
-            if ($plan) {
-                $state['url']=route('frontend.simbrief.briefing',$plan->id);
-                $matches=!$bid->aircraft_id || (int)$bid->aircraft_id===(int)$plan->aircraft_id;
-                $recent=$plan->created_at && $bid->created_at && $plan->created_at->gte($bid->created_at);
-                $state['action']=($matches && $recent) ? 'Open briefing' : 'Review saved briefing';
-                if (!$matches) $state['note'].=' · Plan uses another aircraft';
-                if (!$recent) $state['note'].=' · Plan predates this booking or has no timestamp';
-                if ($plan->created_at) $state['note'].=' · Saved '.$plan->created_at->utc()->format('d M H:i').' UTC';
-            } else {
-                $state['url']=route('frontend.simbrief.generate',array_filter(['flight_id'=>$flight->id,'aircraft_id'=>$bid->aircraft_id]));
-                $state['action']='Prepare SimBrief';
+            return $this->bookingState($user,$flight,$bid);
+        });
+    }
+
+    public function forFlight(User $user, Flight $flight): ?array
+    {
+        return $this->read(function () use ($user,$flight) {
+            $bid=app(PilotBookings::class)->available($user->id)->firstWhere('flight_id',$flight->id);
+            return $this->bookingState($user,$flight,$bid)+['bid'=>$bid?->id];
+        });
+    }
+
+    private function bookingState(User $user,Flight $flight,$bid): array
+    {
+        $state=['leg'=>$flight,'status'=>$bid?'Booked':'Unbooked','url'=>route('frontend.flights.show',$flight->id),'action'=>'Review flight'];
+        $station=$user->curr_airport_id ?: $user->home_airport_id;
+        if ($station && $station!==$flight->dpt_airport_id) {
+            $state['note']='Departure differs from your station.';
+            if ($this->registry->resolve('travel.pilot') && app('router')->has('opensimdeadhead.index')) {
+                $state['url']=route('opensimdeadhead.index',['destination'=>$flight->dpt_airport_id]);
+                $state['action']='Review jumpseat';
             }
             return $state;
-        });
+        }
+        $state['note']=$bid?->aircraft?->registration ?: 'Aircraft to select';
+        if (!$bid) {
+            $reason=app(OperatingCalendar::class)->reasonForPilot($flight,$user);
+            $state['note']=$reason ?: 'No reservation for this flight';
+            if ($this->planning()['bids'] || $reason) return $state;
+        }
+        if (!$this->planning()['configured']) return $state;
+        $plan=SimBrief::where('flight_id',$flight->id)->where('user_id',$user->id)
+            ->whereNull('pirep_id')->latest()->first(['id','created_at','aircraft_id']);
+        if ($plan) {
+            $state['url']=route('frontend.simbrief.briefing',$plan->id);
+            $matches=!$bid?->aircraft_id || (int)$bid?->aircraft_id===(int)$plan->aircraft_id;
+            $recent=$plan->created_at && $bid?->created_at && $plan->created_at->gte($bid->created_at);
+            $state['action']=($matches && $recent) ? 'Open briefing' : 'Review saved briefing';
+            if (!$matches) $state['note'].=' · Plan uses another aircraft';
+            if ($bid && !$recent) $state['note'].=' · Plan predates this booking or has no timestamp';
+            if ($plan->created_at) $state['note'].=' · Saved '.$plan->created_at->utc()->format('d M H:i').' UTC';
+        } else {
+            $state['url']=route('frontend.simbrief.generate',array_filter(['flight_id'=>$flight->id,'aircraft_id'=>$bid?->aircraft_id]));
+            $state['action']='Prepare SimBrief';
+        }
+        return $state;
     }
 
     public function departures(User $user, ?string $station): ?array

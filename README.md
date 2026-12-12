@@ -58,6 +58,15 @@ Enabled modules supply open assignments, charters at the station and accepted mi
 
 **SimBrief**. Check Pilot themes for route and configuration status. Configure the API key in phpVMS settings. Never include a key in a theme or style export. Flight search respects the phpVMS booking requirement. On the dashboard the latest booking links to planning or to a saved briefing for the same pilot and flight. Check warnings for a different aircraft or an older plan. Configuration status does not verify the key with SimBrief.
 
+**Connected pilot pages**
+
+- Open a station from the profile to see its weather, map, files and arriving and departing flights. Search scheduled departures or review a jumpseat fare and free route for that station. Navigation alone never books travel.
+- Flight details use the same reservation and saved briefing checks as the dashboard. A booked leg links to its cargo planner and the gate board when available. SimBrief pages retain the phpVMS forms and link back to the flight.
+- Open a report you own to see links to existing cabin reviews and ACARS recordings. Another pilot's profile and report omit these personal shortcuts.
+- Filter downloads, pilots or reports on the current page. Use the live map in full screen when supported. Related tools follow the installed modules. The active exam screen omits these shortcuts.
+
+When updating an existing installation, back up any Horizon customizations and update the Horizon Blade files along with OpenSimThemes. The phpVMS application and bundled themes require no edits.
+
 **Logo and navigation**. In Pilot themes open **Logo & navigation**. Choose a sidebar or a horizontal top bar, enter the displayed airline name and upload a PNG, JPEG or WebP logo up to 256 KB and 2048 × 2048 pixels. The top bar moves overflow links into More. Both layouts use a collapsible menu on small screens. Leave the airline name blank for the site's configured name.
 
 Use the arrows to reorder links, replace labels, hide entries or add shortcuts to local paths or HTTPS URLs. Choose guests, pilots or everyone for each shortcut. Save the menu separately from branding. Page and module visibility rules still apply. A hidden menu item does not restrict direct URL access. Administration, language selection and logout stay available. Restore original menu removes shortcuts and label changes while keeping the logo, colours and layout. Navigation settings stay local when sharing a colour preset.

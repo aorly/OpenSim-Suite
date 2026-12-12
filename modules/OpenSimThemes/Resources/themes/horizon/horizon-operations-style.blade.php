@@ -30,4 +30,47 @@
 .hz .hz-context a{font-size:14px;font-weight:600;padding:9px 13px;border-radius:10px;background:var(--paper)}
 @media(max-width:1000px){.hz-stats.hz-five{grid-template-columns:repeat(2,1fr)}.hz-stats.hz-five div:nth-child(odd){border:0}}
 @media(max-width:480px){.hz-bar{gap:4px}.hz-bar strong{font-size:16px}.hz-bar .hz-icon{min-width:32px}.hz .hz-hero .hz-bids{display:inline-block;margin-top:8px}.hz-tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hz-tool-grid a{overflow-wrap:anywhere}}
+
+.hz .hz-context{flex-wrap:wrap;gap:6px;padding:0}
+.hz .hz-context .hz-sub{white-space:normal;margin-right:auto}
+.hz .hz-context a:hover,.hz .hz-context a:focus-visible{background:var(--action);color:white}
+.hz .hz-context i{margin-right:4px}
+.hz-library{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:var(--gap);align-items:start}
+.hz .hz-filter{display:flex;align-items:center;gap:8px;max-width:100%;padding:8px 12px;border:1px solid var(--wire);border-radius:10px;background:var(--paper);color:var(--quiet);margin-bottom:10px}
+.hz .hz-filter input{min-width:0;background:transparent;color:var(--ink);border:none}
+.hz-live:fullscreen{overflow:auto;background:var(--paper)}
+.hz-live:fullscreen .leaflet-container{height:calc(100dvh - 130px)!important}
+.hz #hz-results [hidden],.hz .hz-filter[hidden]{display:none!important}
+@media(max-width:700px){.hz .hz-context{flex-wrap:nowrap}.hz .hz-context .hz-sub{min-width:13rem}}
+
+.hz-main{--jgo-surface:var(--paper);--jgo-surface-soft:var(--sky);--jgo-ink:var(--ink);--jgo-muted:var(--quiet);--jgo-line:var(--wire);--jgo-action:var(--action);--jgo-control-bg:var(--paper);--jgo-control-text:var(--ink);--jgo-control-border:var(--wire);--jgo-control-placeholder:var(--quiet);--jgo-control-focus:var(--link)}
+.hz .jcm{--jga-surface:var(--paper);--jga-ink:var(--ink);--jga-muted:var(--quiet);--jga-soft:var(--sky);--jga-line:var(--wire);--jga-blue:var(--action);--jga-action-ink:white;--jga-focus:var(--link)}
+.hz .jgd{--gd-bg:var(--paper);--gd-soft:var(--sky);--gd-text:var(--ink);--gd-muted:var(--quiet);--gd-line:var(--wire);--gd-accent:var(--action)}
+.hz .jgd a:not([class]){color:var(--link)}
+.hz-library>.hz-panel{min-width:0;overflow-wrap:anywhere}
+.hz-leg{display:grid;grid-template-columns:1fr 3fr auto;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--wire)}
+.hz-leg small{color:var(--quiet)}
+.hz-identity,.hz-pilot-stats{display:flex;gap:var(--gap);align-items:center;flex-wrap:wrap}
+.hz-identity h1{margin:4px 0}
+.hz-initial{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:var(--night);color:white;font-size:30px}
+.hz-pilot-stats{margin:var(--gap) 0 0;padding-top:var(--gap);border-top:1px solid var(--wire)}
+.hz-pilot-stats div{flex:1 0 120px}
+.hz-pilot-stats dt{color:var(--quiet);font-size:14px;font-weight:500}
+.hz-pilot-stats dd{font-size:22px;font-weight:650}
+@media(max-width:700px){
+    .hz-leg{grid-template-columns:1fr 3fr}
+    .hz-leg small{grid-column:2}
+    .hz [data-hz-page="frontend.flights.show"] .card-body{overflow-x:auto;overflow-wrap:anywhere}
+    .hz [data-hz-page="frontend.flights.show"] .justify-content-between{flex-wrap:wrap}
+}
+.hz .leaflet-container{overflow:hidden;isolation:isolate}
+.hz .leaflet-container :is(.leaflet-pane,.leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-tile-container,.leaflet-map-pane svg,.leaflet-map-pane canvas){position:absolute;left:0;top:0}
+.hz .leaflet-container img.leaflet-tile{max-width:none!important}
+.hz .leaflet-container :is(.leaflet-top,.leaflet-bottom){position:absolute;z-index:1000;pointer-events:none}
+.hz .leaflet-container .leaflet-top{top:0}
+.hz .leaflet-container .leaflet-bottom{bottom:0}
+.hz .leaflet-container .leaflet-right{right:0}
+.hz .leaflet-container .leaflet-left{left:0}
+.hz .leaflet-container .leaflet-control{pointer-events:auto}
+.hz .leaflet-container .leaflet-control-zoom a{display:grid;place-items:center;width:34px;height:34px;background:var(--paper);color:var(--ink)}
 </style>

@@ -54,21 +54,11 @@
                 <a class="btn btn-primary" href="{{ url('/login') }}">@lang('common.login')</a>
             @endauth
         </header>
-        <main class="hz-main" id="hz-main">
+        <main class="hz-main" id="hz-main" data-hz-page="{{ request()->route()?->getName() }}">
             @include('flash.message')
             @auth
-                @if(app()->bound('horizon.desk'))
-                    @foreach(app('horizon.desk')->groups() as $heading=>$links)
-                        @if(count($links)>1 && isset($links[request()->route()?->getName()]))
-                            <nav class="hz-context" aria-label="{{ $heading }}">
-                                @foreach($links as $name=>[$title,$icon])
-                                    @unless(request()->routeIs($name))
-                                        <a href="{{ route($name) }}"><i class="bi bi-{{ $icon }}"></i> {{ $title }}</a>
-                                    @endunless
-                                @endforeach
-                            </nav>
-                        @endif
-                    @endforeach
+                @if(app()->bound('horizon.desk') && class_exists(\Modules\OpenSimThemes\Services\PilotContext::class))
+                    @include('horizon-context')
                 @endif
             @endauth
             @yield('content')
