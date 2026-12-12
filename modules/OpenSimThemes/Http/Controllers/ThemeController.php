@@ -1,0 +1,71 @@
+<?php
+namespace Modules\OpenSimThemes\Http\Controllers;
+
+use App\Models\Setting;
+use Igaster\LaravelTheme\Facades\Theme;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Validation\ValidationException;
+use Modules\OpenSimThemes\Services\Library;
+
+final class ThemeController
+{
+    public function index(Library $library)
+    {
+        $state=$library->state();
+        return view('opensimthemes::index',[
+            'packages'=>array_keys($library->packages()),
+            'current'=>setting('general.theme','seven'),
+            'installed'=>collect(Theme::all())->pluck('name')->filter(fn($name)=>$name && $name!=='false'),
+            'styles'=>Library::PRESETS+$state['custom'],
+            'selected'=>$state['selected'],'active'=>$library->active(),
+        ]);
+    }
+
+    public function save(Request $request, Library $library)
+    {
+        $request->validate(['operation'=>'required|in:install,activate,save,select,import,remove','style'=>'nullable|string']);
+        $action=$request->input('operation');
+        try {
+            if ($action==='install') {
+                $library->install($request->validate(['theme'=>'required|string'])['theme']);
+            } elseif ($action==='activate') {
+                $name=$request->validate(['theme'=>['required','string','regex:/^[a-zA-Z0-9_-]+$/D']])['theme'];
+                if (!Theme::exists($name) || !is_file(resource_path('views/layouts/'.$name.'/app.blade.php'))) {
+                    throw ValidationException::withMessages(['theme'=>'Choose an installed layout.']);
+                }
+                $setting=Setting::findOrFail(Setting::formatKey('general.theme'));
+                $setting->value=$name;
+                $setting->saveOrFail();
+                Cache::forget(config('cache.keys.SETTINGS.key').'general.theme');
+            } else {
+                $data=$request->all();
+                if ($action==='import') {
+                    $request->validate(['file'=>'required|file|max:8']);
+                    $data=json_decode($request->file('file')->get(),true,8);
+                    if (!is_array($data) || array_diff_key($data,Library::DEFAULTS)) {
+                        throw ValidationException::withMessages(['file'=>'Upload a Horizon style JSON file with only the supported fields.']);
+                    }
+                }
+                $library->change($action,(string)$request->input('style'),$data);
+            }
+        } catch (ValidationException $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            report($e);
+            return back()->withErrors(['theme'=>'Could not complete the change. Check file permissions and the application log.']);
+        }
+        return redirect()->route('opensimthemes.admin.index')->with('theme_result',match($action) {
+            'install'=>'Layout installed. Select it to change the pilot site.',
+            'activate'=>'Pilot theme changed.',
+            'select'=>'Horizon style applied.',
+            'remove'=>'Style removed.',
+            default=>'Style added. Apply it when ready.',
+        });
+    }
+
+    public function export(Library $library)
+    {
+        return response()->json($library->active(),200,['Content-Disposition'=>'attachment; filename="horizon.json"']);
+    }
+}

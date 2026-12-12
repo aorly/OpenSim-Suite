@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def build(output, full=False, module='OpenSimCore'):
     catalogue = json.loads((ROOT / 'suite.json').read_text())
-    allowed = {'OpenSimCore', 'OpenSimCrewlink', 'OpenSimAcademy', 'OpenSimCabin', 'OpenSimLogbook', 'OpenSimAtlas', 'OpenSimStandplan', 'OpenSimLoadsheet', 'OpenSimHangar', 'OpenSimRoster', 'OpenSimDispatch', 'OpenSimDeadhead', 'OpenSimReposition', 'OpenSimCharter', 'OpenSimOperations', 'OpenSimChallenges', 'OpenSimAcars'}
+    allowed = {'OpenSimCore', 'OpenSimCrewlink', 'OpenSimAcademy', 'OpenSimCabin', 'OpenSimLogbook', 'OpenSimAtlas', 'OpenSimStandplan', 'OpenSimLoadsheet', 'OpenSimHangar', 'OpenSimRoster', 'OpenSimDispatch', 'OpenSimDeadhead', 'OpenSimReposition', 'OpenSimCharter', 'OpenSimOperations', 'OpenSimChallenges', 'OpenSimAcars', 'OpenSimThemes'}
     if module not in allowed:
         raise ValueError('Module is not in the reviewed development package allowlist.')
     packaged_catalogue = json.loads((ROOT / 'modules/OpenSimCore/Config/catalogue.json').read_text())
@@ -59,10 +59,25 @@ def build(output, full=False, module='OpenSimCore'):
             'sha256': hashlib.sha256(output.read_bytes()).hexdigest()}
 
 
+def build_horizon(output):
+    root = ROOT / 'modules/OpenSimThemes/Resources/themes'
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(output, 'x', zipfile.ZIP_DEFLATED) as archive:
+        for path in sorted((root / 'horizon').rglob('*')):
+            if path.is_symlink():
+                raise ValueError('Linked theme file')
+            if path.is_file():
+                if path.name != 'theme.json' and not path.name.endswith('.blade.php'):
+                    raise ValueError('Unsupported theme file')
+                archive.write(path, 'resources/views/layouts/' + path.relative_to(root).as_posix())
+    return {'theme':'horizon', 'sha256':hashlib.sha256(output.read_bytes()).hexdigest()}
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--full-suite', action='store_true')
     parser.add_argument('--module', default='OpenSimCore')
+    parser.add_argument('--horizon', action='store_true')
     args = parser.parse_args()
-    print(json.dumps(build(args.output, args.full_suite, args.module)))
+    print(json.dumps(build_horizon(args.output) if args.horizon else build(args.output, args.full_suite, args.module)))

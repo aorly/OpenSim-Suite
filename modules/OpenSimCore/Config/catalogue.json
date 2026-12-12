@@ -358,6 +358,24 @@
         "Visual review of remaining default-theme states"
       ],
       "migration_note": "Preserves desktop API paths and tables. Excludes the standalone updater and hosted navigation integration. Test desktop tracking before rollout."
+    },
+    {
+      "id": "themes",
+      "name": "OpenSim Themes",
+      "legacy_id": "New",
+      "stage": "ported-integration-tested",
+      "legacy_dependencies": {
+        "required": [],
+        "optional": []
+      },
+      "target_dependencies": [
+        "OpenSimCore"
+      ],
+      "module": "OpenSimThemes",
+      "acceptance_pending": [
+        "Airline-specific custom content"
+      ],
+      "migration_note": "Optional pilot website theme library. Horizon installs separately."
     }
   ],
   "foundation": {

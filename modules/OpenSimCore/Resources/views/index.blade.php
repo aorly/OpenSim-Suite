@@ -2,6 +2,9 @@
 @section('title', 'Suite overview')
 @section('os_intro')Check module availability, shared services and optional connections.@endsection
 @section('os_actions')
+@if(app('router')->has('opensimthemes.admin.index'))
+<a href="{{ route('opensimthemes.admin.index') }}">Pilot themes</a>
+@endif
 <a href="{{ route('opensim.admin.crons') }}">Cron health</a>
 <a href="{{ route('opensim.admin.updates') }}">Updates</a>
 @endsection

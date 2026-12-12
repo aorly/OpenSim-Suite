@@ -106,7 +106,8 @@ Keep stock Blade pages available. Use authenticated server endpoints for persona
     for name, desc in [*summaries.items(), ("Test-layouts", "Test fixtures only. Do not install these layouts.")]:
         fixture = name == "Test-layouts"
         prefix = "tests/views/" if fixture else f"modules/{name}/Resources/views/"
-        files = [p for p in blades if p.startswith(prefix)]
+        theme = "modules/OpenSimThemes/Resources/themes/horizon/"
+        files = [p for p in blades if p.startswith(prefix) or (name=="OpenSimThemes" and p.startswith(theme))]
         if not files:
             raise ValueError(name)
         count += len(files)
@@ -117,9 +118,11 @@ Keep stock Blade pages available. Use authenticated server endpoints for persona
             ns = re.search(r"""loadViewsFrom\([^;]+,\s*['"]([\w-]+)['"]\s*\)""", code)[1]
             lines += [f"View namespace **{ns}** · [Module source]({REPO}/tree/{rev}/modules/{name})", ""]
         for path in files:
-            short = path[len(prefix):-len(".blade.php")]
+            short = ("horizon/" + path[len(theme):] if path.startswith(theme) else path[len(prefix):])[:-len(".blade.php")]
             page = "Blade-" + name + "-" + short.replace("/", "-")
             ref = short if fixture else ns + "::" + short.replace("/", ".")
+            if path.startswith(theme):
+                ref = "Horizon / " + short.removeprefix("horizon/").replace("/", ".")
             lines.append("- " + link(ref, page))
             body = source(path)
             fence = "`" * max([3] + [len(s)+1 for s in re.findall(r"`+",body)])

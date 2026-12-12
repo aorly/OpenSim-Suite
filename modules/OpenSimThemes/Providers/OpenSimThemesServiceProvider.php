@@ -1,0 +1,24 @@
+<?php
+namespace Modules\OpenSimThemes\Providers;
+
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\ServiceProvider;
+use Modules\OpenSimCore\Services\CapabilityRegistry;
+use Modules\OpenSimThemes\Http\Controllers\ThemeController;
+use Modules\OpenSimThemes\Services\Library;
+
+class OpenSimThemesServiceProvider extends ServiceProvider
+{
+    public function boot(): void
+    {
+        $this->app->singleton('horizon.styles',Library::class);
+        app(CapabilityRegistry::class)->register('pilot.themes','OpenSimThemes',app(Library::class));
+        $this->loadViewsFrom(__DIR__.'/../Resources/views','opensimthemes');
+        Route::middleware(['web','auth','role:admin'])->prefix('admin/opensim/themes')->group(function () {
+            Route::get('/',[ThemeController::class,'index'])->name('opensimthemes.admin.index');
+            Route::post('/',[ThemeController::class,'save'])->middleware('throttle:20,1')->name('opensimthemes.admin.save');
+            Route::get('/export',[ThemeController::class,'export'])->name('opensimthemes.admin.export');
+        });
+        app(\App\Services\ModuleService::class)->addAdminLink('Pilot themes','/admin/opensim/themes','pe-7s-paint');
+    }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "OpenSimThemes",
+  "alias": "opensimthemes",
+  "description": "Pilot theme library and Horizon editor",
+  "active": 1,
+  "order": 26,
+  "providers": [
+    "Modules\\OpenSimThemes\\Providers\\OpenSimThemesServiceProvider"
+  ],
+  "aliases": {},
+  "files": [],
+  "requires": [
+    "OpenSimCore"
+  ]
+}

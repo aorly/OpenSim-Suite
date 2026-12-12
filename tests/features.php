@@ -50,6 +50,7 @@ foreach([
     Modules\OpenSimLogbook\Providers\PilotLogbookServiceProvider::class,
     Modules\OpenSimChallenges\Providers\OpenSimChallengesServiceProvider::class,
     Modules\OpenSimOperations\Providers\OpenSimOperationsServiceProvider::class,
+    Modules\OpenSimThemes\Providers\OpenSimThemesServiceProvider::class,
     Modules\OpenSimAcars\Providers\OpenSimAcarsServiceProvider::class,
     Modules\OpenSimCabin\Providers\PaxExperienceServiceProvider::class,
 ] as $provider) {
@@ -114,7 +115,7 @@ foreach($app['router']->getRoutes() as $route) {
         verify(!in_array('GET',$route->methods()),'Mutation over GET: '.$action);
     }
 }
-verify(count(app(Modules\OpenSimCore\Services\CapabilityRegistry::class)->available())===19,'Nineteen capability bindings registered');
+verify(count(app(Modules\OpenSimCore\Services\CapabilityRegistry::class)->available())===20,'Twenty capability bindings registered');
 $app->instance('modules',new class {
     public function find($name){return $name==='SharedCockpit' ? new class {public function isEnabled(){return true;}} : null;}
 });
@@ -180,6 +181,7 @@ require __DIR__.'/operations.php';
 require __DIR__.'/travel.php';
 require __DIR__.'/suite.php';
 require __DIR__.'/system.php';
+require __DIR__.'/themes.php';
 
 $compiler=$app['blade.compiler'];$views=0;
 foreach(glob(__DIR__.'/../modules/*/Resources/views') as $directory) {
