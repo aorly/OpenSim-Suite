@@ -3,6 +3,7 @@
 @php
     $osLinks = [
         'opensim.admin.index'=>'Suite overview',
+        'opensim.admin.setup'=>'Setup guide',
         'opensim.admin.crons'=>'Cron health',
         'opensim.admin.updates'=>'Updates',
         'opensimthemes.admin.index'=>'Pilot themes',

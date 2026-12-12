@@ -14,6 +14,8 @@ $routes=$app['router']->getRoutes();
 $route=collect($routes)->first(fn($r)=>$r->getName()==='opensim.admin.index');
 check($route && $route->uri()==='admin/opensim','Route registered on stock Laravel');
 check($route->gatherMiddleware()===['web','auth','role:admin'],'Admin protected');
+$guide=collect($routes)->first(fn($r)=>$r->getName()==='opensim.admin.setup');
+check($guide && $guide->gatherMiddleware()===['web','auth','role:admin'],'Setup requires an administrator');
 $pilotRoute=collect($routes)->first(fn($r)=>$r->getName()==='opensim.pilot');
 check($pilotRoute && $pilotRoute->gatherMiddleware()===['web','auth'],'Single authenticated pilot menu');
 $registry=$app->make(Modules\OpenSimCore\Services\CapabilityRegistry::class);

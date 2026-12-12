@@ -105,13 +105,26 @@ Open **OpenSim Suite → Cron health** at `/admin/opensim/crons`. Configure one 
 
 The heartbeat becomes overdue after three minutes. Each stock command and enabled suite job has its own threshold, last start, success and failure in UTC. New jobs show **Not observed** until they run. A successful outer command does not guarantee its children or external services succeeded. Review failed or overdue jobs in the Laravel and hosting logs. The page observes stock Artisan tasks and registered suite jobs, excluding unrelated system jobs and standalone cron scripts. Keep `storage/app/opensim/health` writable by both CLI and web PHP and shared between nodes.
 
+### Guided installation
+
+Start from an installed phpVMS 7.0.13 site and back up the database, modules, layouts and private storage. Extract the combined suite into `modules/`, run `php artisan cache:clear`, then enable OpenSimCore and the features you need. Disable corresponding legacy providers before enabling replacements.
+
+Open **Admin → OpenSim Suite → Setup guide** at `/admin/opensim/setup`. The five steps review the host, installed modules, database, layout and scheduler. The guide checks enabled dependencies, installed manifest versions and recorded file hashes. An optional module may be absent. Unmanaged sources require manual updates.
+
+1. Run `php artisan opensim:setup` in the phpVMS root. Exit 0 means no pending suite migrations, 2 means migrations are pending and 1 indicates a blocker or error.
+2. Review warnings, confirm the database backup and run `php artisan opensim:setup --apply`. This passes only enabled suite migration directories to Laravel. Recheck after completion. Stock migrations must already be complete.
+3. In Pilot themes, check the Seven parent, install Horizon and activate it separately. The theme manager compares the installed files to the bundled layout and can restore missing files. It preserves existing templates including customized files. Review differences manually after upgrading or restoring a module.
+4. Configure one minute scheduler, check Cron health and verify pilot access before enabling automatic patch installation.
+
 ### Managed updates
 
 Open **OpenSim Suite → Updates** at `/admin/opensim/updates`. The update worker runs hourly at minute 17 and checks daily by default. **Check now** or `php artisan opensim:updates --check` checks without applying a patch. Automatic installation starts off. Queue an individual verified patch or opt into automatic installation. The worker defers installation during active flights.
 
 Install from matching suite ZIP packages including each module's `opensim-package.json`. Enable PHP ZIP, trusted HTTPS certificates and write access to the installed modules and private `storage/app/opensim/updates` directory. Only use automatic installation on a single writable deployment. Keep independent backups. Enabling installs trusts the official GitHub repository and its release asset SHA-256 metadata, without a separate code signature.
 
-The worker updates installed modules only. It rejects local edits to managed files, changed file lists, host target changes, provider, route or database changes, and upgrades outside the current major/minor line. Install those upgrades manually. The worker backs up changed files before replacing them and attempts rollback on write errors. If interrupted, stop the worker and put the site into maintenance mode. Restore the matching `backup-*` directory contents over `modules/`, clear compiled views and restart long-lived PHP processes before reopening.
+The worker updates installed modules only. It rejects local edits to managed files, changed file lists, host target changes, provider, route or database changes, and upgrades outside the current major/minor line. Install those upgrades manually. The worker backs up changed files before replacing them and attempts rollback on write errors. For a successful patch with a restore receipt, select **Queue rollback**. Automatic installs turn off. The next worker run verifies the receipt, previous file hashes and installed versions of the changed files, and defers while a flight is active. Cancel the request from Updates before it runs. The restore covers the last managed module patch only. Database records, published layouts and unrelated files stay unchanged. Older backups without a receipt require manual restoration.
+
+If interrupted, stop the worker and put the site into maintenance mode. Restore the matching `backup-*` directory contents over `modules/`, clear compiled views and restart long-lived PHP processes before reopening.
 
 For maintainers, keep versions aligned in `suite.json` and `modules/OpenSimCore/Config/catalogue.json`. Publish the full build as `OpenSim-Suite.zip` on a stable GitHub release tagged `vX.Y.Z`. Source archives and prereleases cannot be installed by the worker.
 

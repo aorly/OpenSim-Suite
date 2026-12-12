@@ -25,7 +25,7 @@ class OpenSimCoreServiceProvider extends ServiceProvider
     public function boot(): void
     {
         if ($this->app->runningInConsole()) {
-            $this->commands([SuiteUpdates::class]);
+            $this->commands([SuiteUpdates::class,\Modules\OpenSimCore\Console\SuiteSetup::class]);
             $this->callAfterResolving(Schedule::class, static function (Schedule $schedule) {
                 $schedule->command('opensim:updates')->hourlyAt(17);
             });
@@ -61,6 +61,7 @@ class OpenSimCoreServiceProvider extends ServiceProvider
         $this->loadViewsFrom(__DIR__.'/../Resources/views', 'opensimcore');
         Route::middleware(['web', 'auth', 'role:admin'])->prefix('admin/opensim')
             ->group(function () {
+                Route::get('/setup',[SystemController::class,'setup'])->name('opensim.admin.setup');
                 Route::get('/crons', [SystemController::class, 'crons'])->name('opensim.admin.crons');
                 Route::get('/updates', [SystemController::class, 'releases'])->name('opensim.admin.updates');
                 Route::post('/updates', [SystemController::class, 'save'])->middleware('throttle:6,1')->name('opensim.admin.save');

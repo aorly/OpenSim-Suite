@@ -21,7 +21,7 @@ final class SuiteRelease
         $path = $this->folder().'/state.json';
         $stored = is_file($path) ? json_decode(file_get_contents($path),true,16,JSON_THROW_ON_ERROR) : [];
         return $stored + ['auto'=>false,'checked'=>null,'latest'=>null,'pending'=>null,
-            'result'=>'No release check yet.','backup'=>null,'error'=>null];
+            'result'=>'No release check yet.','backup'=>null,'receipt'=>null,'rollback'=>false,'error'=>null];
     }
 
     private function save(array $state): void
@@ -61,6 +61,46 @@ final class SuiteRelease
         if (!$lock || !flock($lock,LOCK_EX|LOCK_NB)) throw new RuntimeException('Update worker is busy.');
         try {
             $s = $this->state();
+            if ($action==='rollback') {
+                if (!$s['backup'] || !$s['receipt'] || !hash_equals($s['backup'],$expected) || $s['pending']) {
+                    throw new RuntimeException('Refresh the rollback request.');
+                }
+                $s['auto']=false;
+                $s['rollback']=true;
+                $s['changed_by']=$actor;
+                $s['changed_at']=time();
+                $s['result']='Rollback queued.';
+                $s['error']=null;
+                $this->save($s);
+                return $s;
+            }
+            if ($s['rollback']) {
+                if ($action==='cancel') {
+                    $s['rollback']=false;
+                    $s['result']='Rollback cancelled.';
+                } elseif ($action==='worker') {
+                    if (app(CurrentFlightService::class)->query()->exists()) {
+                        $s['result']='Rollback deferred while a flight is active.';
+                    } else {
+                        $s['rollback']=false;
+                        try {
+                            $version=app(PatchInstaller::class)->restore(config('modules.paths.modules',base_path('modules')),
+                                $this->folder(),$s['backup'],$s['receipt'],$this->version());
+                            $s['result']='Restored '.$version.'. Automatic installs are off.';
+                            $s['receipt']=$s['backup']=$s['latest']=null;
+                            $s['attempt']=0;
+                        } catch (\Throwable $error) {
+                            report($error);
+                            $s['error']='Rollback failed. Check the log, file permissions and backup integrity.';
+                            $s['result']='Rollback requires review.';
+                        }
+                    }
+                } else {
+                    throw new RuntimeException('Cancel the queued rollback first.');
+                }
+                $this->save($s);
+                return $s;
+            }
             if (in_array($action,['enable','disable','queue','cancel'],true)) {
                 if ($action==='enable') $s['auto']=true;
                 if ($action==='disable') $s['auto']=false;
@@ -108,6 +148,7 @@ final class SuiteRelease
                             $this->request(12582912)->sink($tmp)->get($asset['url'])->throw();
                             $s['backup']=app(PatchInstaller::class)->apply($tmp,$asset['sha'],$asset['version'],
                                 config('modules.paths.modules',base_path('modules')),$this->folder());
+                            $s['receipt']=hash_file('sha256',$this->folder().'/'.$s['backup'].'/restore.json');
                             $s['result']='Installed '.$asset['version'].'.';
                             $s['pending']=null;
                         } finally {

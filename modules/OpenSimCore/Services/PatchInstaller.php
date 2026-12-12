@@ -104,6 +104,52 @@ final class PatchInstaller
                 throw new RuntimeException('Backup or write access failed.');
             }
         }
+        $receipt=['before'=>$current,'after'=>$version,'files'=>[]];
+        foreach ($changes as $name=>$body) {
+            $receipt['files'][$name]=[hash('sha256',$backups[$name]),hash('sha256',$body)];
+        }
+        $json=json_encode($receipt,JSON_THROW_ON_ERROR);
+        if (file_put_contents($backup.'/restore.json',$json)!==strlen($json)) {
+            throw new RuntimeException('Cannot write rollback receipt.');
+        }
+        $this->commit($modules,$changes,$backups);
+        return basename($backup);
+    }
+
+    public function restore(string $modules,string $storage,string $backup,string $digest,string $current): string
+    {
+        if (!preg_match('/^backup-\d{8}-\d{6}-[a-f0-9]{10}$/D',$backup)) throw new RuntimeException('Invalid backup.');
+        $root=$storage.'/'.$backup;
+        if (is_link($root) || !is_dir($root)) throw new RuntimeException('Missing backup.');
+        $json=file_get_contents($root.'/restore.json');
+        if (!$json || !hash_equals($digest,hash('sha256',$json))) throw new RuntimeException('Backup receipt mismatch.');
+        $receipt=json_decode($json,true,16,JSON_THROW_ON_ERROR);
+        if ($receipt['after']!==$current || empty($receipt['files']['OpenSimCore/Config/catalogue.json'])) {
+            throw new RuntimeException('Backup does not match installed release.');
+        }
+        $changes=$backups=[];
+        foreach ($receipt['files'] as $name=>[$before,$after]) {
+            if (str_contains($name,'..') || !preg_match('~^OpenSim[A-Za-z]+/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+\.(php|json)$~D',$name)) {
+                throw new RuntimeException('Unknown restore path.');
+            }
+            foreach ([$root,$modules] as $base) {
+                $path=$base.'/'.$name;
+                if (!is_file($path) || is_link($path) || realpath($path)!==realpath($base).DIRECTORY_SEPARATOR.str_replace('/',DIRECTORY_SEPARATOR,$name)) {
+                    throw new RuntimeException('Restore file missing or linked.');
+                }
+            }
+            $changes[$name]=file_get_contents($root.'/'.$name);
+            $backups[$name]=file_get_contents($modules.'/'.$name);
+            if (!hash_equals($before,hash('sha256',$changes[$name])) || !hash_equals($after,hash('sha256',$backups[$name]))) {
+                throw new RuntimeException('Backup damaged or installed files changed.');
+            }
+        }
+        $this->commit($modules,$changes,$backups);
+        return $receipt['before'];
+    }
+
+    private function commit(string $modules,array $changes,array $backups): void
+    {
         $written = [];
         try {
             foreach ($changes as $name=>$content) {
@@ -125,7 +171,6 @@ final class PatchInstaller
             }
             throw new RuntimeException($failed ? 'Restore the backup manually.' : 'Update reverted.',0,$e);
         }
-        return basename($backup);
     }
 
     private function replace(string $path,string $content): void

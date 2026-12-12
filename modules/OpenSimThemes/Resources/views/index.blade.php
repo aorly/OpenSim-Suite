@@ -21,6 +21,24 @@
 </section>
 <section class="os-panel">
     <h2>Website layout</h2>
+    <p>Seven parent · {{ $horizon['parent']?'Available':'Missing' }} · Layout folder · {{ $horizon['writable']?'Writable':'Read only' }}</p>
+    @if($horizon['installed'])
+        <p>Horizon · {{ count($horizon['missing']) }} missing files · {{ count($horizon['different']) }} different from this package</p>
+        @if($horizon['missing'] || $horizon['different'])
+            <details>
+                <summary>Review template differences</summary>
+                <p>Compare changed files with the bundled version before merging your customizations.</p>
+                @foreach($horizon['missing'] as $path)<p>Missing · <code>{{ $path }}</code></p>@endforeach
+                @foreach($horizon['different'] as $path)<p>Different · <code>{{ $path }}</code></p>@endforeach
+            </details>
+        @endif
+        @if($horizon['missing'] && $horizon['writable'] && $horizon['parent'])
+            <form method="post" action="{{ route('opensimthemes.admin.save') }}">
+                @csrf
+                <button class="btn" name="operation" value="repair">Restore missing Horizon files only</button>
+            </form>
+        @endif
+    @endif
     <div class="os-actions">
         @foreach($installed as $layout)
             @if($layout===$current)

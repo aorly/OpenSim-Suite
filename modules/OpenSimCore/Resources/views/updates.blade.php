@@ -13,6 +13,15 @@
     <div><span>Latest verified metadata</span><strong>{{ $state['latest']['version'] ?? '—' }}</strong></div>
     <div><span>Automatic installs</span><strong>{{ $state['auto']?'On':'Off' }}</strong></div>
 </div>
+@if($state['rollback'])
+<section class="os-panel">
+    <h2>Rollback pending</h2>
+    <p>The worker waits until no flights are active. Automatic installs are now off.</p>
+    <form method="post" action="{{ route('opensim.admin.save') }}">@csrf
+        <button name="action" value="cancel">Cancel rollback</button>
+    </form>
+</section>
+@else
 <div class="os-grid">
     <section class="os-panel">
         <h2>Release status</h2>
@@ -37,7 +46,7 @@
         <p>The worker runs hourly at minute 17 and checks daily. Updates are deferred during active flights. Only installed modules are updated.</p>
         <p>Local edits, missing checksums, changed file lists, providers, routes and database migrations require manual review.</p>
         @if(!$managed || !class_exists(\ZipArchive::class))
-            <p role="alert">Install the managed Core package and enable PHP ZIP in both PHP environments before updating.</p>
+            <p role="alert">Check the <a href="{{ route('opensim.admin.setup') }}">setup guide</a> for package differences, permissions and PHP extensions before updating.</p>
         @endif
         <form method="post" action="{{ route('opensim.admin.save') }}">
             @csrf
@@ -50,4 +59,16 @@
         @if($state['backup'])<p>Last file backup · <code>storage/app/opensim/updates/{{ $state['backup'] }}</code></p>@endif
     </section>
 </div>
+@if($state['receipt'] && $state['backup'] && !$state['pending'])
+<section class="os-panel">
+    <h2>Restore previous patch</h2>
+    <p>Restore the module files changed by the last update on the next worker run. Automatic installs will turn off. Database records and installed layouts stay unchanged.</p>
+    <form method="post" action="{{ route('opensim.admin.save') }}" onsubmit="return confirm('Queue restoration of the previous module files?')">
+        @csrf
+        <input type="hidden" name="expected" value="{{ $state['backup'] }}">
+        <button class="btn os-remove" name="action" value="rollback">Queue rollback</button>
+    </form>
+</section>
+@endif
+@endif
 @endsection

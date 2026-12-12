@@ -32,6 +32,7 @@ final class ThemeController
     {
         $state=$library->state();
         return view('opensimthemes::index',[
+            'horizon'=>$library->horizonStatus(),
             'packages'=>array_keys($library->packages()),
             'current'=>setting('general.theme','seven'),
             'installed'=>collect(Theme::all())->pluck('name')->filter(fn($name)=>$name && $name!=='false'),
@@ -42,13 +43,21 @@ final class ThemeController
 
     public function save(Request $request, Library $library)
     {
-        $request->validate(['operation'=>'required|in:install,activate,save,select,import,remove','style'=>'nullable|string']);
+        $request->validate(['operation'=>'required|in:install,repair,activate,save,select,import,remove','style'=>'nullable|string']);
         $action=$request->input('operation');
         try {
-            if ($action==='install') {
+            if ($action==='repair') {
+                $library->repair();
+            } elseif ($action==='install') {
                 $library->install($request->validate(['theme'=>'required|string'])['theme']);
             } elseif ($action==='activate') {
                 $name=$request->validate(['theme'=>['required','string','regex:/^[a-zA-Z0-9_-]+$/D']])['theme'];
+                if ($name==='horizon') {
+                    $status=$library->horizonStatus();
+                    if (!$status['parent'] || $status['missing']) {
+                        throw ValidationException::withMessages(['theme'=>'Restore Seven and missing Horizon templates before activation.']);
+                    }
+                }
                 if (!Theme::exists($name) || !is_file(resource_path('views/layouts/'.$name.'/app.blade.php'))) {
                     throw ValidationException::withMessages(['theme'=>'Choose an installed layout.']);
                 }
@@ -74,6 +83,7 @@ final class ThemeController
             return back()->withErrors(['theme'=>'Could not complete the change. Check file permissions and the application log.']);
         }
         return redirect()->route('opensimthemes.admin.index')->with('theme_result',match($action) {
+            'repair'=>'Missing Horizon templates restored. Existing files were preserved.',
             'install'=>'Layout installed. Select it to change the pilot site.',
             'activate'=>'Pilot theme changed.',
             'select'=>'Horizon style applied.',

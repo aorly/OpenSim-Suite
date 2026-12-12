@@ -106,8 +106,67 @@ final class Library
         return array_filter($packages,static fn($name)=>!file_exists(resource_path('views/layouts/'.$name)),ARRAY_FILTER_USE_KEY);
     }
 
+    public function horizonStatus(): array
+    {
+        $source=realpath(__DIR__.'/../Resources/themes/horizon');
+        $dest=resource_path('views/layouts/horizon');
+        $base=resource_path('views/layouts');
+        $status=['installed'=>is_dir($dest),'parent'=>is_file($base.'/seven/app.blade.php'),
+            'writable'=>is_writable(is_dir($dest)?$dest:$base),'missing'=>[],'different'=>[]];
+        if (!$status['installed']) return $status;
+        $files=new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($source,\FilesystemIterator::SKIP_DOTS));
+        foreach ($files as $file) {
+            $name=substr($file->getPathname(),strlen($source)+1);
+            $target=$dest.'/'.$name;
+            if (!is_file($target)) $status['missing'][]=$name;
+            elseif (is_link($target) || hash_file('sha256',$file->getPathname())!==hash_file('sha256',$target)) {
+                $status['different'][]=$name;
+            }
+        }
+        return $status;
+    }
+
+    /** Restore absent bundled files only. Never replace a customized template. */
+    public function repair(): void
+    {
+        $status=$this->horizonStatus();
+        $dest=resource_path('views/layouts/horizon');
+        if (!$status['installed'] || !$status['parent'] || !$status['writable'] || is_link($dest)) {
+            throw ValidationException::withMessages(['theme'=>'Check Horizon, Seven and layout permissions first.']);
+        }
+        foreach ($status['missing'] as $name) {
+            $source=__DIR__.'/../Resources/themes/horizon/'.$name;
+            $target=$dest.'/'.$name;
+            $dir=$dest;
+            foreach (explode(DIRECTORY_SEPARATOR,dirname($name)) as $part) {
+                if ($part==='.') continue;
+                $dir.='/'.$part;
+                if (is_link($dir)) throw new \RuntimeException('Linked layout folder.');
+                if (!is_dir($dir)) app('files')->ensureDirectoryExists($dir);
+            }
+            if (is_link($source) || is_link($target) || (!str_ends_with($name,'.blade.php') && $name!=='theme.json')) {
+                throw new \RuntimeException('Unexpected template path.');
+            }
+            $data=file_get_contents($source);
+            $stream=fopen($target,'xb');
+            if (!$stream) throw new \RuntimeException('Template already exists.');
+            try {
+                if (fwrite($stream,$data)!==strlen($data)) throw new \RuntimeException('Incomplete write.');
+            } catch (\Throwable $e) {
+                fclose($stream);
+                unlink($target);
+                throw $e;
+            }
+            fclose($stream);
+        }
+        Theme::rebuildCache();
+    }
+
     public function install(string $name): void
     {
+        if ($name==='horizon' && !$this->horizonStatus()['parent']) {
+            throw ValidationException::withMessages(['theme'=>'Horizon requires the stock Seven layout.']);
+        }
         $source=$this->packages()[$name]??null;
         if (!$source) {
             throw ValidationException::withMessages(['theme'=>'Choose an available package. Existing layouts cannot be replaced.']);

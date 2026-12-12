@@ -63,8 +63,19 @@ use Modules\OpenSimCore\Services\{CronMonitor,SuiteRelease,PatchInstaller};
         $backup=$apply($sha);
         verify(file_get_contents($dir.'/'.$backup.'/OpenSimCore'.$demo)==='<?php return 1;','Backup');
         verify(file_get_contents($root.$demo)==='<?php return 2;' && !is_dir($modules.'/OpenSimExtra'),'Patch installed modules only');
+        $digest=hash_file('sha256',$dir.'/'.$backup.'/restore.json');
+        $restore=fn()=>$installer->restore($modules,$dir,$backup,$digest,'0.1.1');
+        $reject(fn()=>$installer->restore($modules,$dir,'../'.$backup,$digest,'0.1.1'));
+        $reject(fn()=>$installer->restore($modules,$dir,$backup,str_repeat('0',64),'0.1.1'));
+        file_put_contents($root.$demo,'custom');
+        $reject($restore);
+        verify(file_get_contents($root.$demo)==='custom','Rollback preserves later edits');
+        file_put_contents($root.$demo,'<?php return 2;');
+        verify($restore()==='0.1.0','Restore last version');
+        foreach($base as $file=>$expected) verify(file_get_contents($root.'/'.$file)===$expected,'Restored '.$file);
+        $reject($restore);
     } finally {
         app('files')->deleteDirectory($dir);
     }
-    echo "PASS cron health, release checks, ZIP validation, managed patch and backup.\n";
+    echo "PASS cron health, release checks, ZIP validation, managed patch, backup and rollback.\n";
 })();
