@@ -108,6 +108,14 @@ $receipt=$tracking->finishFlight($live,$upload);
 verify($receipt['trace_stored'] && $tracking->finishFlight($live,$upload)['replayed'],'Trace replay');
 $debrief=app(Modules\OpenSimAcars\Http\Controllers\Web\AcarsDebriefController::class)->show($request,$live->id);
 verify(strlen($debrief->render())>100,'Recorded debrief content');
+DB::table('jgo_acars_flight_telemetry')->where('pirep_id',$live->id)->update([
+    'landing_metrics'=>json_encode(['touchdown_vs_fpm'=>-157,'go_around_count'=>0]),
+]);
+$navigation=app(\Modules\OpenSimThemes\Services\PilotContext::class);
+$detail=$navigation->navigation('frontend.pireps.show',$pilot,['pirep'=>$live]);
+verify(isset($detail['actions']['opensimacars.debrief.show']),'Owner can open the recorded debrief');
+verify(($detail['metrics']['Touchdown']??null)==='-157 fpm' && ($detail['metrics']['Go-arounds']??null)==='0'
+    && !isset($detail['metrics']['Impact']),'Debrief separates zero and missing measurements');
 verify($receipt['pirep_id']===$live->id,'Filed through stock PIREP service');
 DB::rollBack();
 echo "PASS ACARS dispatch, booking guards, prefile, position, filing, trace replay and debrief.\n";

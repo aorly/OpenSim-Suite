@@ -45,6 +45,17 @@ use Illuminate\Validation\ValidationException;
         foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir,FilesystemIterator::SKIP_DOTS)) as $file) {
             if (str_ends_with($file,'.blade.php')) token_get_all(app('blade.compiler')->compileString(file_get_contents($file)),TOKEN_PARSE);
         }
+        $picker=file_get_contents($dir.'/flights/simbrief_aircraft.blade.php');
+        $partial=substr($picker,strpos($picker,'@php('));
+        $partial=substr($partial,0,strpos($partial,'@endsection'));
+        $flight=(object)['id'=>'test','ident'=>'OS01','dpt_airport_id'=>'EGLL','arr_airport_id'=>'EGCC'];
+        $aircrafts=collect([
+            (object)['id'=>10,'icao'=>'A320','registration'=>'AWAY','airport_id'=>'EGCC','name'=>'Airbus'],
+            (object)['id'=>11,'icao'=>'B738','registration'=>'LOCAL','airport_id'=>'EGLL','name'=>'Boeing'],
+        ]);
+        $html=Illuminate\Support\Facades\Blade::render($partial,compact('flight','aircrafts'));
+        verify(str_contains($html,'LOCAL') && strpos($html,'LOCAL')<strpos($html,'AWAY')
+            && substr_count($html,'name="aircraft_id"')===2,'SimBrief preserves supplied aircraft and sorts local first');
         echo "PASS Horizon views, colour contrast, path guard, style selection and removal.\n";
     } finally {
         if (is_dir($root)) app('files')->deleteDirectory($root);

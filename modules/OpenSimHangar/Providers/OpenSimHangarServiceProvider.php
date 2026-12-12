@@ -22,6 +22,10 @@ class OpenSimHangarServiceProvider extends ServiceProvider
         ], function () {
             $this->loadRoutesFrom(__DIR__.'/../Http/Routes/admin.php');
         });
+        if (!$this->app->routesAreCached()) {
+            Route::get('opensim/fleet', [\Modules\OpenSimHangar\Http\Controllers\PilotFleetController::class,'index'])
+                ->middleware(['web','auth'])->name('opensimhangar.index');
+        }
         $this->loadViewsFrom(__DIR__.'/../Resources/views', 'opensimhangar');
         app(ModuleService::class)->addAdminLink('Fleet Registry', '/admin/opensim-fleet', 'pe-7s-plane');
     }

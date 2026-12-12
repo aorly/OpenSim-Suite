@@ -58,6 +58,12 @@ Enabled modules supply open assignments, charters at the station and accepted mi
 
 **SimBrief**. Check Pilot themes for route and configuration status. Configure the API key in phpVMS settings. Never include a key in a theme or style export. Flight search respects the phpVMS booking requirement. On the dashboard the latest booking links to planning or to a saved briefing for the same pilot and flight. Check warnings for a different aircraft or an older plan. Configuration status does not verify the key with SimBrief.
 
+**Pilot fleet and flight planning**
+
+With OpenSimHangar enabled, signed-in pilots can open `/opensim/fleet` on stock phpVMS or use **Pilot tools → Fleet** in Horizon. Search by registration, type or station, limit results to the current station and review restrictions. Available aircraft link to a subfleet search. The dispatch controller still validates the route and reservation. All fleet changes remain in the admin registry.
+
+Horizon groups SimBrief aircraft by departure station, using only the choices supplied by phpVMS. The planning page previews route edits. Briefings offer route copying on supported secure connections and a format filter for long FMS lists. Flight report forms and the account editor use phpVMS fields and submission routes. For pilots viewing their own reports, the debrief uses recorded ACARS measurements and separates simulated cabin satisfaction. Missing measurements are omitted and measured zeroes are retained.
+
 **Connected pilot pages**
 
 - Open a station from the profile to see its weather, map, files and arriving and departing flights. Search scheduled departures or review a jumpseat fare and free route for that station. Navigation alone never books travel.

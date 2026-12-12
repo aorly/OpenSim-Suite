@@ -15,3 +15,7 @@
         @endforeach
     </nav>
 @endif
+
+@if(!empty($context['metrics']))
+    @include('horizon-debrief')
+@endif

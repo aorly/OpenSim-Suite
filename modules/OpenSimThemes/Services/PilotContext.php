@@ -14,6 +14,7 @@ final class PilotContext
         $desk = app('horizon.desk');
         $groups = $desk->groups();
         $actions = [];
+        $metrics = [];
         $description = '';
         $add = function ($route, $label, $icon, $params = []) use (&$actions, $page) {
             if ($route !== $page && app('router')->has($route)) {
@@ -51,7 +52,7 @@ final class PilotContext
                 $map();
                 break;
             case 'frontend.flights.bids':
-                $tools(['standplan.index','loadsheet.index','opensimreposition.index','opensimacars.download']);
+                $tools(['opensimhangar.index','standplan.index','loadsheet.index','opensimreposition.index','opensimacars.download']);
                 break;
             case 'frontend.flights.show':
             case 'frontend.simbrief.generate':
@@ -77,7 +78,7 @@ final class PilotContext
                     }
                 }
                 $bookings();
-                $tools(['opensimacars.download']);
+                $tools(['opensimhangar.index','opensimacars.download']);
                 break;
             case 'frontend.pireps.show':
             case 'frontend.pirep.show.public':
@@ -87,8 +88,25 @@ final class PilotContext
                         ['paxexperience.flight',PaxFlightReview::class,'Cabin review','chat-square-text'],
                     ] as [$route,$model,$label,$icon]) {
                         if (app('router')->has($route) && class_exists($model)
-                            && Schema::hasTable((new $model)->getTable())
-                            && $model::where('user_id',$pilot->id)->where('pirep_id',$report->id)->exists()) {
+                            && Schema::hasTable((new $model)->getTable())) {
+                            $record = $model::where('user_id',$pilot->id)->where('pirep_id',$report->id)->first();
+                            if (!$record) continue;
+                            if ($model === AcarsFlightTelemetry::class) {
+                                if (isset($record->score)) $metrics['ACARS score'] = $record->score;
+                                $landing = $record->landing_metrics ?? [];
+                                foreach ([
+                                    'touchdown_vs_fpm'=>['Touchdown',' fpm'],
+                                    'touchdown_g_force'=>['Impact',' G'],
+                                    'touchdown_ias_kt'=>['Airspeed',' kt'],
+                                    'distance_from_threshold_m'=>['From threshold',' m'],
+                                    'centerline_offset_m'=>['Centreline offset',' m'],
+                                    'go_around_count'=>['Go-arounds',''],
+                                ] as $key=>[$caption,$unit]) {
+                                    if (is_numeric($landing[$key] ?? null)) $metrics[$caption] = $landing[$key].$unit;
+                                }
+                            } elseif ($record->pax_count > 0 && isset($record->satisfaction_score)) {
+                                $metrics['Cabin satisfaction'] = $record->satisfaction_score.'/100';
+                            }
                             $add($route,$label,$icon,[$report->id]);
                         }
                     }
@@ -147,6 +165,6 @@ final class PilotContext
                     }
                 }
         }
-        return compact('description','actions');
+        return compact('description','actions','metrics');
     }
 }

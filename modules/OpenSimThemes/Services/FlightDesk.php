@@ -11,7 +11,11 @@ final class FlightDesk
 
     public function groups(): array
     {
-        return class_exists(PilotTools::class) ? app(PilotTools::class)->groups() : [];
+        $groups = class_exists(PilotTools::class) ? app(PilotTools::class)->groups() : [];
+        if (app('router')->has('opensimhangar.index')) {
+            $groups['Prepare and travel']['opensimhangar.index'] = ['Fleet','airplane-engines'];
+        }
+        return $groups;
     }
 
     public function planning(): array
