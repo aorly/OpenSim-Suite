@@ -40,7 +40,7 @@ final class FlightDesk
         }
     }
 
-    public function summary(User $user, ?string $station, $last): array
+    public function summary(User $user, ?string $station, $last, ?array $enabled=null): array
     {
         $id=(int)$user->id;
         $now=now('UTC');
@@ -49,9 +49,13 @@ final class FlightDesk
             'pilot.points'=>fn()=>DB::table('jetsgo_pilot_points')->where('user_id',$id)->whereNull('revoked_at')->sum('points'),
             'pilot.assignments'=>fn()=>DB::table('jetsgo_assignments')->where('user_id',$id)->where('period',$now->format('Y-m-01'))
                 ->where('status','assigned')->where('ends_at','>',$now)->orderBy('slot')->limit(3)->get(['flight_ident','departure','arrival','ends_at']),
-            'pilot.challenges'=>fn()=>DB::table('event_challenges')->where('is_public',true)->where('status','active')
-                ->where('end_date','>=',$now)->orderBy('start_date')->limit(3)->get(['title','start_date','end_date']),
-            'crew.pairing'=>fn()=>\Modules\OpenSimCrewlink\Models\SharedCockpitListing::where('status','open')
+            'pilot.challenges'=>fn()=>DB::table('event_challenges')->where('is_public',true)->where('event_challenges.status','active')
+                ->leftJoin('event_registrations as reg',fn($join)=>$join->on('reg.event_id','=','event_challenges.id')->where('reg.user_id',$id))
+                ->leftJoin('event_legs as upcoming',fn($join)=>$join->on('upcoming.event_id','=','event_challenges.id')
+                    ->on('upcoming.leg_number','=',DB::raw('COALESCE('.DB::connection()->getQueryGrammar()->wrap('reg.legs_completed_count').',0) + 1')))
+                ->where('end_date','>=',$now)->orderByDesc('reg.id')->orderBy('start_date')->limit(3)
+                ->get(['event_challenges.id','event_challenges.title','upcoming.dpt_airport_id','upcoming.arr_airport_id','start_date','end_date','banner_url','badge_image_url','reg.progress_percent']),
+            'crew.pairing'=>fn()=>\Modules\OpenSimCrewlink\Models\SharedCockpitListing::upcoming()->where('status','open')
                 ->where('departure_time','>=',$now)->orderBy('departure_time')->limit(2)->get(),
             'charter.missions'=>fn()=>\Modules\OpenSimCharter\Models\CharterRequest::with('aircraft')
                 ->where(fn($q)=>$q->where(fn($mine)=>$mine->where('accepted_by_user_id',$id)->whereIn('status',['accepted','flying']))
@@ -61,6 +65,7 @@ final class FlightDesk
                 \Modules\OpenSimAcars\Models\AcarsFlightTelemetry::where('pirep_id',$last->id)->where('user_id',$id)->exists(),
         ];
         foreach ($sources as $capability=>$query) {
+            if ($enabled!==null && !in_array($capability,$enabled,true)) continue;
             if ($this->registry->resolve($capability)) $data[$capability]=$this->read($query);
         }
         return $data;

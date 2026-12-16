@@ -3,14 +3,14 @@
 @section('content')
     <section class="hz-hero hz-home">
         @include('horizon-sky')
-        <div><span class="hz-eyebrow">Virtual airline</span>
+        <div><span class="hz-eyebrow">Virtual airline · Pilot portal</span>
             <h1>{{ config('app.name') }}</h1>
             @auth
                 <a class="btn" href="{{ route('frontend.dashboard.index') }}">My dashboard ↗</a>
             @else
                 <a class="btn" href="{{ url('/register') }}">Join the crew ↗</a>
             @endauth
-            <a class="hz-bids" href="{{ route('frontend.livemap.index') }}">Live map</a>
+            <a class="hz-bids" href="{{ route('frontend.livemap.index') }}"><i class="bi bi-globe2"></i> Live map</a>
         </div>
     </section>
     @guest
@@ -23,6 +23,7 @@
             </nav>
         @endif
     @endguest
+    @include('home-operations')
     <section class="hz-panel">
         <div class="hz-line"><h2>@lang('common.newestpilots')</h2><a href="{{ route('frontend.pilots.index') }}">All pilots ↗</a></div>
         <div class="hz-crew">

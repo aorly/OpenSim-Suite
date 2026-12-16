@@ -8,8 +8,29 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\ValidationException;
 use Modules\OpenSimThemes\Services\Library;
 
+use Modules\OpenSimThemes\Services\Dashboard;
+
 final class ThemeController
 {
+    public function dashboard(Dashboard $dashboard)
+    {
+        $state=$dashboard->state();
+        return view('opensimthemes::dashboard',[
+            'layout'=>$state['draft']??$state['published'],'draft'=>isset($state['draft']),
+            'areas'=>Dashboard::AREAS,'catalog'=>Dashboard::CATALOG,
+        ]);
+    }
+
+    public function saveDashboard(Request $request,Dashboard $dashboard)
+    {
+        $dashboard->save($request);
+        return redirect()->route('opensimthemes.admin.dashboard')->with('theme_result',match($request->operation){
+            'publish'=>'Dashboard published to Horizon pilots.',
+            'draft'=>'Draft saved. Only administrators can preview it.',
+            'discard'=>'Draft discarded.',
+        });
+    }
+
     public function navigation()
     {
         return view('opensimthemes::navigation',['hzNav'=>app('horizon.navigation')->display()]);

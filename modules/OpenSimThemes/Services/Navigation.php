@@ -37,6 +37,7 @@ final class Navigation
             'links'=>'required|array|max:120',
             'links.*.key'=>'required|string|distinct|regex:/^[a-z0-9_-]{1,80}$/D',
             'links.*.label'=>'nullable|string|max:48',
+            'links.*.parent'=>'nullable|string|regex:/^group-[a-z0-9_-]{1,74}$/D',
             'links.*.hide'=>'nullable|boolean',
             'links.*.audience'=>'nullable|in:all,guest,pilot',
             'links.*.url'=>'nullable|string|max:500',
@@ -47,6 +48,11 @@ final class Navigation
         foreach ($rows as $row) {
             $key=$row['key'];
             $item=['label'=>trim($row['label']??''),'hide'=>!empty($row['hide'])];
+            if (!empty($row['parent'])) $item['parent']=$row['parent'];
+            if (str_starts_with($key,'group-')) {
+                if ($item['label']==='' || isset($item['parent']))
+                    throw ValidationException::withMessages(['links'=>'Each dropdown needs a name and must stay at the top level.']);
+            }
             if (str_starts_with($key,'custom-')) {
                 if (!empty($row['remove'])) continue;
                 $url=trim($row['url']??'');
@@ -59,6 +65,10 @@ final class Navigation
                 $item+=['url'=>$url,'audience'=>$row['audience']??'pilot'];
             }
             $menu[$key]=$item;
+        }
+        foreach ($menu as $item) {
+            if (isset($item['parent']) && !isset($menu[$item['parent']]))
+                throw ValidationException::withMessages(['links'=>'Select an existing dropdown or move the link to the main menu.']);
         }
         return $menu;
     }

@@ -1,79 +1,90 @@
-@if(request()->routeIs('frontend.simbrief.briefing') && isset($simbrief->xml))
-    @php($xml=$simbrief->xml)
-    <dl class="hz-planning">
-        @foreach(['Block fuel'=>$xml->fuel->plan_ramp??null,'Trip fuel'=>$xml->fuel->enroute_burn??null,'Reserve'=>$xml->fuel->reserve??null,'Payload'=>$xml->weights->payload??null] as $caption=>$weight)
-            @if(is_numeric((string)$weight))
-                <div><dt>{{ $caption }}</dt><dd>{{ number_format((float)(string)$weight) }} {{ $xml->params->units??'' }}</dd></div>
+@php
+    // Keep OFP spacing and bookmark names, without executing markup from the plan.
+    $chunks=preg_split('~<!--BKMK///(.*?)///\d+-->~s',(string)$xml->text->plan_html,-1,PREG_SPLIT_DELIM_CAPTURE);
+    $sections=[];
+    foreach($chunks as $i=>$chunk){
+        if($i%2)continue;
+        $plain=trim(html_entity_decode(strip_tags(preg_replace('~<br\s*/?>~i',"\n",$chunk)),ENT_QUOTES|ENT_HTML5,'UTF-8'),"\r\n");
+        if(trim($plain)!=='')$sections[]=['name'=>$i?$chunks[$i-1]:'Flight plan','body'=>$plain];
+    }
+@endphp
+<section class="hz-panel bf-library">
+    <details id="bf-document">
+        <summary>Operational flight plan</summary>
+        @if($sections)
+            <div class="bf-tools">
+                <select class="form-select" id="bf-section" aria-label="Jump to document section">
+                    <option value="">All sections</option>
+                    @foreach($sections as $i=>$part)<option value="{{ $i }}">{{ $part['name'] }}</option>@endforeach
+                </select>
+                <input type="search" class="form-control" id="bf-search" aria-label="Find text in flight plan" placeholder="Find in flight plan">
+                <button class="bf-link" type="button" id="bf-next">Next match</button>
+                <output id="bf-count"></output>
+            </div>
+            <div class="bf-reader" tabindex="0" aria-label="Flight plan text">
+                @foreach($sections as $part)<pre>{{ $part['body'] }}</pre>@endforeach
+            </div>
+        @else
+            <p>No text document was saved with this briefing.</p>
+        @endif
+    </details>
+    <details>
+        <summary>Navigation log · {{ count($points) }} points</summary>
+        <div class="table-responsive">
+            <table class="table align-middle"><thead><tr><th>Fix</th><th>Via</th><th>Altitude</th><th>Groundspeed</th><th>Elapsed</th></tr></thead>
+            <tbody>
+                @foreach($points as $i=>$p)
+                    <tr><td><button class="bf-link" type="button" data-fix="{{ $i }}">{{ $p['name'] }}</button></td><td>{{ $p['via'] ?: '—' }}</td><td>{{ $p['alt'] }}</td><td>{{ $p['speed'] }}</td><td>{{ $p['time'] }}</td></tr>
+                @endforeach
+            </tbody></table>
+        </div>
+    </details>
+    <details>
+        <summary>Downloads &amp; online filing</summary>
+        @if($files->isNotEmpty())
+            <div class="bf-tools">
+                <input class="form-control" id="bf-format" type="search" aria-label="Filter flight plan formats" placeholder="Find a simulator or aircraft">
+                <select class="form-select" aria-label="Flight plan format" id="download_fms_select">
+                    @foreach($files as $file)<option value="{{ $file['url'] }}">{{ $file['name'] }}</option>@endforeach
+                </select>
+                <a class="btn btn-primary" id="bf-download" href="{{ $files->first()['url'] }}" download>Download</a>
+            </div>
+        @endif
+        <div class="bf-net">
+            @foreach(['ivao','vatsim','poscon'] as $network)
+                @if($web($xml->prefile->{$network}->link??''))<a target="_blank" rel="noopener noreferrer" href="{{ $xml->prefile->{$network}->link }}">{{ strtoupper($network) }} ↗</a>@endif
+            @endforeach
+            <a href="https://skyvector.com/?chart=304&amp;fpl={{ rawurlencode($dep.' '.$route.' '.$arr) }}" target="_blank" rel="noopener noreferrer">SkyVector ↗</a>
+        </div>
+    </details>
+    <details>
+        <summary>Airport weather · saved METAR &amp; TAF</summary>
+        @foreach(['orig'=>$dep,'dest'=>$arr,'altn'=>(string)$xml->alternate->icao_code] as $key=>$station)
+            @if($station)
+                <strong>{{ $station }}</strong>
+                @foreach(['metar','taf'] as $kind)
+                    <p class="font-monospace">{{ (string)($xml->weather->{$key.'_'.$kind}??'') ?: strtoupper($kind).' unavailable' }}</p>
+                @endforeach
             @endif
         @endforeach
-    </dl>
-    @if(!empty($xml->weather->orig_metar) || !empty($xml->weather->dest_metar))
-        <details class="hz-panel mb-3">
-            <summary>Departure and arrival METAR · saved briefing</summary>
-            @foreach([$xml->weather->orig_metar??null,$xml->weather->dest_metar??null] as $metar)
-                @if((string)$metar!=='')<p class="font-monospace mt-2 text-break">{{ (string)$metar }}</p>@endif
-            @endforeach
+    </details>
+    @if($charts->isNotEmpty())
+        <details><summary>Flight charts · {{ $charts->count() }}</summary>
+            <div class="bf-charts">
+                @foreach($charts as $image)
+                    <a target="_blank" rel="noopener noreferrer" href="{{ $image['url'] }}">
+                        <img loading="lazy" src="{{ $image['url'] }}" alt="{{ $image['name'] }}"> {{ $image['name'] }} ↗
+                    </a>
+                @endforeach
+            </div>
         </details>
     @endif
-    @php($planRoute=trim((string)($simbrief->xml->general->route??'')))
-    @if($planRoute!=='')
-        <section class="hz-panel mb-3">
-            <div class="hz-line">
-                <h2>ATC route</h2>
-                <button type="button" class="btn btn-primary" id="hz-copy-route" hidden>Copy route</button>
+    @if($static && $flight && $user->id===$simbrief->user_id)
+        <details><summary>Edit in SimBrief</summary>
+            <div class="bf-net">
+                <a target="_blank" rel="noopener noreferrer" href="https://www.simbrief.com/system/dispatch.php?editflight=last&amp;static_id={{ rawurlencode($static) }}">Open editor ↗</a>
+                <a href="{{ route('frontend.simbrief.update_ofp',['ofp_id'=>$simbrief->id,'flight_id'=>$simbrief->flight_id,'aircraft_id'=>$simbrief->aircraft_id,'sb_userid'=>(string)$xml->params->user_id,'sb_static_id'=>$static]) }}">Retrieve updated plan</a>
             </div>
-            <p class="font-monospace text-break" id="hz-route">{{ $planRoute }}</p>
-            <output id="hz-route-status" class="hz-sub"></output>
-        </section>
-        <script>
-        (()=>{
-            const button=document.getElementById('hz-copy-route');
-            if(!navigator.clipboard?.writeText)return;
-            button.hidden=false;
-            button.onclick=async()=>{
-                const status=document.getElementById('hz-route-status');
-                try{
-                    await navigator.clipboard.writeText(document.getElementById('hz-route').textContent);
-                    status.textContent='Route copied';
-                }catch{status.textContent='Clipboard unavailable. Select the route to copy it manually.'}
-            };
-        })();
-        </script>
+        </details>
     @endif
-@elseif(request()->routeIs('frontend.simbrief.generate') && isset($flight,$aircraft))
-    <section class="hz-panel mb-3">
-        <div class="hz-line">
-            <h2>{{ $flight->dpt_airport_id }} → {{ $flight->arr_airport_id }}</h2>
-            <strong>{{ $aircraft->registration }} · {{ $aircraft->icao }}</strong>
-        </div>
-        <p class="hz-sub">{{ $flight->ident }} · Scheduled block time @minutestotime($flight->flight_time)</p>
-        <dl class="hz-planning" id="hz-load-summary"></dl>
-        <output class="font-monospace text-break" id="hz-route-preview"></output>
-    </section>
-    <script>
-    document.addEventListener('DOMContentLoaded',()=>{
-        const field=document.querySelector('#sbapiform [name="route"]');
-        if(!field)return;
-        field.setAttribute('aria-label','Planned ATC route');
-        const summary=document.getElementById('hz-load-summary');
-        const refresh=()=>{
-            document.getElementById('hz-route-preview').textContent=field.value.trim()||'No route entered';
-            summary.replaceChildren();
-            for(const [label,selector] of [
-                ['Passengers','[name=pax]'],['Payload','#tPayload'],['Cargo','#tCargoload'],
-                ['Alternate','[name=altn]'],['Contingency','[name=contpct]'],['Reserve','[name=resvrule]'],['Units','#kgslbs']
-            ]){
-                const control=field.form.querySelector(selector);
-                const value=control?.selectedOptions?.[0]?.textContent||control?.value;
-                if(!value)continue;
-                const cell=document.createElement('div'), title=document.createElement('dt'), data=document.createElement('dd');
-                title.textContent=label;data.textContent=value;
-                cell.append(title,data);summary.append(cell);
-            }
-        };
-        field.form.addEventListener('change',refresh);
-        field.addEventListener('input',refresh);
-        refresh();
-    });
-    </script>
-@endif
+</section>

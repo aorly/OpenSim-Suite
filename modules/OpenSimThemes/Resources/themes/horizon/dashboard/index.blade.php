@@ -6,118 +6,88 @@
     @endif
     @php
         $desk=app()->bound('horizon.desk') ? app('horizon.desk') : null;
-        $activity=$desk?->summary($user,$current_airport,$last_pirep) ?? [];
-        $nextLeg=$desk?->current($user);
+        $preview=request()->boolean('dashboard_preview') && auth()->user()->hasRole('admin');
+        $canvas=request()->boolean('dashboard_canvas') && auth()->user()->hasRole('admin');
+        $sources=['stats'=>'pilot.points','assignments'=>'pilot.assignments','tours'=>'pilot.challenges',
+            'crew'=>'crew.pairing','charters'=>'charter.missions','last'=>'flight.telemetry'];
+        if(class_exists(\Modules\OpenSimThemes\Services\Dashboard::class)){
+            $dashboard=app(\Modules\OpenSimThemes\Services\Dashboard::class);
+            $state=$dashboard->state();
+            $catalog=$dashboard::CATALOG;
+            $layout=$preview?($state['draft']??$state['published']):$state['published'];
+        }else{
+            $catalog=['hero'=>['Welcome'],'stats'=>['Pilot totals'],'last'=>['Last flight'],'weather'=>['Station weather']];
+            $layout=['items'=>[]];
+            foreach(['hero'=>'top','stats'=>'top','last'=>'main','weather'=>'side'] as $name=>$zone)
+                $layout['items'][$name]=['area'=>$zone,'title'=>''];
+        }
+        $visible=array_filter($layout['items'],fn($row)=>$row['area']!=='off');
+        if ($canvas && isset($dashboard)) {
+            $visible=$dashboard->defaults()['items'];
+            foreach($visible as &$entry) if($entry['count']) $entry['count']=10;
+            unset($entry);
+        }
+        $activity=$desk?->summary($user,$current_airport,$last_pirep,array_intersect_key($sources,$visible)) ?? [];
+        $nextLeg=array_intersect_key($visible,array_flip(['hero','intro','departures','services']))?$desk?->current($user):null;
         $points=$activity['pilot.points']??null;
     @endphp
-    <section class="hz-hero">
-        @include('horizon-sky')
-        <div>
-            <span class="hz-eyebrow">{{ $user->pilot_id }} · {{ $user->rank?->name ?? 'Pilot' }}</span>
-            @if($nextLeg)
-                <h1>{{ $nextLeg['leg']->dpt_airport_id }} → {{ $nextLeg['leg']->arr_airport_id }}</h1>
-                <p>{{ $nextLeg['status'] }} @if(!empty($nextLeg['note'])) · {{ $nextLeg['note'] }} @endif</p>
-                <a class="btn" href="{{ $nextLeg['url'] }}">{{ $nextLeg['action'] }} ↗</a>
-            @else
-            <h1>Welcome back,<br>{{ $user->name_private }}.</h1>
-            <a class="btn" href="{{ route('frontend.flights.index') }}">Find a flight <i class="bi bi-arrow-up-right"></i></a>
-            @endif
-            <a class="hz-bids" href="{{ route('frontend.flights.bids') }}">My bids</a>
-        </div>
-    </section>
-    @if(app('router')->has('opensimthemes.career'))
-        @if(!$user->flights && !$nextLeg)
-            <section class="hz-panel mb-3">
-                <h2>Before your first flight</h2>
-                <ol class="mb-0">
-                    <li>@if(app('router')->has('opensimacars.download'))<a href="{{ route('opensimacars.download') }}">Set up ACARS</a>@else Review tracking requirements with your airline @endif</li>
-                    <li><a href="{{ route('opensimthemes.career') }}">Check fleet access for {{ $user->rank?->name ?: 'your rank' }}</a></li>
-                    <li><a href="{{ route('frontend.flights.index') }}">Find and reserve a departure {{ $current_airport?'from '.$current_airport:'' }}</a></li>
-                </ol>
-            </section>
-        @endif
+    @if($preview && app('router')->has('opensimthemes.admin.dashboard'))
+        <p class="alert alert-info">Administrator preview · {{ isset($state['draft'])?'Draft':'Published layout' }} · <a href="{{ route('opensimthemes.admin.dashboard') }}">Edit dashboard</a></p>
     @endif
-    <dl class="hz-stats {{ $points!==null?'hz-five':'' }}">
-        <div><dt><i class="bi bi-geo-alt"></i> Current station</dt><dd>{{ $current_airport ?: '—' }}</dd></div>
-        <div><dt><i class="bi bi-airplane"></i> Flights</dt><dd>{{ number_format($user->flights ?? 0) }}</dd></div>
-        <div><dt><i class="bi bi-clock"></i> @lang('dashboard.totalhours')</dt><dd>@minutestotime($user->flight_time)</dd></div>
-        <div><dt><i class="bi bi-wallet2"></i> @lang('dashboard.yourbalance')</dt><dd>{{ $user->journal?->balance ?? 0 }}</dd></div>
-        @if($points!==null && app('router')->has('opensimoperations.index'))
-            <div><dt><i class="bi bi-stars"></i> Pilot points</dt><dd><a href="{{ route('opensimoperations.index') }}">{{ number_format($points) }}</a></dd></div>
-        @endif
-    </dl>
-    @if($desk && !$user->flights && !$nextLeg)
-        <section class="hz-panel hz-quick">
-            <h2>Your first flight</h2>
-            <ol class="hz-tool-grid list-unstyled mb-0">
-                <li><a href="{{ route(app('router')->has('opensimacars.download')?'opensimacars.download':'frontend.downloads.index') }}">1. Set up ACARS</a></li>
-                <li><a href="{{ route('frontend.profile.index') }}">2. Check rank and station</a></li>
-                <li><a href="{{ route('frontend.flights.index') }}">3. Choose a flight</a></li>
-            </ol>
-        </section>
-    @endif
-    @if($desk && !$nextLeg && $current_airport)
-        @include('dashboard.departures',['departures'=>$desk->departures($user,$current_airport)])
-    @endif
-    @if($desk)
-        @php
-            $quick = $nextLeg ? ['standplan.index','loadsheet.index','opensimdeadhead.index','opensimreposition.index'] : ['opensimdeadhead.index','opensimreposition.index','standplan.index','sharedcockpit.index'];
-            $shortcuts=array_intersect_key(array_merge(...array_values($desk->groups())),array_flip($quick));
-        @endphp
-        @if($shortcuts)
-            <nav class="hz-panel hz-tool-grid hz-quick" aria-label="Station services">
-                @foreach($shortcuts as $name=>[$title,$icon])
-                    <a href="{{ route($name) }}"><i class="bi bi-{{ $icon }}"></i>{{ $title }}</a>
+    <style>
+    .hz-board,.hz-board .hz-column{display:grid;gap:var(--gap);grid-template-columns:minmax(0,1fr);align-content:start}
+    .hz-board .hz-columns{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:var(--gap)}
+    .hz-board .hz-columns:not(:has(>.hz-column:nth-child(2))){grid-template-columns:minmax(0,1fr)}
+    .hz-board :is(.hz-column,.hz-columns):not(:has([data-widget]>:is(section,dl))){display:none}
+    .hz-board .hz-columns:has(>.hz-column:not(:has(>[data-widget]>:is(section,dl)))){grid-template-columns:minmax(0,1fr)}
+    .hz-board .hz-column>*{min-width:0;margin-bottom:0!important;overflow-wrap:anywhere}
+    .hz-board .hz-notice{border-inline-start:5px solid var(--sun)}
+    .hz-board .hz-bulletins .card{box-shadow:none;margin:0}
+    .hz-board .hz-bulletins .card-header{display:none}
+    .hz-board .hz-bulletins .card-body{padding:0}
+    .hz-board .hz-bulletins img{max-width:100%;height:auto}
+    .hz-board .hz-tool-grid{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+    .hz-board .hz-departures .hz-tool-grid{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+    .hz-board:has(.hz-column>[data-widget]>:is(section,dl)) .hz-empty-board{display:none}
+    @media(max-width:600px){
+        .hz-board .hz-departures .hz-tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+        .hz-board .hz-stats.hz-five div:last-child{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;border:0}
+        .hz-board .hz-stats.hz-five div:last-child dd{margin:0}
+    }
+    @media(min-width:761px){.hz-board .hz-hero{padding-block:28px}.hz-board .hz-hero h1{font-size:clamp(34px,3vw,48px)}}
+    @media(max-width:991px){
+        .hz-board .hz-columns{display:flex;flex-direction:column}
+        .hz-board .hz-columns>.hz-column{display:contents}
+        .hz-board .hz-columns>.hz-column:last-child>[data-widget=weather]:first-child{order:-1}
+    }
+    </style>
+    @include('dashboard.card-style')
+    <div class="hz-board" @if($canvas) data-canvas inert @endif>
+        @foreach(['top','main','side','bottom'] as $area)
+            @if($area==='main')<div class="hz-columns">@endif
+            <div class="hz-column" data-zone="{{ $area }}">
+                @foreach($visible as $key=>$item)
+                    @if($item['area']===$area)
+                        <div data-widget="{{ $key }}" data-height="{{ $item['height']??'auto' }}" data-size="{{ $item['width']??'full' }}" data-skin="{{ $item['style']??'plain' }}"
+                             data-spacing="{{ $item['spacing']??'normal' }}" data-corners="{{ $item['corners']??'theme' }}"
+                             style="--card-accent:{{ preg_match('/^#[a-fA-F0-9]{6}$/D',$item['accent']??'')?$item['accent']:'#1756C5' }}">
+                            @if(str_starts_with($key,'custom-'))
+                                @include('dashboard.custom')
+                            @else
+                                @include('dashboard.widget')
+                            @endif
+                        </div>
+                    @endif
                 @endforeach
-            </nav>
-        @endif
-    @endif
-    <div class="hz-grid">
-        <div class="hz-stack">
-            <section class="hz-panel">
-                <div class="hz-line"><h2>Last flight</h2><a href="{{ route('frontend.pireps.index') }}">Logbook ↗</a></div>
-                @if($last_pirep)
-                    <a class="hz-route" href="{{ route('frontend.pireps.show',$last_pirep->id) }}">
-                        {{ $last_pirep->dpt_airport_id }} <span><i class="bi bi-airplane-fill"></i></span> {{ $last_pirep->arr_airport_id }}
-                    </a>
-                    <div class="hz-line"><span>{{ $last_pirep->ident }} · {{ $last_pirep->aircraft?->registration }}</span>
-                        <span>{{ \App\Models\Enums\PirepState::label($last_pirep->state) }}</span>
-                        <a href="{{ route('frontend.pireps.edit',$last_pirep->id) }}">@lang('common.edit')</a>
-                        @if(!empty($activity['flight.telemetry']) && app('router')->has('opensimacars.debrief.show'))
-                            <a href="{{ route('opensimacars.debrief.show',$last_pirep->id) }}">ACARS debrief ↗</a>
-                        @endif
-                        <a href="{{ route('frontend.pireps.show',$last_pirep->id) }}">View report</a>
-                    </div>
-                @else
-                    <p>@lang('dashboard.noreportsyet')</p>
-                    <a class="btn btn-primary" href="{{ route('frontend.pireps.create') }}">@lang('dashboard.fileonenow')</a>
-                @endif
-            </section>
-            @if($desk) @include('dashboard.activities') @endif
-            {{ Widget::latestNews(['count'=>5]) }}
-            <section class="hz-panel"><h2>@lang('dashboard.recentreports')</h2><div class="table-responsive">{{ Widget::latestPireps(['count'=>5]) }}</div></section>
-        </div>
-        <div class="hz-stack">
-            <section class="hz-panel hz-weather">
-                <div class="hz-line"><h2>Station weather</h2><strong>{{ $current_airport }}</strong></div>
-                @if($current_airport)
-                    {{ Widget::Weather(['icao'=>$current_airport]) }}
-                @else
-                    <p>No station assigned yet.</p>
-                @endif
-            </section>
-            @if($desk)
-                <section class="hz-panel">
-                    <div class="hz-line"><h2>My flying</h2><a href="{{ route('frontend.livemap.index') }}">Live map ↗</a></div>
-                    <div class="hz-tool-grid">
-                        @foreach(($desk->groups()['My flying']??[]) as $name=>[$title,$icon])
-                            <a href="{{ route($name) }}"><i class="bi bi-{{ $icon }}"></i>{{ $title }}</a>
-                        @endforeach
-                        @if(app('router')->has('opensimacars.download'))<a href="{{ route('opensimacars.download') }}"><i class="bi bi-download"></i>ACARS</a>@endif
-                    </div>
-                </section>
-            @endif
-            <section class="hz-panel"><h2>@lang('common.newestpilots')</h2>{{ Widget::latestPilots(['count'=>5]) }}</section>
-        </div>
+            </div>
+            @if($area==='side')</div>@endif
+        @endforeach
+        <section class="hz-panel hz-empty-board">
+            <h2>No activity to show right now</h2>
+            <a href="{{ route('frontend.flights.index') }}">Find a flight ↗</a>
+        </section>
     </div>
+    @if($canvas)
+        <template id="hz-custom-template"><div data-widget="">@include('dashboard.custom',['item'=>[]])</div></template>
+    @endif
 @endsection

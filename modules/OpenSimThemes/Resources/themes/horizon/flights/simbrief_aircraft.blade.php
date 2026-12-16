@@ -30,6 +30,9 @@
                     </fieldset>
                 @endforeach
                 <p id="hz-no-tails" hidden>No matching aircraft. Try a different filter.</p>
+                @if(!$flight->user_id || $flight->route_code==='FREE')
+                    @includeIf('opensimloadsheet::dispatch',['scheduled'=>true])
+                @endif
                 <div class="hz-line">
                     <span class="hz-sub">Planning selection only. Your reservation stays unchanged.</span>
                     <button class="btn btn-primary" type="submit">Continue to planning →</button>

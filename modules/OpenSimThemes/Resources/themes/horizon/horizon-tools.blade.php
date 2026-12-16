@@ -1,6 +1,6 @@
 @if($hzGroups)
-    <button type="button" class="hz-icon hz-launch" aria-label="Pilot tools" aria-haspopup="dialog" aria-controls="hz-tools-dialog" onclick="document.getElementById('hz-tools-dialog').showModal()">
-        <i class="bi bi-grid-3x3-gap-fill"></i><span class="d-none d-md-inline"> Pilot tools</span>
+    <button type="button" class="hz-icon hz-launch" aria-label="Pilot tools" title="Search pilot tools (Ctrl or ⌘ K)" aria-keyshortcuts="Control+k Meta+k" aria-haspopup="dialog" aria-controls="hz-tools-dialog" onclick="document.getElementById('hz-tools-dialog').showModal()">
+        <i class="bi bi-search"></i><span>Pilot tools</span><kbd></kbd>
     </button>
     <dialog id="hz-tools-dialog" aria-labelledby="hz-tool-title">
         <div class="hz-line">
@@ -25,6 +25,26 @@
     <script>
     (()=>{
         const box=document.getElementById('hz-tools-dialog'),input=box.querySelector('input');
+        document.body.append(box);
+        const launcher=document.querySelector('.hz-launch');
+        launcher.querySelector('kbd').textContent=/Mac|iPad|iPhone/.test(navigator.platform)?'⌘ K':'Ctrl K';
+        document.addEventListener('keydown',e=>{
+            if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!e.altKey&&!document.querySelector('.offcanvas-lg.show, .modal.show, dialog[open]')){
+                e.preventDefault();
+                launcher.click();
+            }
+        });
+        input.addEventListener('keydown',e=>{
+            if(e.key==='Escape' && !e.isComposing){
+                e.preventDefault();
+                box.close();
+                return;
+            }
+            if(e.key==='Enter' && !e.isComposing && input.value.trim()){
+                e.preventDefault();
+                box.querySelector('a:not([hidden])')?.click();
+            }
+        });
         input.oninput=()=>{
             const query=input.value.trim().toLowerCase();
             box.querySelectorAll('a').forEach(item=>item.hidden=!item.textContent.toLowerCase().includes(query));

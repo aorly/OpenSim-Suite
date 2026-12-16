@@ -5,7 +5,7 @@
 <script>
 document.addEventListener('DOMContentLoaded',()=>{
     const field=document.querySelector('.hz-filter input'), list=document.getElementById('hz-results');
-    const entries=[...list.querySelectorAll('tbody tr,li.list-group-item')];
+    const entries=[...list.querySelectorAll('tbody tr,li.list-group-item,[data-pilot]')];
     if(!entries.length){field.parentElement.hidden=true;return}
     const status=document.createElement('p');
     status.setAttribute('role','status');

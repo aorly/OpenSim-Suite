@@ -30,25 +30,33 @@
     @endphp
     @include('horizon-style')
     @include('horizon-operations-style')
+    @include('horizon-cabin-style')
+    @include('horizon-navbar-style')
 </head>
 <body class="hz hz-{{ $hzNav['layout'] }}">
     <a class="visually-hidden-focusable" href="#hz-main">Skip to content</a>
+    @php
+        $hzPilot=auth()->user();
+        $hzInitials=collect(preg_split('/\s+/u',trim($hzPilot?->name_private??'')))->take(2)->map(fn($part)=>mb_substr($part,0,1))->join('');
+    @endphp
     @include('nav')
     <div class="hz-shell">
         <header class="hz-bar">
             <button type="button" class="hz-icon d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#hz-nav" aria-controls="hz-nav" aria-label="Open menu"><i class="bi bi-list"></i></button>
             @if($hzNav['logo'])<a class="d-lg-none" href="{{ url('/') }}"><img class="hz-small-logo" src="{{ $hzNav['logo'] }}" alt="{{ $hzBrand }}"></a>@endif
             <strong>@yield('title', request()->routeIs('standplan.*') ? 'Gate assignments' : (request()->routeIs('loadsheet.*') ? 'Cargo planner' : 'Pilot centre'))</strong>
+            <div class="hz-actions" id="hz-actions">
             <time class="ms-auto" id="hz-clock">{{ gmdate('H:i') }} UTC</time>
             @auth
                 @if(app()->bound('horizon.desk'))
                     @include('horizon-tools',['hzGroups'=>app('horizon.desk')->groups()])
                 @endif
             @endauth
-            <button type="button" class="hz-icon" id="hz-mode"  aria-label="Switch light and dark mode"><i class="bi bi-circle-half"></i></button>
+            <button type="button" class="hz-icon" id="hz-mode"  aria-label="Switch light and dark mode"><i class="bi bi-moon-stars"></i><i class="bi bi-sun"></i></button>
+            </div>
             @auth
                 <a class="hz-user" href="{{ route('frontend.profile.index') }}" aria-label="@lang('common.profile')">
-                    <i class="bi bi-person-circle"></i><span class="d-none d-md-inline">{{ auth()->user()->name_private }}</span>
+                    <b class="hz-avatar">{{ mb_strtoupper($hzInitials) }}</b><span class="d-none d-md-inline">{{ auth()->user()->name_private }}</span>
                 </a>
             @elseif(!request()->is('login'))
                 <a class="btn btn-primary" href="{{ url('/login') }}">@lang('common.login')</a>
@@ -57,22 +65,24 @@
         <main class="hz-main" id="hz-main" data-hz-page="{{ request()->route()?->getName() }}">
             @include('flash.message')
             @auth
-                @if(app()->bound('horizon.desk') && class_exists(\Modules\OpenSimThemes\Services\PilotContext::class))
-                    @if(request()->routeIs('frontend.flights.*','frontend.simbrief.*','frontend.livemap.index','frontend.pireps.show','opensimdispatch.index','loadsheet.index','standplan.index','opensimacars.debrief.show'))
+                @if(!request()->routeIs('frontend.simbrief.generate','frontend.simbrief.briefing','loadsheet.index') && app()->bound('horizon.desk') && class_exists(\Modules\OpenSimThemes\Services\PilotContext::class))
+                    @if(request()->routeIs('frontend.flights.*','frontend.simbrief.*','frontend.livemap.index','frontend.pireps.show','opensimdispatch.index','loadsheet.index','standplan.index'))
                         @include('horizon-journey')
                     @endif
-                    @include('horizon-context')
+                    @if(!request()->routeIs('frontend.flights.show','opensimacars.debrief.show'))
+                        @include('horizon-context')
+                    @endif
                 @endif
             @endauth
-            @if(request()->routeIs('frontend.simbrief.generate','frontend.simbrief.briefing'))
-                @include('horizon-plan')
-            @endif
             @guest
                 @if(request()->is('register'))
                     @include('horizon-join')
                 @endif
             @endguest
             @yield('content')
+            @if(request()->routeIs('opensimacars.debrief.show') && auth()->check() && app()->bound('horizon.desk') && class_exists(\Modules\OpenSimThemes\Services\PilotContext::class))
+                <details class="hz-panel mt-3"><summary>Related pilot tools</summary>@include('horizon-context')</details>
+            @endif
             @guest
                 @if(request()->is('register'))
                     @include('horizon-registration')
@@ -101,7 +111,7 @@
     </script>
     @include('horizon-navigation')
     @yield('scripts')
-    @if(request()->routeIs('frontend.simbrief.generate','frontend.simbrief.briefing','frontend.pireps.create','frontend.pireps.edit'))
+    @if(request()->routeIs('frontend.pireps.create','frontend.pireps.edit'))
         @include('horizon-workflow')
     @endif
     @if($tag = setting('general.google_analytics_id'))

@@ -24,22 +24,56 @@
         $links['page-'.$page->id]=['url'=>$page->url,'icon'=>'bi bi-file-text','title'=>$page->name,'new'=>$page->new_window,'audience'=>'page'];
     }
     $ordered=[];
-    foreach ($hzNav['items'] as $key=>$entry) {
-        if (str_starts_with($key,'custom-')) {
-            $links[$key]=['url'=>$entry['url'],'title'=>$entry['label'],'audience'=>$entry['audience'],'icon'=>'bi bi-link-45deg','custom'=>true];
+    $settings=$hzNav['items'];
+    if ($editing && is_array(old('links'))) {
+        $settings=[];
+        foreach (old('links') as $row) {
+            if (!is_array($row) || !is_string($row['key']??null)) continue;
+            $values=array_filter(array_intersect_key($row,array_flip(['label','hide','parent'])), 'is_string');
+            if (str_starts_with($row['key'],'custom-'))
+                $values+=array_filter(array_intersect_key($row,array_flip(['url','audience'])),'is_string');
+            $settings[$row['key']]=$values;
+        }
+    }
+    foreach ($settings as $key=>$entry) {
+        if (str_starts_with($key,'group-')) {
+            $links[$key]=['title'=>'Dropdown name','group'=>true];
+        } elseif (str_starts_with($key,'custom-')) {
+            $links[$key]=['url'=>$entry['url']??'','title'=>'Shortcut name','audience'=>$entry['audience']??'pilot','icon'=>'bi bi-link-45deg','custom'=>true];
         }
         if (isset($links[$key])) $ordered[$key]=$entry+$links[$key];
     }
     $ordered+=$links;
+    $children=[];
+    $rootLinks=[];
+    if (!$editing) {
+        foreach ($ordered as $id=>$item) {
+            if (!empty($item['hide'])) continue;
+            if (empty($item['group']) && (($item['audience']==='pilot' && auth()->guest()) || ($item['audience']==='guest' && auth()->check()))) continue;
+            if (!empty($item['parent'])) $children[$item['parent']][]=$item;
+            else $rootLinks[$id]=$item;
+        }
+    }
 @endphp
 @if($editing)
     @include('opensimthemes::rows',['rows'=>$ordered])
 @else
-    @foreach($ordered as $item)
-        @continue(!empty($item['hide']) || ($item['audience']==='pilot' && auth()->guest()) || ($item['audience']==='guest' && auth()->check()))
-        <a href="{{ $item['url'] }}" @if(!empty($item['new'])) target="_blank" rel="noopener" @endif
-           @if(url()->current()===url($item['url'])) aria-current="page" @endif>
-            <i class="{{ $item['icon'] }}" aria-hidden="true"></i>{{ ($item['label']??'')!=='' ? $item['label'] : $item['title'] }}
-        </a>
+    @foreach($rootLinks as $id=>$node)
+        @if(!empty($node['group']))
+            @continue(empty($children[$id]))
+            <details class="hz-group">
+                <summary>{{ $node['label'] }} <i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+                <div class="hz-submenu">
+        @endif
+        @foreach(!empty($node['group']) ? $children[$id] : [$node] as $item)
+            <a href="{{ $item['url'] }}" @if(!empty($item['new'])) target="_blank" rel="noopener" @endif
+               @if(url()->current()===url($item['url'])) aria-current="page" @endif>
+                <i class="{{ $item['icon'] }}" aria-hidden="true"></i>{{ ($item['label']??'')!=='' ? $item['label'] : $item['title'] }}
+            </a>
+        @endforeach
+        @if(!empty($node['group']))
+                </div>
+            </details>
+        @endif
     @endforeach
 @endif
