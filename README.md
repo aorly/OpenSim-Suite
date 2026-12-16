@@ -1,8 +1,16 @@
+![OpenSim Suite](docs/previews/banner.png)
+
 # OpenSim Suite — development build
+
+[Join OpenSim on Discord](https://discord.gg/gE32mte4E) for module setup, development testing and feature ideas.
 
 Standard phpVMS first. React optional. No AIRAC module or navigation dataset bundled.
 
 OpenSimCore and 17 features are available for development testing on phpVMS 7.0.13. The combined package passed a clean MySQL installation and default-theme browser checks. Production upgrades remain unverified.
+
+Preview based on the admin template with sample data. Your phpVMS theme may look different.
+
+![Optional connections between Suite modules](docs/previews/suite.png)
 
 | Module | Development status |
 | --- | --- |
