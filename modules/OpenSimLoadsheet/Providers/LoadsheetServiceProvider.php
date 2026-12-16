@@ -15,8 +15,11 @@ class LoadsheetServiceProvider extends ServiceProvider
         app(FeatureActivation::class)->assertNoLegacyModule('CargoLoad');
         $this->loadMigrationsFrom(__DIR__.'/../Database/migrations');
         $this->loadViewsFrom(__DIR__.'/../Resources/views', 'opensimloadsheet');
+        \Illuminate\Support\Facades\View::composer('*flights.simbrief_form',
+            \Modules\OpenSimLoadsheet\Services\LoadSimulation::class);
         Route::middleware(['web','auth'])->group(function () {
             Route::get('/cargo-planner', [Controller::class,'index'])->name('loadsheet.index');
+            Route::get('/cargo-planner/preview', [Controller::class,'preview'])->name('loadsheet.preview');
             Route::post('/cargo-planner', [Controller::class,'store'])->name('loadsheet.store');
         });
         app(CapabilityRegistry::class)->register('dispatch.loadsheet', 'OpenSimLoadsheet', app(LoadService::class));

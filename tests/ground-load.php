@@ -7,12 +7,6 @@ Schema::table('flights',function($t){
     $t->string('flight_number')->default('123');
     $t->string('dpt_airport_id')->default('EGLL');
 });
-Schema::create('bids',function($t){
-    $t->increments('id');
-    $t->integer('user_id');
-    $t->string('flight_id');
-    $t->integer('aircraft_id')->nullable();
-});
 DB::table('aircraft')->insert(['icao'=>'A320','registration'=>'TEST']);
 foreach ([1,2] as $pilot) {
     DB::table('bids')->insert(['user_id'=>$pilot,'flight_id'=>'published','aircraft_id'=>1]);

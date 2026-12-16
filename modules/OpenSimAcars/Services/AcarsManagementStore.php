@@ -9,7 +9,7 @@ final class AcarsManagementStore
 {
     public function directory(): string
     {
-        $path = storage_path('app/opensim-acars/management');
+        $path = storage_path('app/'.config('opensimacars.storage_folder', 'opensim-acars').'/management');
         File::ensureDirectoryExists($path);
         return $path;
     }

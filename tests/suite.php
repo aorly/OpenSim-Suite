@@ -29,13 +29,16 @@ verify(count($manifest['rules'])>0,'Enabled rules delivered');
 verify(app(Modules\OpenSimAcars\Services\AcarsAirportGeometryService::class)->getRunways('EGLL')===[],'No fabricated geometry');
 echo "PASS ACARS manifest, duplicate seed and optional geometry.\n";
 
+Schema::create('awards',function ($t) {
+    $t->increments('id'); $t->string('name'); $t->softDeletes();
+});
 $board=app(EventsBoard::class);
 $challenge=app(Modules\OpenSimChallenges\Services\ChallengeService::class);
 $inputs=['title'=>'Flight series','type'=>'tour','route'=>'LFPG EGLL',
     'start_date'=>now('UTC')->subDay()->format('Y-m-d\TH:i'),'end_date'=>now('UTC')->addDay()->format('Y-m-d\TH:i')];
 $form=Illuminate\Http\Request::create('/','POST',$inputs);
 $form->setUserResolver(fn()=>$pilot);
-$board->save($form);
+$board->save($form,app(Modules\OpenSimChallenges\Services\TourLegs::class));
 $id=DB::table('event_challenges')->value('id');
 $challenge->join($id,1);
 $challenge->join($id,1);

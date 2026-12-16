@@ -2,6 +2,7 @@
 @section('title', 'Fleet operations')
 @section('os_intro')Monitor scheduled jobs, maintenance and pilot points.@endsection
 @section('os_body')
+@include('opensimoperations::management-nav')
 <div class="container-fluid">
 
 @if(session('status'))<div role="status" class="alert alert-info">{{ session('status') }}</div>@endif

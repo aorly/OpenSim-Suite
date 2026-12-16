@@ -1,6 +1,7 @@
 @extends('app')
 @section('title','Pilot operations')
 @section('content')
+@include('opensimoperations::pilot-nav')
 <div class="container-fluid">
 <h2>Pilot operations</h2>
 @if(session('status'))<div role="status" class="alert alert-info">{{ session('status') }}</div>@endif

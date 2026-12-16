@@ -55,7 +55,7 @@ class AcarsDiagnostics
 
     public function activeFlights(): int
     {
-        return Pirep::query()->where('source_name', 'OpenSim ACARS')
+        return Pirep::query()->whereIn('source_name', array_filter(['OpenSim ACARS', config('opensimacars.previous_source')]))
             ->whereIn('state', [PirepState::IN_PROGRESS, PirepState::PAUSED])->count();
     }
 

@@ -45,7 +45,7 @@ class DispatchController extends Controller
     {
         $v=$request->validate(['from'=>'required|regex:/^[A-Za-z0-9]{4}$/','to'=>'required|regex:/^[A-Za-z0-9]{4}$/|different:from']);
         $from=$this->airports->lookup($v['from']);$to=$this->airports->lookup($v['to']);
-        if(!$from||!$to)return response()->json(['message'=>'Choose airports from the airline airport registry.'],422);
+        if(!$from||!$to)return response()->json(['message'=>'Check both ICAO codes against the airport directory.'],422);
         return response()->json(['distance_nm'=>$this->airports->distance($from,$to),'from'=>$from->name,'to'=>$to->name]);
     }
     public function aircraft(Request $request)

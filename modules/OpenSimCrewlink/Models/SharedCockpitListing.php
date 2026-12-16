@@ -15,6 +15,7 @@ class SharedCockpitListing extends Model
     protected $fillable = [
         'user_id',
         'flight_number',
+        'bid_id',
         'dpt_airport_id',
         'arr_airport_id',
         'aircraft_type',
@@ -29,11 +30,25 @@ class SharedCockpitListing extends Model
         'paired_role',
     ];
 
+    protected $casts = ['departure_time'=>'datetime'];
+
     protected $dates = [
-        'departure_time',
         'created_at',
         'updated_at',
     ];
+
+    public function bid(): BelongsTo
+    {
+        return $this->belongsTo(\App\Models\Bid::class,'bid_id');
+    }
+
+    public function scopeUpcoming($query)
+    {
+        return $query->where('departure_time','>',now('UTC'))->where(function($q){
+            $q->whereNull('bid_id')->orWhereHas('bid',fn($bid)=>$bid
+                ->whereColumn('bids.user_id','shared_cockpit_listings.user_id')->whereHas('flight'));
+        });
+    }
 
     public function user(): BelongsTo
     {

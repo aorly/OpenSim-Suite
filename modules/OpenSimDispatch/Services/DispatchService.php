@@ -22,7 +22,9 @@ class DispatchService
             $policy=$this->schema->policy();if(!$policy['enabled'])$this->fail('Dispatch is currently disabled by the airline.');
             $aircraft->load('subfleet.fares','subfleet.airline');
             if($data['dpt_airport_id']===$data['arr_airport_id'])$this->fail('Departure and destination must be different airports.');
-            $from=$this->airports->persist($data['dpt_airport_id']);$to=$this->airports->persist($data['arr_airport_id']);if($data['alt_airport_id'])$this->airports->persist($data['alt_airport_id']);
+            $from=$this->airports->persist($data['dpt_airport_id'],'dpt_airport_id');
+            $to=$this->airports->persist($data['arr_airport_id']);
+            if ($data['alt_airport_id']) $this->airports->persist($data['alt_airport_id'],'alt_airport_id');
             $distance=$this->airports->distance($from,$to);
             ['flight'=>$flight,'bid'=>$bid] = app(\Modules\OpenSimCore\Services\PrivateFlight::class)
                 ->reserve($user,$aircraft,$from,$to,$distance,$data,$policy,'FREE');

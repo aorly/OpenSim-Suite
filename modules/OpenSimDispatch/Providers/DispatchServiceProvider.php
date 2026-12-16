@@ -9,6 +9,7 @@ class DispatchServiceProvider extends ServiceProvider
     {
         app(\Modules\OpenSimCore\Services\FeatureActivation::class)->assertNoLegacyModule('JetsGoDispatch');
         app(\Modules\OpenSimCore\Services\CapabilityRegistry::class)->register('flight.dispatch', 'OpenSimDispatch', app(\Modules\OpenSimDispatch\Services\DispatchService::class));
+        app(\Modules\OpenSimCore\Services\CapabilityRegistry::class)->register('flight.airports', 'OpenSimDispatch', app(\Modules\OpenSimDispatch\Services\DispatchAirports::class));
         $this->loadMigrationsFrom(__DIR__.'/../Database/migrations');
 
         $this->loadViewsFrom(__DIR__.'/../Resources/views','opensimdispatch');

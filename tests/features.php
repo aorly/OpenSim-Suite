@@ -61,6 +61,10 @@ config(['phpvms.airport_lookup'=>App\Services\AirportLookup\VaCentralLookup::cla
     'phpvms.metar_lookup'=>App\Services\Metar\AviationWeather::class]);
 $app->register(App\Providers\BindServiceProviders::class);
 $app->boot();
+app('view')->share('errors', new Illuminate\Support\ViewErrorBag());
+// This isolated provider harness does not boot the stock route service provider.
+$app['router']->resource('admin/airports', App\Http\Controllers\Admin\AirportController::class)
+    ->only(['index','create','edit'])->names('admin.airports')->register();
 verify(app('view')->exists('app') && app('view')->exists('admin.app'), 'Stock frontend and admin layouts resolve');
 verify(Illuminate\Support\Facades\Schema::getTableListing()===[], 'Provider boot must not create tables');
 foreach(glob(__DIR__.'/../modules/*/Database/migrations/*.php') as $path) {
@@ -125,7 +129,17 @@ foreach($app['router']->getRoutes() as $route) {
         verify(!in_array('GET',$route->methods()),'Mutation over GET: '.$action);
     }
 }
-verify(count(app(Modules\OpenSimCore\Services\CapabilityRegistry::class)->available())===20,'Twenty capability bindings registered');
+$bindings = app(Modules\OpenSimCore\Services\CapabilityRegistry::class)->available();
+$app['router']->getRoutes()->refreshNameLookups();
+foreach (['options','airports','reserve','join','quote','confirm'] as $action) {
+    $route = $app['router']->getRoutes()->getByName('opensimacars.api.booking.'.$action);
+    $method = in_array($action, ['options','airports'], true) ? 'GET' : 'POST';
+    verify($route && $route->methods()[0] === $method && in_array('api.auth',$route->middleware(),true), 'Authenticated ACARS booking '.$action);
+}
+verify(!app('view')->exists('vaevents::index'), 'No airline event templates in stock fixture');
+$fallback = app(Modules\OpenSimChallenges\Events\Http\Controllers\EventController::class)->index(request());
+verify($fallback->getTargetUrl() === route('opensimchallenges.index'), 'Events fall back to the suite challenge board');
+verify(count($bindings) === 21 && ($bindings['flight.airports'] ?? null) === 'OpenSimDispatch', 'Suite capabilities include the airport directory');
 $app->instance('modules',new class {
     public function find($name){return $name==='SharedCockpit' ? new class {public function isEnabled(){return true;}} : null;}
 });
@@ -136,11 +150,18 @@ class PilotFixture extends App\Models\User {
     public function hasRole(string|array|BackedEnum $name, mixed $team=null, bool $requireAll=false):bool {return false;}
     public function can($abilities,$arguments=[]) {return false;}
 }
+Illuminate\Support\Facades\Schema::create('flights',function($t){$t->string('id')->primary();$t->string('arr_airport_id');$t->boolean('active')->default(true);$t->boolean('visible')->default(true);$t->date('start_date')->nullable();$t->date('end_date')->nullable();$t->integer('days')->default(0);$t->softDeletes();});
+Illuminate\Support\Facades\Schema::create('bids',function($t){
+    $t->increments('id');
+    $t->integer('user_id');
+    $t->string('flight_id');
+    $t->integer('aircraft_id')->nullable();
+});
 $host=new PilotFixture; $host->setRawAttributes(['id'=>1,'name'=>'Host']);
 $guest=new PilotFixture; $guest->setRawAttributes(['id'=>2,'name'=>'Guest']);
 $other=new PilotFixture; $other->setRawAttributes(['id'=>3,'name'=>'Other']);
 $service=Modules\OpenSimCrewlink\Services\SharedCockpitService::class;
-$listing=$service::createListing(['dpt_airport_id'=>'EGLL','arr_airport_id'=>'LFPG','aircraft_type'=>'A320','simulator'=>'MSFS','connection_tool'=>'Voice','departure_time'=>'2026-12-12 12:00:00'], $host);
+$listing=$service::createListing(['dpt_airport_id'=>'EGLL','arr_airport_id'=>'LFPG','aircraft_type'=>'A320','simulator'=>'MSFS','connection_tool'=>'Voice','departure_time'=>now('UTC')->addDay()->toDateTimeString()], $host);
 verify($service::getStats()['active_pilots']===1,'Real host count, no synthetic pilots');
 $application=$service::submitRequest($listing->id,[], $guest);
 try {$service::submitRequest($listing->id,[],$guest);throw new LogicException('Duplicate request accepted');}catch(Exception $e){verify(!($e instanceof LogicException),'Duplicate request prevented');}
@@ -171,6 +192,9 @@ $exam->update(['is_active'=>false]);
 verify($controller->take($request,$exam)->getStatusCode()===404,'Inactive exam unavailable');
 
 Illuminate\Support\Facades\DB::table('pireps')->insert(['id'=>'fixture-report','user_id'=>1,'state'=>App\Models\Enums\PirepState::ACCEPTED,'flight_number'=>'123','dpt_airport_id'=>'EGLL','arr_airport_id'=>'LFPG','landing_rate'=>-180]);
+Illuminate\Support\Facades\Schema::create('pirep_fares',function ($t) {
+    $t->string('pirep_id'); $t->integer('type'); $t->integer('count');
+});
 $report=App\Models\Pirep::findOrFail('fixture-report');
 $cabin=Modules\OpenSimCabin\Services\PaxExperienceService::class;
 $review=$cabin::getOrCreateReviewForPirep($report);

@@ -7,6 +7,30 @@ class CargoGeneratorService
     /**
      * Database of realistic air cargo commodities with IMP special handling codes.
      */
+    public const PROFILES = [
+        'mixed'=>'General freight', 'express'=>'Express & mail', 'fresh'=>'Perishables',
+        'medical'=>'Medical supplies', 'tech'=>'Technology', 'industrial'=>'Industrial freight',
+    ];
+
+    public static function shipments(int $kg, string $profile, callable $draw): array
+    {
+        $pool = match ($profile) {
+            'express'=>[17,18], 'fresh'=>[9,10,11], 'medical'=>[0,1,2],
+            'tech'=>[3,4], 'industrial'=>[7,8,12,13,14],
+            default=>[0,3,4,6,9,10,11,17,18],
+        };
+        $count = min(count($pool), (int) ceil($kg / 350), $draw(2, 5));
+        $items = [];
+        while ($count > 0) {
+            $index = array_splice($pool, $draw(0, count($pool)-1), 1)[0];
+            $weight = $count === 1 ? $kg : $draw(1, (int) floor($kg / $count * 1.5));
+            $items[] = self::$cargoItems[$index] + ['kg'=>$weight];
+            $kg -= $weight;
+            $count--;
+        }
+        return $items;
+    }
+
     protected static array $cargoItems = [
         // Pharmaceuticals & Cold Chain
         [

@@ -1,132 +1,106 @@
 @extends('app')
-
-@section('title', 'Flight Debrief · '.$pirep->flight_number)
-
+@section('title','Flight debrief · '.$pirep->flight_number)
 @section('content')
-<div class="container py-4" style="max-width:1080px;">
-    <div style="background:#230c93;color:#fff;border-radius:16px;padding:24px;margin-bottom:20px;box-shadow:0 10px 28px rgba(22,18,41,0.16);">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
-            <div>
-                <div style="font-size:13px;opacity:0.8;">OpenSim ACARS Flight Debrief · {{ $pirep->aircraft->icao ?? 'Aircraft' }} {{ $pirep->aircraft->registration ?? '' }}</div>
-                <h2 style="margin:4px 0 0;font-weight:700;">{{ $pirep->flight_number }} · {{ $pirep->dpt_airport_id }} → {{ $pirep->arr_airport_id }}</h2>
-            </div>
-            <div style="background:#ffbf46;color:#230c93;padding:8px 16px;border-radius:999px;font-weight:700;font-variant-numeric:tabular-nums;">
-                Score {{ $telemetry->score ?? $pirep->score ?? '—' }} pts
-            </div>
+@php
+    $dep=$telemetry->departure_metrics??[];
+    $land=$telemetry->landing_metrics??[];
+    $events=$telemetry->rule_events??[];
+    $logs=$pirep->acars_logs()->get();
+    $v=fn($n,$unit='')=>is_numeric($n)?$n.$unit:'—';
+    $airports=collect([$pirep->dpt_airport,$pirep->arr_airport])->filter()->map(fn($airport)=>[$airport->icao,$airport->lat,$airport->lon])->values();
+    $stable=fn($key)=>isset($land[$key])?($land[$key]?'Stable':'Unstable'):'—';
+    $times=$telemetry->oooi??[];
+    $demo=$pirep->notes==='Synthetic preview data';
+@endphp
+@include('opensimacars::partials.debrief-style')
+<div class="os-db">
+    <header>
+        <div><div class="od-cap">{{ $demo?'Simulated example':'Flight debrief' }} · {{ $pirep->ident }} · {{ $pirep->submitted_at?->format('d M Y') }}</div>
+            <h1>{{ $pirep->dpt_airport_id }} <span>→</span> {{ $pirep->arr_airport_id }}</h1>
         </div>
-        @if($telemetry && !empty($telemetry->oooi))
-            <div style="display:flex;gap:24px;margin-top:16px;font-size:13px;font-variant-numeric:tabular-nums;opacity:0.9;">
-                <span><strong>OUT:</strong> {{ $telemetry->oooi['out_utc'] ?? '--' }}</span>
-                <span><strong>OFF:</strong> {{ $telemetry->oooi['off_utc'] ?? '--' }}</span>
-                <span><strong>ON:</strong> {{ $telemetry->oooi['on_utc'] ?? '--' }}</span>
-                <span><strong>IN:</strong> {{ $telemetry->oooi['in_utc'] ?? '--' }}</span>
-            </div>
-        @endif
+        <div class="od-meta">
+            <div>Aircraft<b>{{ $pirep->aircraft->registration??'—' }} · {{ $pirep->aircraft->icao??'—' }}</b></div>
+            <div>Flight time<b>{{ sprintf('%dh %02dm',intdiv((int)$pirep->flight_time,60),$pirep->flight_time%60) }}</b></div>
+            <div>Score<b>{{ $v($telemetry->score??$pirep->score,' pts') }}</b></div>
+        </div>
+    </header>
+    <div class="od-tools">
+        <div class="od-times">
+            @foreach(['out','off','on','in'] as $label)
+                <span>{{ strtoupper($label) }} <b>{{ $times[$label.'_utc']??'—' }}</b></span>
+            @endforeach
+            UTC
+        </div>
+        <a href="{{ route('frontend.pireps.show',$pirep->id) }}">Flight report ↗</a>
     </div>
-
-    <div class="row" style="margin-bottom:20px;">
-        <div class="col-md-6 mb-3">
-            <div class="card border-0 shadow-sm" style="border-radius:14px;">
-                <div class="card-body">
-                    <h5 class="card-title">Departure Metrics</h5>
-                    @php $dep = $telemetry->departure_metrics ?? []; @endphp
-                    <div class="row" style="font-variant-numeric:tabular-nums;">
-                        <div class="col-6"><strong>Liftoff IAS:</strong> {{ $dep['liftoff_ias_kt'] ?? '—' }} kt</div>
-                        <div class="col-6"><strong>Liftoff Pitch:</strong> {{ $dep['liftoff_pitch_deg'] ?? '—' }}°</div>
-                        <div class="col-6 mt-2"><strong>Rotation IAS:</strong> {{ $dep['rotation_ias_kt'] ?? '—' }} kt{{ isset($dep['planned_vr_kt']) ? ' (VR '.$dep['planned_vr_kt'].')' : '' }}</div>
-                        <div class="col-6 mt-2"><strong>Takeoff Wind:</strong> {{ isset($dep['takeoff_wind_kt']) ? (isset($dep['takeoff_wind_dir_deg']) ? sprintf('%03d° / ', $dep['takeoff_wind_dir_deg']) : '').$dep['takeoff_wind_kt'].' kt' : '—' }}</div>
-                        <div class="col-6 mt-2"><strong>Pushback QNH:</strong> {{ isset($dep['pushback_qnh_hpa']) ? $dep['pushback_qnh_hpa'].' hPa' : '—' }}{{ isset($dep['metar_qnh_hpa']) ? ' (METAR Q'.$dep['metar_qnh_hpa'].')' : '' }}</div>
-                        <div class="col-6 mt-2"><strong>Pushback Fuel:</strong> {{ isset($dep['pushback_fuel_kg']) ? $dep['pushback_fuel_kg'].' kg' : '—' }}</div>
-                    </div>
-                </div>
+    <section class="od-card">
+        <div class="od-tools">
+            <h2>Flight replay</h2>
+            <div class="od-controls">
+                <select id="od-phase" aria-label="Recording segment" hidden></select>
+                <button id="od-fit" type="button">Fit track</button>
+                <button id="od-expand" type="button" aria-expanded="false">Expand</button>
             </div>
         </div>
-        <div class="col-md-6 mb-3">
-            <div class="card border-0 shadow-sm" style="border-radius:14px;">
-                <div class="card-body">
-                    <h5 class="card-title">Approach &amp; Landing Metrics</h5>
-                    @php $land = $telemetry->landing_metrics ?? []; @endphp
-                    <div class="row" style="font-variant-numeric:tabular-nums;">
-                        <div class="col-6"><strong>Touchdown VS:</strong> {{ $land['touchdown_vs_fpm'] ?? $pirep->landing_rate ?? '—' }} fpm</div>
-                        <div class="col-6"><strong>G-Force:</strong> {{ $land['touchdown_g_force'] ?? '—' }} G</div>
-                        <div class="col-6 mt-2"><strong>Runway:</strong> {{ $land['runway'] ?? '—' }}</div>
-                        <div class="col-6 mt-2"><strong>Threshold Dist:</strong> {{ isset($land['distance_from_threshold_m']) ? $land['distance_from_threshold_m'].' m' : '—' }}</div>
-                        <div class="col-6 mt-2"><strong>Centerline Offset:</strong> {{ isset($land['centerline_offset_m']) ? $land['centerline_offset_m'].' m' : '—' }}</div>
-                        <div class="col-6 mt-2"><strong>Touchdown IAS:</strong> {{ $land['touchdown_ias_kt'] ?? '—' }} kt</div>
-                        <div class="col-6 mt-2"><strong>Landings / Touches:</strong> {{ $land['landing_count'] ?? '—' }} / {{ $land['touch_count'] ?? '—' }}</div>
-                        <div class="col-6 mt-2"><strong>Bounces / Go-Arounds:</strong> {{ $land['bounce_count'] ?? '—' }} / {{ $land['go_around_count'] ?? '—' }}</div>
-                        <div class="col-6 mt-2"><strong>1000 / 500 ft:</strong>
-                            {{ isset($land['stabilized_1000ft']) ? ($land['stabilized_1000ft'] ? 'OK' : 'Unstable') : '—' }} /
-                            {{ isset($land['stabilized_500ft']) ? ($land['stabilized_500ft'] ? 'OK' : 'Unstable') : '—' }}
-                        </div>
-                    </div>
-                </div>
+        <div class="od-grid">
+            <div id="od-map" aria-label="Flight track"></div>
+            <div class="od-side">
+                <div class="od-tools"><strong id="od-clock">Recording</strong><small id="od-total"></small></div>
+                <dl id="od-live"></dl>
+                <div class="od-tools"><b>Touchdown</b><span>{{ $land['runway']??'—' }}</span></div>
+                <dl>
+                    <div><dt>Vertical speed</dt><dd>{{ $v($land['touchdown_vs_fpm']??$pirep->landing_rate,' fpm') }}</dd></div>
+                    <div><dt>Impact</dt><dd>{{ $v($land['touchdown_g_force']??null,' G') }}</dd></div>
+                </dl>
             </div>
         </div>
-    </div>
-
-    @if($traces)
-        @include('opensimacars::partials.replay')
-    @else
-        <div class="alert alert-info">No high-detail phase trace file recorded for this flight.</div>
-    @endif
-
-    <div class="card border-0 shadow-sm" style="border-radius:14px;">
-        <div class="card-body">
-            <h5 class="card-title">Rule Events</h5>
-            @php $events = $telemetry->rule_events ?? []; @endphp
-            @if(count($events) === 0)
-                <p class="text-muted mb-0">No rule flags triggered during this flight.</p>
-            @else
-                <table class="table table-sm mb-0">
-                    <thead>
-                        <tr><th>Rule</th><th>Phase</th><th>Severity</th><th>Points</th><th>UTC</th></tr>
-                    </thead>
-                    <tbody>
-                        @foreach($events as $ev)
-                            <tr>
-                                <td>{{ $ev['rule_name'] ?? $ev['rule_id'] ?? '' }}</td>
-                                <td>{{ $ev['phase'] ?? '' }}</td>
-                                <td>{{ strtoupper($ev['severity'] ?? 'info') }}</td>
-                                <td>{{ $ev['points'] ?? 0 }}</td>
-                                <td>{{ $ev['triggered_at'] ?? '' }}</td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            @endif
+        <div class="od-tools od-transport" id="od-playback" hidden>
+            <button type="button" id="od-play">Play</button>
+            <input id="od-scrub" type="range" min="0" value="0" aria-label="Recorded sample">
+            <select id="od-rate" aria-label="Playback speed"><option value="1">1×</option><option value="5" selected>5×</option><option value="20">20×</option><option value="120">120×</option></select>
         </div>
+        <small id="od-source"></small>
+    </section>
+    <section class="od-card" id="od-profiles" hidden>
+        <div class="od-tools"><h2>Recorded profiles</h2><button id="od-reset" type="button">Reset zoom</button></div>
+        <div id="od-tabs" class="od-controls"></div>
+        <div id="od-chart" aria-label="Flight parameters over elapsed time"></div>
+        <div id="od-milestones" class="od-controls"></div>
+        <small>Choose a point to move the replay. Drag the lower handles to zoom. Times are relative to the selected recording.</small>
+    </section>
+    @include('opensimacars::partials.departure')
+    @include('opensimacars::partials.runway')
+    <div class="od-pair">
+        <section class="od-card">
+            <h2>Departure</h2>
+            <dl>
+                @foreach(['Rotation IAS'=>$v($dep['rotation_ias_kt']??null,' kt'),'Planned VR'=>$v($dep['planned_vr_kt']??null,' kt'),'Liftoff IAS'=>$v($dep['liftoff_ias_kt']??null,' kt'),'Liftoff pitch'=>$v($dep['liftoff_pitch_deg']??null,'°'),'Takeoff wind'=>($dep['takeoff_wind_dir_deg']??null)!==null?$dep['takeoff_wind_dir_deg'].'° / '.$v($dep['takeoff_wind_kt']??null,' kt'):$v($dep['takeoff_wind_kt']??null,' kt'),'Pushback QNH'=>$v($dep['pushback_qnh_hpa']??null,' hPa'),'METAR QNH'=>$v($dep['metar_qnh_hpa']??null,' hPa'),'Pushback fuel'=>$v($dep['pushback_fuel_kg']??null,' kg')] as $key=>$value)
+                    <div><dt>{{ $key }}</dt><dd>{{ $value }}</dd></div>
+                @endforeach
+            </dl>
+        </section>
+        <section class="od-card">
+            <h2>Approach &amp; touchdown</h2>
+            <dl>
+                @foreach(['At 1,000 ft'=>$stable('stabilized_1000ft'),'At 500 ft'=>$stable('stabilized_500ft'),'Touchdown IAS'=>$v($land['touchdown_ias_kt']??null,' kt'),'From threshold'=>$v($land['distance_from_threshold_m']??null,' m'),'Centreline offset'=>$v($land['centerline_offset_m']??null,' m'),'Go-arounds'=>$land['go_around_count']??'—','Landings / touches'=>($land['landing_count']??'—').' / '.($land['touch_count']??'—'),'Bounces'=>$land['bounce_count']??'—'] as $key=>$value)
+                    <div><dt>{{ $key }}</dt><dd>{{ $value }}</dd></div>
+                @endforeach
+            </dl>
+        </section>
     </div>
-
-    @php
-        $acarsLogs = \App\Models\Acars::query()
-            ->where('pirep_id', $pirep->id)
-            ->where('type', \App\Models\Enums\AcarsType::LOG)
-            ->orderBy('created_at')
-            ->get();
-    @endphp
-    <div class="card border-0 shadow-sm mt-3" style="border-radius:14px;">
-        <div class="card-body">
-            <h5 class="card-title">ACARS Flight Log ({{ $acarsLogs->count() }})</h5>
-            @if($acarsLogs->isEmpty())
-                <p class="text-muted mb-0">No ACARS log entries recorded for this flight.</p>
-            @else
-                <table class="table table-sm mb-0" style="font-variant-numeric:tabular-nums;">
-                    <thead>
-                        <tr><th style="width:160px;">UTC</th><th>Event</th></tr>
-                    </thead>
-                    <tbody>
-                        @foreach($acarsLogs as $entry)
-                            <tr>
-                                <td class="text-muted">{{ optional($entry->created_at)->format('H:i:s') }}Z</td>
-                                <td>{{ $entry->log }}</td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            @endif
-        </div>
-    </div>
+    <section class="od-card od-logs">
+        <details @if(count($events)) open @endif><summary>Rule events · {{ count($events) }}</summary>
+            @forelse($events as $ev)
+                <div class="od-tools"><b>{{ $ev['rule_name']??$ev['rule_id']??'Event' }}</b><span>{{ $ev['phase']??'' }} · {{ $ev['severity']??'' }} · {{ $ev['points']??0 }} pts</span><time>{{ $ev['triggered_at']??'' }}</time></div>
+            @empty<p>No rule events recorded.</p>@endforelse
+        </details>
+        <details><summary>ACARS log · {{ count($logs) }}</summary>
+            @forelse($logs as $log)<p>{{ $log->created_at?->format('H:i:s') }} UTC · {{ $log->log }}</p>@empty<p>No log entries recorded.</p>@endforelse
+        </details>
+        <small>Source · {{ $pirep->source_name ?: 'phpVMS' }} · Dashes indicate missing values.</small>
+    </section>
 </div>
-
+@endsection
+@section('scripts')
+@include('opensimacars::partials.replay')
 @endsection

@@ -16,11 +16,13 @@ class OpenSimChallengesServiceProvider extends ServiceProvider
         $this->loadViewsFrom(__DIR__.'/../Resources/views','opensimchallenges');
         Route::middleware(['web','auth'])->prefix('challenges')->name('opensimchallenges.')->group(function () {
             Route::get('/',[BoardController::class,'index'])->name('index');
+            Route::get('/art/{name}',[BoardController::class,'art'])->where('name','[a-f0-9]{64}\\.(jpg|png|webp)')->name('art');
             Route::post('/submit',[BoardController::class,'submit'])->middleware('throttle:20,1')->name('submit');
         });
         Route::middleware(['web','auth','role:admin'])->prefix('admin/opensim-challenges')->name('opensimchallenges.admin.')->group(function () {
             Route::get('/',[BoardController::class,'admin'])->name('index');
-            foreach (['save', 'archive'] as $action) {
+            Route::get('/legs/{id?}',[BoardController::class,'export'])->whereNumber('id')->name('export');
+            foreach (['save', 'archive', 'preview', 'artwork'] as $action) {
                 Route::post('/'.$action,[BoardController::class,$action])->name($action);
             }
         });

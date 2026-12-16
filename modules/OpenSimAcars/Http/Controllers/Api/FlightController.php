@@ -112,7 +112,7 @@ class FlightController extends Controller
 
         return Pirep::query()
             ->where('id', $pirepId)
-            ->where('user_id', $user->id)->where('source_name','OpenSim ACARS')
+            ->where('user_id', $user->id)->whereIn('source_name', array_filter(['OpenSim ACARS', config('opensimacars.previous_source')]))
             ->first();
     }
 

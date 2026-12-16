@@ -1,6 +1,8 @@
 <?php
 
 return [
+    // Optional previous client name for a migration on the same airline.
+    'previous_source' => null,
     'api_prefix' => 'api/v1/acars',
 
     'features' => [

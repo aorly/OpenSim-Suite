@@ -8,7 +8,7 @@ final class AcarsBranding
 {
     private function path(): string
     {
-        return storage_path('app/opensim-acars/branding.json');
+        return storage_path('app/'.config('opensimacars.storage_folder', 'opensim-acars').'/branding.json');
     }
 
     public function read(): array

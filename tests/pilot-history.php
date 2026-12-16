@@ -8,7 +8,6 @@ Schema::table('users',function($t){$t->integer('state')->default(1);});
 Schema::table('pireps',function($t){$t->float('distance')->nullable();$t->float('fuel_used')->nullable();$t->integer('aircraft_id')->nullable();$t->string('route_code')->nullable();$t->timestamps();});
 Schema::create('aircraft',function($t){$t->increments('id');$t->string('icao');$t->string('registration');$t->softDeletes();});
 Schema::create('airports',function($t){$t->string('id')->primary();$t->string('name');$t->string('country');$t->float('lat');$t->float('lon');$t->softDeletes();});
-Schema::create('flights',function($t){$t->string('id')->primary();$t->string('arr_airport_id');$t->boolean('active')->default(true);$t->boolean('visible')->default(true);$t->date('start_date')->nullable();$t->date('end_date')->nullable();$t->integer('days')->default(0);$t->softDeletes();});
 foreach(['EGLL'=>'GB','LFPG'=>'FR','LPPT'=>'PT','EDDF'=>'DE'] as $icao=>$country){
     DB::table('airports')->insert(['id'=>$icao,'country'=>$country,'name'=>$icao,'lat'=>50,'lon'=>0]);
 }

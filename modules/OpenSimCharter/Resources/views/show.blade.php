@@ -3,6 +3,8 @@
 @section('content')
 <div class="container">
 <a href="{{ route('opensimcharter.index') }}">All charters</a>
+@include('opensimcharter::tag-style')
+<div class="my-3">@include('opensimcharter::tags',['item'=>$mission])</div>
 <h1>{{ $mission->title }}</h1>
 <h3>{{ $mission->dpt_airport_id }} → {{ $mission->arr_airport_id }} · {{ $mission->aircraft?->registration }} {{ $mission->aircraft?->icao }}</h3>
 <p>{{ $mission->clean_description }}</p>

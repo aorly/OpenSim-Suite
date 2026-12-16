@@ -8,6 +8,39 @@ use Modules\OpenSimCharter\Services\CharterGeneratorService;
 
 class CharterRequest extends Model
 {
+    public const TYPES = [
+        'vip'=>'VIP', 'sports'=>'Sports', 'medical'=>'Medical',
+        'cargo'=>'Cargo', 'leisure'=>'Leisure', 'acmi'=>'ACMI',
+    ];
+
+    public function getMissionTypeAttribute(): string
+    {
+        foreach (CharterGeneratorService::getCategories() as $key=>$scenario) {
+            if (in_array($this->title, $scenario['titles'], true)) return $key;
+        }
+        return $this->cargo_kg > 0 && !$this->pax_count ? 'cargo' : 'custom';
+    }
+
+    public function getMissionLabelAttribute(): string
+    {
+        $type=$this->mission_type;
+        if ($type==='vip') {
+            return match ($this->title) {
+                'VIP Diplomatic Envoy: European Summit High-Level Transit'=>'VIP · Diplomatic',
+                'Tech Enterprise Executive Board Private Delegation',
+                'Global Wealth Forum: Executive Syndicate Flight'=>'VIP · Executive',
+                'Lead Artist & Headline Band Private European Tour Airbridge',
+                'Film Studio Principal Cast & Director On-Location Shuttle'=>'VIP · Entertainment',
+                'Luxury Watchmakers Annual European Symposium Envoys'=>'VIP · Events',
+                'Superyacht Owner & Family Bespoke Mediterranean Shuttle',
+                'Billionaires Club Private Island Retreat Charter'=>'VIP · Leisure',
+                'Formula 1 Team Principal & Drivers Monaco Express'=>'VIP · Motorsport',
+                default=>'VIP',
+            };
+        }
+        return self::TYPES[$type] ?? ($this->pax_count > 0 ? 'Passenger' : 'Charter');
+    }
+
     public function getDataQualityIssuesAttribute(): array
     {
         return \Modules\OpenSimCharter\Services\CharterValidationService::issues(

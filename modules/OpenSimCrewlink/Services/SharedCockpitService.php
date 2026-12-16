@@ -17,7 +17,7 @@ class SharedCockpitService
      */
     public static function getListings($filters = [])
     {
-        $query = SharedCockpitListing::with(['user', 'paired_user', 'dpt_airport', 'arr_airport', 'requests.user']);
+        $query = SharedCockpitListing::upcoming()->with(['user', 'paired_user', 'dpt_airport', 'arr_airport', 'requests.user']);
 
         if (!empty($filters['simulator']) && $filters['simulator'] !== 'all') {
             $query->where('simulator', 'LIKE', '%' . $filters['simulator'] . '%');
@@ -54,7 +54,7 @@ class SharedCockpitService
      */
     public static function getUserListings($userId)
     {
-        $hosted = SharedCockpitListing::with(['user', 'paired_user', 'dpt_airport', 'arr_airport', 'requests.user'])
+        $hosted = SharedCockpitListing::with(['bid.flight','user', 'paired_user', 'dpt_airport', 'arr_airport', 'requests.user'])
             ->where('user_id', $userId)
             ->orderBy('created_at', 'DESC')
             ->get();
@@ -79,10 +79,28 @@ class SharedCockpitService
     /**
      * Create a new crew pairing listing
      */
+    public static function listBid(array $data, User $user)
+    {
+        return DB::transaction(function () use ($data,$user) {
+            $bid=$user->bids()->with(['flight.airline','aircraft'])->whereKey($data['bid_id'])->lockForUpdate()->first();
+            if (!$bid?->flight) throw \Illuminate\Validation\ValidationException::withMessages(['bid_id'=>'Choose one of your current reservations.']);
+            if (SharedCockpitListing::where('bid_id',$bid->id)->whereIn('status',['open','paired'])->where('departure_time','>',now('UTC'))->exists())
+                throw \Illuminate\Validation\ValidationException::withMessages(['bid_id'=>'You already listed this reservation.']);
+            $flight=$bid->flight;
+            $data['flight_number']=$flight->ident;
+            $data['dpt_airport_id']=$flight->dpt_airport_id;
+            $data['arr_airport_id']=$flight->arr_airport_id;
+            $data['aircraft_type']=$bid->aircraft?->icao ?: ($data['aircraft_type']??'');
+            if (!$data['aircraft_type']) throw \Illuminate\Validation\ValidationException::withMessages(['aircraft_type'=>'Specify the aircraft type for this session.']);
+            return self::createListing($data,$user);
+        });
+    }
+
     public static function createListing($data, User $user)
     {
         return SharedCockpitListing::create([
             'user_id'         => $user->id,
+            'bid_id'          => $data['bid_id']??null,
             'flight_number'   => strtoupper(trim($data['flight_number'] ?? 'CREW' . rand(100, 999))),
             'dpt_airport_id'  => strtoupper(trim($data['dpt_airport_id'])),
             'arr_airport_id'  => strtoupper(trim($data['arr_airport_id'])),
@@ -109,7 +127,7 @@ class SharedCockpitService
                 throw new \Exception('You cannot apply to your own flight pairing.');
             }
 
-            if ($listing->status !== 'open') {
+            if (!SharedCockpitListing::upcoming()->whereKey($listing->id)->exists() || $listing->status !== 'open') {
                 throw new \Exception('This cockpit is no longer accepting requests.');
             }
 
@@ -149,7 +167,7 @@ class SharedCockpitService
                 ->where('id', $requestId)
                 ->firstOrFail();
 
-            if ($listing->status !== 'open' || $request->status !== 'pending') {
+            if (!SharedCockpitListing::upcoming()->whereKey($listing->id)->exists() || $listing->status !== 'open' || $request->status !== 'pending') {
                 throw new \Exception('This crew request is no longer pending on an open pairing.');
             }
 
@@ -196,7 +214,7 @@ class SharedCockpitService
      */
     public static function getStats()
     {
-        $openCount = SharedCockpitListing::where('status', 'open')->count();
+        $openCount = SharedCockpitListing::upcoming()->where('status', 'open')->count();
         $pairedCount = SharedCockpitListing::where('status', 'paired')->count();
         $totalFlights = SharedCockpitListing::count();
         $pilotsActive = DB::table('shared_cockpit_listings')->distinct()->count('user_id');

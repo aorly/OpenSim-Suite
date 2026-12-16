@@ -3,8 +3,6 @@
 namespace Modules\OpenSimCrewlink\Http\Controllers;
 
 use App\Contracts\Controller;
-use App\Models\Airport;
-use App\Models\Flight;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Modules\OpenSimCrewlink\Services\SharedCockpitService;
@@ -79,14 +77,9 @@ class SharedCockpitController extends Controller
                 ])->values(),
             ])->header('Cache-Control', 'private, no-store');
         }
-        $selectedFlight = null;
-        if ($request->filled('flight_id') && is_string($request->query('flight_id'))) {
-            $selectedFlight = Flight::with(['airline', 'subfleets'])->find($request->query('flight_id'));
-        }
-
-        // Preload recent/popular airports for fast dropdown selection
-        $airports = Airport::orderBy('id')->limit(200)->get();
-
+        $bids=$user->bids()->with(['flight.airline','aircraft'])->whereHas('flight')->latest('id')->get();
+        $selected=$bids->firstWhere('id',(int)old('bid_id',$request->integer('bid')))
+            ?? $bids->firstWhere('flight_id',$request->query('flight_id')) ?? $bids->first();
         $viewName = 'sharedcockpit::index';
 
         return view($viewName, [
@@ -94,9 +87,9 @@ class SharedCockpitController extends Controller
             'stats'        => $stats,
             'userListings' => $userListings,
             'filters'      => $filters,
-            'airports'     => $airports,
+            'bids'         => $bids,
             'user'         => $user,
-            'selectedFlight' => $selectedFlight,
+            'selected'     => $selected,
         ]);
     }
 
@@ -107,26 +100,17 @@ class SharedCockpitController extends Controller
             return redirect()->route('login');
         }
 
-        $request->validate([
-            'dpt_airport_id'  => 'required|string|max:10|exists:airports,id',
-            'arr_airport_id'  => 'required|string|max:10|exists:airports,id',
-            'aircraft_type'   => 'required|string|max:100',
-            'simulator'       => 'required|string|max:60',
-            'connection_tool' => 'required|string|max:60',
-            'departure_time'  => 'required|date',
-            'required_role'   => 'required|string|max:60',
-        ]);
-
-        try {
-            SharedCockpitService::createListing($request->all(), $user);
-            if ($request->boolean('preview_data')) return $this->previewResult('Cockpit pairing posted.');
-            flash()->success('Shared Cockpit pairing posted successfully! Other pilots can now apply to join your flight deck.');
-        } catch (\Exception $e) {
-            if ($request->boolean('preview_data')) return $this->previewFailure($e);
-            flash()->error('Error creating flight pairing: ' . $e->getMessage());
-        }
-
-        return redirect()->route('sharedcockpit.index');
+        $rules=['bid_id'=>'required|integer|min:1','aircraft_type'=>'nullable|string|max:100',
+            'departure_time'=>['required','date_format:Y-m-d\TH:i',function($key,$value,$fail){
+                if (\Carbon\Carbon::parse($value,'UTC')->isPast()) $fail('Choose a future departure in UTC.');
+            }],
+            'discord_tag'=>'required|string|max:100','notes'=>'nullable|string|max:2000'];
+        foreach (['simulator'=>'simulators','connection_tool'=>'connection_tools','required_role'=>'roles'] as $name=>$key)
+            $rules[$name]=['required','string',\Illuminate\Validation\Rule::in(array_keys(config('sharedcockpit.'.$key,[])))];
+        $data=$request->validate($rules);
+        SharedCockpitService::listBid($data,$user);
+        if ($request->boolean('preview_data')) return $this->previewResult('Cockpit pairing posted.');
+        return redirect()->route('sharedcockpit.index')->with('status','Your flight is listed for shared cockpit.');
     }
 
     public function requestJoin(Request $request, $id)

@@ -22,6 +22,9 @@ class JobHealthService
         if (!isset(self::JOBS[$job])) throw new \InvalidArgumentException('Unknown monitored job');
         app(\Modules\OpenSimCore\Services\CronMonitor::class)->record($job, $event, $message ?? '');
         try {
+            if (app()->bound('opensim.operations.health')) {
+                app('opensim.operations.health')($job, $event, $message);
+            }
             Cache::lock('opensim-job-health-lock-'.$job, 10)->block(3, function () use ($job, $event, $message) {
                 $key = 'opensim-job-health-'.$job;
                 $state = Cache::get($key, []);

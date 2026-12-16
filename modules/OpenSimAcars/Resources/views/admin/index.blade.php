@@ -2,6 +2,9 @@
 @section('title', 'ACARS management')
 @section('os_intro')Configure the desktop app, flight rules and airline integrations.@endsection
 @section('os_body')
+@if(\Illuminate\Support\Facades\Route::has('opensim.admin.updates'))
+    <p><a href="{{ route('opensim.admin.updates') }}">Suite updates and rollback</a></p>
+@endif
 @if(session('status'))
             <div class="alert alert-success">{{ session('status') }}</div>
         @endif
@@ -10,7 +13,7 @@
         @endif
         @if(!$hasRulesTable)
             <div class="alert alert-warning" style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
-                <span>The <code>jgo_acars_*</code> database tables are not installed yet.</span>
+                <span>ACARS database setup or the latest rule-scope update is pending.</span>
                 <form method="POST" action="{{ route('opensimacars.admin.install') }}" style="margin:0;">
                     @csrf
                     <button type="submit" class="btn btn-sm btn-primary">Install Tables &amp; Seed Defaults</button>

@@ -159,6 +159,11 @@ class AcarsTelemetryService
             $dir = trim((string) config('opensimacars.traces.directory', 'acars-traces'), '/');
             $now = Carbon::now('UTC');
             $tracePath = sprintf('%s/%s/%s/%s.json.gz', $dir, $now->format('Y'), $now->format('m'), $pirep->id);
+            $reference = app(AcarsAirportGeometryService::class)
+                ->landingReference((string)$pirep->arr_airport_id, $landing['runway'] ?? null);
+            if (isset($reference['end_lat'])) $payload['phase_traces']['runway_reference'] = $reference;
+            $departureEnds = app(AcarsAirportGeometryService::class)->departureReferences((string)$pirep->dpt_airport_id);
+            if ($departureEnds) $payload['phase_traces']['departure_runways'] = $departureEnds;
             $encoded = gzencode(json_encode($payload['phase_traces']), 6);
             if ($encoded===false || !Storage::disk($disk)->put($tracePath, $encoded)) {
                 throw ValidationException::withMessages(['phase_traces'=>['The detailed recording could not be saved. Retry with your retained local recording.']]);

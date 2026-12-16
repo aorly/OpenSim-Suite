@@ -18,8 +18,9 @@ class JumpseatService
     public function quote(User $pilot,string $destination):string
     {
         $policy=$this->schema->policy();if(!$policy['enabled'])$this->fail('JumpSeat travel is currently disabled.');
-        $this->eligibility->assert($pilot,$destination);
-        $price=$this->pricing->quote(Airport::findOrFail($this->eligibility->origin($pilot)),Airport::findOrFail($destination),$policy);
+        $destination=strtoupper(trim($destination));
+        $target=$this->eligibility->assert($pilot,$destination);
+        $price=$this->pricing->quote(Airport::findOrFail($this->eligibility->origin($pilot)),$target,$policy);
         $id=(string)Str::uuid();DB::table('jetsgo_jumpseat_quotes')->insert(['id'=>$id,'user_id'=>$pilot->id,'airline_id'=>$pilot->airline_id,'origin'=>$this->eligibility->origin($pilot),'destination'=>$destination,'amount_minor'=>$price['amount_minor'],'currency'=>$price['currency'],'pricing'=>json_encode($price,JSON_THROW_ON_ERROR),'fingerprint'=>$this->fingerprint($policy),'points_cost'=>$this->pointsCost(),'expires_at'=>now('UTC')->addMinutes(5),'created_at'=>now('UTC'),'updated_at'=>now('UTC')]);return $id;
     }
     public function confirm(User $actor,string $id):JumpseatTravel
@@ -32,10 +33,16 @@ class JumpseatService
             $policy=$this->schema->policy();
             if(!$policy['enabled']||!hash_equals($quote->fingerprint,$this->fingerprint($policy)))$this->fail('The fare or points policy changed. Request a fresh quote.');
             if($this->eligibility->origin($pilot)!==$quote->origin||(int)$pilot->airline_id!==(int)$quote->airline_id)$this->fail('Your station or airline changed. Request a fresh quote.');
-            $this->eligibility->assert($pilot,$quote->destination,true);
-            $price=$this->pricing->quote(Airport::findOrFail($quote->origin),Airport::findOrFail($quote->destination),$policy);
+            $target=$this->eligibility->assert($pilot,$quote->destination,true);
+            $price=$this->pricing->quote(Airport::findOrFail($quote->origin),$target,$policy);
             if((int)$quote->amount_minor!==$price['amount_minor']||json_encode($price,JSON_THROW_ON_ERROR)!==$quote->pricing)$this->fail('Airport or fare data changed. Request a fresh quote.');
             if($quote->currency!==setting('units.currency','USD'))$this->fail('The finance currency changed. Request a fresh quote.');
+            if (!$target->exists) {
+                $saved=app(CapabilityRegistry::class)->resolve('flight.airports')->persist($target->id,'destination');
+                if (abs($saved->lat-$target->lat)>0.0001 || abs($saved->lon-$target->lon)>0.0001) {
+                    $this->fail('Destination coordinates changed. Request a fresh quote.');
+                }
+            }
             $travel=JumpseatTravel::create(['quote_id'=>$quote->id,'user_id'=>$pilot->id,'airline_id'=>$pilot->airline_id,'origin'=>$quote->origin,'destination'=>$quote->destination,'amount_minor'=>$quote->amount_minor,'currency'=>$quote->currency,'pricing'=>$price,'points_cost'=>$quote->points_cost,'points_event_id'=>(string)Str::uuid(),'completed_at'=>now('UTC')]);
             $this->ledger->charge($pilot,$pilot->airline,$travel,'JumpSeat Travel','jumpseat');
             if(Carbon::parse($quote->expires_at,'UTC')->isPast())$this->fail('This fare expired. Request a fresh quote.');

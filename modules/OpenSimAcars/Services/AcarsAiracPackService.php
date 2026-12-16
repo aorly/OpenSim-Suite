@@ -24,7 +24,7 @@ class AcarsAiracPackService
         return [
             'cycle' => $cycle,
             'source' => 'phpvms_airports',
-            'pack_url' => route('opensimacars.api.airac.pack'),
+            'pack_url' => config('opensimacars.airac.pack_url') ?: route('opensimacars.api.airac.pack'),
             'pack_sha256' => $sha,
             'pack_size_bytes' => $size,
         ];
@@ -67,7 +67,10 @@ class AcarsAiracPackService
 
     private function resolveActiveCycle(): string
     {
-        return 'local-'.now('UTC')->format('Ymd');
+        $cycle = config('opensimacars.airac.cycle');
+        if (is_callable($cycle) && !is_string($cycle)) $cycle = $cycle();
+        return is_string($cycle) && preg_match('/^[0-9]{4}$/D', $cycle)
+            ? $cycle : 'local-'.now('UTC')->format('Ymd');
     }
 
     private function loadAirports(): array

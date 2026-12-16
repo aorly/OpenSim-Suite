@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Modules\OpenSimAcars\Http\Controllers\Admin\AcarsAdminController;
 use Modules\OpenSimAcars\Http\Controllers\Api\BootstrapController;
+use Modules\OpenSimAcars\Http\Controllers\Api\BookingController;
 use Modules\OpenSimAcars\Http\Controllers\Api\DispatchController;
 use Modules\OpenSimAcars\Http\Controllers\Api\FlightController;
 use Modules\OpenSimAcars\Http\Controllers\Api\SceneryController;
@@ -22,6 +23,17 @@ class OpenSimAcarsServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../Config/config.php', 'opensimacars');
+    }
+
+    /** Mount inside an authenticated ACARS API group during a phased upgrade. */
+    public static function bookingRoutes(): void
+    {
+        Route::get('/booking/options', [BookingController::class, 'options'])->name('booking.options');
+        Route::get('/booking/airports', [BookingController::class, 'airports'])->name('booking.airports');
+        Route::post('/booking/reserve', [BookingController::class, 'reserve'])->name('booking.reserve');
+        Route::post('/booking/join', [BookingController::class, 'join'])->name('booking.join');
+        Route::post('/booking/quote', [BookingController::class, 'quote'])->name('booking.quote');
+        Route::post('/booking/confirm', [BookingController::class, 'confirm'])->name('booking.confirm');
     }
 
     public function boot(): void
@@ -42,6 +54,7 @@ class OpenSimAcarsServiceProvider extends ServiceProvider
                 Route::get('/airac/manifest', [BootstrapController::class, 'airacManifest'])->name('airac.manifest');
                 Route::get('/airac/pack', [BootstrapController::class, 'airacPack'])->name('airac.pack');
                 Route::get('/dispatch/active', [DispatchController::class, 'active'])->name('dispatch.active');
+                self::bookingRoutes();
                 Route::get('/stand', [SceneryController::class, 'nearestStand'])->name('stand.nearest');
                 Route::get('/pilot/scenery', [SceneryController::class, 'list'])->name('pilot.scenery.list');
                 Route::post('/pilot/scenery', [SceneryController::class, 'sync'])->name('pilot.scenery');
@@ -82,6 +95,7 @@ class OpenSimAcarsServiceProvider extends ServiceProvider
                 Route::post('/discord', [AcarsAdminController::class, 'saveDiscord'])->name('discord.save');
             });
 
+        app(ModuleService::class)->addFrontendLink('My scenery', '/acars/profile/scenery', 'bi bi-map', true);
         app(ModuleService::class)->addAdminLink('OpenSim ACARS', '/admin/opensim-acars', 'pe-7s-radio');
     }
 }

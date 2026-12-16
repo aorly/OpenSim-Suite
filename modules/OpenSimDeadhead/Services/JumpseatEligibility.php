@@ -15,11 +15,14 @@ class JumpseatEligibility
         if($active->get(['id'])->isNotEmpty())return 'Finish or cancel your in-progress or paused flight before travelling as a passenger.';
         return null;
     }
-    public function assert(User $pilot,string $destination,bool $lock=false):void
+    public function assert(User $pilot,string $destination,bool $lock=false):Airport
     {
         if($reason=$this->reason($pilot,$lock))$this->fail($reason);
-        if(!Airport::find($destination))$this->fail('Choose an airport from the current airport directory.');
+        $airport=Airport::find($destination) ?? app(\Modules\OpenSimCore\Services\CapabilityRegistry::class)
+            ->resolve('flight.airports')?->lookup($destination);
+        if(!$airport)$this->fail('Choose an airport from the current airport directory.');
         if($this->origin($pilot)===$destination)$this->fail('You are already at this airport.');
+        return $airport;
     }
     private function fail(string $message):never{throw ValidationException::withMessages(['destination'=>$message]);}
 }

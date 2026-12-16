@@ -57,7 +57,7 @@ class AcarsAdminController extends Controller
             'recordings' => $diagnostics->recordings(),
             'recording' => $recording,
             'recordingError' => $recordingError,
-            'updates' => ['installed' => 'Suite development'],
+            'updates' => ['installed' => (json_decode(file_get_contents(__DIR__.'/../../../module.json'),true)['version'] ?? 'Suite development')],
             'branding' => app(AcarsBranding::class)->read(),
             'rules' => $rules,
             'catalog' => new AcarsRuleCatalog,

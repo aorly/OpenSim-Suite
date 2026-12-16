@@ -25,7 +25,7 @@ class AcarsBriefingService
                 $fresh = SimBrief::lockForUpdate()->find($plan->id);
                 if (!$fresh || $fresh->pirep_id || !$fresh->getRawOriginal('created_at')) return 0;
                 $reports = Pirep::where('user_id', $fresh->user_id)->where('flight_id', $fresh->flight_id)
-                    ->where('aircraft_id', $fresh->aircraft_id)->where('source_name', 'OpenSim ACARS')
+                    ->where('aircraft_id', $fresh->aircraft_id)->whereIn('source_name', array_filter(['OpenSim ACARS', config('opensimacars.previous_source')]))
                     ->whereIn('state', [PirepState::PENDING, PirepState::ACCEPTED, PirepState::REJECTED])
                     ->whereNotNull('block_on_time')->whereBetween('created_at', [$fresh->created_at, $fresh->created_at->copy()->addHours(48)])
                     ->whereExists(fn ($q) => $q->selectRaw('1')->from('jgo_acars_flight_telemetry')->whereColumn('pirep_id', 'pireps.id'))

@@ -28,16 +28,35 @@ class PaxExperienceService
 
     public static function generateReview(Pirep $pirep): PaxFlightReview
     {
+        // Counts belong to this report. Never infer them from aircraft capacity.
+        $fares = $pirep->fares()->whereNotNull('type')->whereNotNull('count')
+            ->where('count', '>=', 0)->get(['type','count'])->groupBy('type');
+        $passengers = $fares->get(\App\Models\Enums\FareType::PASSENGER)?->sum('count');
+        $cargo = $fares->get(\App\Models\Enums\FareType::CARGO)?->sum('count');
+        $load = ['pax_count'=>$passengers, 'cargo_weight'=>$cargo];
+        if (in_array(null, $load, true)) {
+            // Older installations require an integer even when no fare was filed.
+            // Keep the missing-data statement in the review and exclude unknowns from totals.
+            $schema = (new PaxFlightReview())->getConnection()->getSchemaBuilder();
+            foreach ($schema->getColumns((new PaxFlightReview())->getTable()) as $column) {
+                if (array_key_exists($column['name'], $load) && !$column['nullable']) {
+                    $load[$column['name']] ??= 0;
+                }
+            }
+        }
         $rate = $pirep->landing_rate;
         $landing = $rate === null ? 'Touchdown not recorded' : (abs((float)$rate) <= 300 ? 'Smooth touchdown estimate' : 'Firm touchdown estimate');
         $comment = $rate === null
             ? 'There is not enough touchdown data to describe landing comfort.'
             : 'The recorded landing rate was '.round((float)$rate).' ft/min. This suggests '.(abs((float)$rate) <= 300 ? 'a relatively gentle' : 'a more noticeable').' touchdown; it does not measure passenger opinion.';
+        if ($passengers === null) $comment .= ' Passenger count not recorded.';
+        if ($cargo === null) $comment .= ' Cargo weight not recorded.';
+
         return PaxFlightReview::create([
             'pirep_id'=>(string)$pirep->id, 'user_id'=>$pirep->user_id,
             'flight_number'=>(string)$pirep->flight_number,
             'dpt_airport_id'=>$pirep->dpt_airport_id, 'arr_airport_id'=>$pirep->arr_airport_id,
-            'pax_count'=>null, 'cargo_weight'=>null,
+            'pax_count'=>$load['pax_count'], 'cargo_weight'=>$load['cargo_weight'],
             'satisfaction_score'=>self::calculateCabinScore($pirep),
             'comfort_rating'=>'Estimated from flight data', 'landing_rating'=>$landing,
             'purser_name'=>'Simulated cabin review', 'purser_report'=>$comment,

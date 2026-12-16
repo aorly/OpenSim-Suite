@@ -10,12 +10,22 @@ class OpenSimOperationsServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
-        app(\Modules\OpenSimCore\Services\FeatureActivation::class)->assertNoLegacyModule('JetsGoTheme');
+        if (!$this->app->bound('opensim.operations.delegated')) {
+            app(\Modules\OpenSimCore\Services\FeatureActivation::class)->assertNoLegacyModule('JetsGoTheme');
+        }
+        if ($this->app->runningInConsole()) {
+            $this->commands([\Modules\OpenSimOperations\Console\MaintenanceSweep::class]);
+        }
+        Route::middleware(['web','auth','role:admin'])->prefix('admin/opensim-operations')
+            ->name('opensimoperations.admin.')->namespace('Modules\OpenSimOperations\Http\Controllers\Admin')
+            ->group(__DIR__.'/../Http/Routes/management.php');
         app(\Modules\OpenSimCore\Services\CapabilityRegistry::class)->register('pilot.points', 'OpenSimOperations', app(PilotPointsService::class));
         app(\Modules\OpenSimCore\Services\CapabilityRegistry::class)->register('points.recovery', 'OpenSimOperations', app(\Modules\OpenSimOperations\Services\PointsRecoveryService::class));
         $registry = app(\Modules\OpenSimCore\Services\CapabilityRegistry::class);
         $registry->register('points.history', 'OpenSimOperations', $registry->resolve('pilot.points'));
         $registry->register('points.travel', 'OpenSimOperations', app(\Modules\OpenSimOperations\Services\TravelPoints::class));
+        Route::middleware(['web','auth'])->prefix('operations')
+            ->namespace('Modules\OpenSimOperations\Http\Controllers')->group(__DIR__.'/../Http/Routes/pilot.php');
         $this->loadMigrationsFrom(__DIR__.'/../Database/migrations');
         $this->loadViewsFrom(__DIR__.'/../Resources/views','opensimoperations');
         Route::middleware(['web','auth'])->prefix('operations')->name('opensimoperations.')->group(function () {

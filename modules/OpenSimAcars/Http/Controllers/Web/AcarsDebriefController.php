@@ -41,10 +41,38 @@ class AcarsDebriefController extends Controller
             }
         }
 
+        // Older clients store their continuous positions in phpVMS, separately from HD traces.
+        $path = [];
+        if (empty($traces['whole_flight']['samples']) || !in_array('lat', $traces['columns'] ?? [], true)) {
+            $records = $pirep->acars()->whereNotNull('lat')->whereNotNull('lon');
+            $stride = max(1, (int) ceil((clone $records)->count() / 6000));
+            $last = null;
+            foreach ($records->select(['created_at','lat','lon','altitude_msl','altitude_agl','gs','ias','vs'])->toBase()->cursor() as $i => $row) {
+                $last = $row;
+                if ($i % $stride === 0) $path[] = $row;
+            }
+            if ($last && end($path) !== $last) $path[] = $last;
+            if ($path) {
+                $start = strtotime($path[0]->created_at.' UTC');
+                $traces['phpvms_track'] = [
+                    'started_at'=>gmdate('c',$start),
+                    'columns'=>['t_ms','lat','lon','altitude_msl_ft','alt_agl_ft','gs_kt','ias_kt','vs_fpm'],
+                    'samples'=>array_map(fn($p)=>[
+                        (strtotime($p->created_at.' UTC')-$start)*1000,$p->lat,$p->lon,
+                        $p->altitude_msl,$p->altitude_agl,$p->gs,$p->ias,$p->vs,
+                    ],$path),
+                ];
+            }
+        }
+
         return view('opensimacars::debrief', [
             'pirep' => $pirep,
             'telemetry' => $telemetry,
             'traces' => $traces,
+            'departureEnds' => $traces['departure_runways'] ?? app(\Modules\OpenSimAcars\Services\AcarsAirportGeometryService::class)
+                ->departureReferences((string)$pirep->dpt_airport_id),
+            'runway' => $traces['runway_reference'] ?? app(\Modules\OpenSimAcars\Services\AcarsAirportGeometryService::class)
+                ->landingReference((string)$pirep->arr_airport_id, $telemetry->landing_metrics['runway'] ?? null),
         ]);
     }
 }

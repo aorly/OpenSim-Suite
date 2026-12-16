@@ -30,6 +30,10 @@ class OpenSimCharterServiceProvider extends ServiceProvider
         $this->registerConfig();
         $this->registerViews();
         $this->registerLinks();
+        \Illuminate\Support\Facades\View::composer('admin.airports.create',
+            \Modules\OpenSimCharter\Services\AirportRunwayPanel::class.'@prefill');
+        \Illuminate\Support\Facades\View::composer(['admin.airports.index','admin.airports.edit'],
+            \Modules\OpenSimCharter\Services\AirportRunwayPanel::class);
     }
 
     public function register()

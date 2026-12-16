@@ -1,7 +1,6 @@
-@if($bids->isEmpty())
-<p>Book a flight to calculate its load.</p>
-@else
-<p>Simulation estimates use type reference weights. Check the aircraft configuration in your flight plan.</p>
+@if($bids->isNotEmpty())
+<details class="oc-card" @if(session('load_result') || $errors->any()) open @endif><summary>Manual weight calculator</summary>
+<p>Saved calculations are for comparison only. Simulation estimates use type reference weights. Check the aircraft configuration in your flight plan.</p>
 <form method="post" action="{{ route('loadsheet.store') }}">
 @csrf
 <label>Booking
@@ -15,7 +14,7 @@
 <div class="row">
 @foreach(['pax_count'=>'Passengers','pax_weight_kg'=>'kg per passenger','bag_count'=>'Bags','bag_weight_kg'=>'kg per bag','cargo_kg'=>'Cargo (kg)','fuel_kg'=>'Fuel (kg)'] as $name=>$label)
 <label class="col-md-4">{{ $label }}
-<input class="form-control" type="number" min="0" required name="{{ $name }}" value="{{ old($name,['pax_weight_kg'=>84,'bag_weight_kg'=>13][$name] ?? 0) }}"></label>
+<input class="form-control" type="number" min="{{ $name==='pax_weight_kg'?1:0 }}" required name="{{ $name }}" value="{{ old($name,['pax_count'=>$assigned?$sample['tpaxfig']:0,'bag_count'=>$assigned?$sample['tpaxfig']:0,'cargo_kg'=>$assigned?$sample['kg']:0,'pax_weight_kg'=>$sample['paxKg'],'bag_weight_kg'=>$sample['bagKg']][$name] ?? 0) }}"></label>
 @endforeach
 </div>
 <button name="action" value="calculate" class="btn btn-primary">Calculate</button>
@@ -30,8 +29,10 @@
 </p>
 @foreach($result['warnings'] as $warning)<p role="alert">{{ $warning }}</p>@endforeach
 @endif
+</details>
 @endif
-<h3>Recent manifests</h3>
+@if($history->isNotEmpty())
+<details class="oc-card"><summary>Recent manifests · {{ $history->count() }}</summary>
 @forelse($history as $item)
 <p>{{ $item->created_at }} · Flight {{ $item->flight_id }} · {{ $item->pax_count }} passengers · {{ $item->payload_kg }} kg payload · {{ $item->fuel_kg }} kg fuel</p>
 @if($item->notes)
@@ -42,3 +43,5 @@
 @empty
 <p>No saved manifests.</p>
 @endforelse
+</details>
+@endif

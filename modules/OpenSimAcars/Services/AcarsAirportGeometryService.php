@@ -90,6 +90,47 @@ class AcarsAirportGeometryService
         return $ends;
     }
 
+    public function departureReferences(string $icao): array
+    {
+        try {
+            return $this->getRunways($icao);
+        } catch (\Throwable $e) {
+            report($e);
+            return [];
+        }
+    }
+
+    /** Optional reference for debriefs. Missing scenery must never block a report. */
+    public function landingReference(string $icao, mixed $runway): array
+    {
+        $normalize = static fn($v)=>ltrim(preg_replace('/^RWY?\s*/','',strtoupper(trim((string)$v))),'0');
+        if (!is_string($runway) && !is_int($runway)) return [];
+        $id = $normalize($runway);
+        if (!preg_match('/^(?:[1-9]|[12]\d|3[0-6])[LRC]?$/D',$id)) return [];
+        $ref = ['ident'=>$id];
+        try {
+            foreach ($this->getRunways($icao) as $end) {
+                if ($normalize($end['ident']) === $id) {
+                    $ref += $end;
+                    break;
+                }
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('opensim_charter_runways')) {
+                $dims = \Illuminate\Support\Facades\DB::table('opensim_charter_runways')
+                    ->where('airport_id',$icao)->whereIn('designator',[$id, '0'.$id])
+                    ->first(['length_m','width_m']);
+                if ($dims) $ref += (array)$dims;
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
+        return $ref;
+    }
+
     public static function haversineMeters(float $lat1, float $lon1, float $lat2, float $lon2): float
     {
         $r = 6371000.0;

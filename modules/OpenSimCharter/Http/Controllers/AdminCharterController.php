@@ -26,10 +26,10 @@ class AdminCharterController extends Controller
     {
         $this->ready();
         $request->validate(['runways'=>'required|file|max:8192']);
-        $result=$csv->import($request->file('runways')->getRealPath(),$request->user()->id);
+        $result=$csv->import($request->file('runways')->getRealPath(),$request->user()->id,[],$request->boolean('directory'));
         return back()->with('success',sprintf(
-            '%d added for review. Skipped %d existing or repeated directions, %d unknown airports and %d invalid rows.',
-            $result['added'],$result['existing'],$result['unmatched'],$result['invalid']
+            '%d airport coordinates processed. %d added for review. Skipped %d existing or repeated directions, %d unknown airports and %d invalid rows.',
+            $result['coordinates'],$result['added'],$result['existing'],$result['unmatched'],$result['invalid']
         ));
     }
 
