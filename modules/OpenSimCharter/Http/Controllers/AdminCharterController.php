@@ -106,5 +106,15 @@ class AdminCharterController extends Controller
     public function settings(){ $policy=$this->policies->policy();$ready=$this->policies->ready();return view('opensimcharter::admin.settings',compact('policy','ready')); }
     public function saveSettings(Request $request){$this->ready();$v=$request->validate(['range_margin_percent'=>'required|numeric|min:10|max:50','routing_percent'=>'required|numeric|min:5|max:50']);$this->policies->savePolicy($request->user()->id,array_replace($request->only(['active_target','stale_hours']),['range_margin'=>$v['range_margin_percent']/100,'range_route_factor'=>1+$v['routing_percent']/100]));return back()->with('success','Board settings saved.');}
     public function audit(){ $ready=$this->policies->ready();$audit=$ready?DB::table('jetsgo_charter_audit')->orderByDesc('id')->paginate(25):null;return view('opensimcharter::admin.audit',compact('ready','audit')); }
-    public function review(Request $request){$this->ready();$n=CharterGeneratorService::cleanInvalidOrExpired();$this->policies->audit($request->user()->id,'board.reviewed','board',null,['retired'=>$n]);return back()->with('success',$n.' expired open mission(s) retired. Accepted missions were retained.');}
+    public function review(Request $request)
+    {
+        $this->ready();
+        $actor = $request->user()->id;
+        $retired = CharterGeneratorService::cleanInvalidOrExpired($actor);
+        $target = (int) $this->policies->policy()['active_target'];
+        $needed = min($retired, max(0, $target - CharterRequest::open()->count()));
+        $created = $needed ? CharterGeneratorService::generateBatch($needed, ['posted_by_user_id'=>$actor])->count() : 0;
+        $this->policies->audit($actor,'board.reviewed','board',null,compact('retired','created'));
+        return back()->with('success',"$retired expired or unsuitable missions retired. $created replacements generated. Accepted missions retained.");
+    }
 }

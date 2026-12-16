@@ -62,7 +62,12 @@ class CharterBooking
             $flight->active=false;
             $flight->has_bid=false;
             $flight->saveOrFail();
-            $mission->update(['status'=>$mission->expires_at?->isPast()?'cancelled':'open',
+            $tail = Aircraft::lockForUpdate()->find($mission->aircraft_id);
+            $reopen = $tail && !$mission->expires_at?->isPast()
+                && CharterValidationService::openAssignment($tail->id) === null
+                && !CharterValidationService::issues($mission->dpt_airport_id, $mission->arr_airport_id,
+                    (int) $mission->pax_count, (float) $mission->cargo_kg, $tail);
+            $mission->update(['status'=>$reopen ? 'open' : 'cancelled',
                 'accepted_by_user_id'=>null,'flight_id'=>null,'accepted_at'=>null]);
             app(CharterPolicyService::class)->audit($actor->id,'mission.released',(string)$id,$before,null);
         },3);

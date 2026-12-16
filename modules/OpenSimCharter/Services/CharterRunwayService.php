@@ -40,8 +40,7 @@ class CharterRunwayService
     }
     public function runways(string $icao): array
     {
-        return DB::table('opensim_charter_runways')->where('airport_id', strtoupper($icao))
-            ->get()->map(fn($row)=>(array)$row)->all();
+        return \Modules\OpenSimCore\Services\StationData::directions($icao);
     }
 
     public function issues(Aircraft $aircraft,string $departure,string $arrival,array $phases=['takeoff','landing']):array
@@ -72,7 +71,7 @@ class CharterRunwayService
             $width=$r['width_m']??(isset($r['width'])?(float)$r['width']*.3048:null);
             if(!is_numeric($length)||!is_numeric($width)||!is_finite((float)$length)||!is_finite((float)$width))continue;
             // Use a published usable distance if this dataset supplies it; never add displaced thresholds.
-            $available=$r[$phase==='takeoff'?'tora_m':'lda_m']??$length;
+            $available=$phase==='takeoff' ? ($r['tora_m'] ?? $length) : ($r['lda_m'] ?? $r['landing_limit_m'] ?? $length);
             if(!is_numeric($available)||!is_finite((float)$available)||$available<=0)continue;
             if(min((float)$length,(float)$available)>=(float)$profile[$phase.'_m']&&(float)$width>=(float)$profile['width_m'])return true;
         }

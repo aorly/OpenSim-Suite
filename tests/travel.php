@@ -121,9 +121,21 @@ foreach (['EGLL','LFPG'] as $airport) {
     $runway->setUserResolver(fn()=>$pilot);
     $admin->saveRunway($runway);
 }
-verify(str_contains($admin->runways()->render(),'3200'),'Runway configuration renders');
+verify(str_contains($admin->runways(request())->render(),'3200'),'Runway configuration renders');
 $options=['origin'=>'LFPG','destination'=>'EGLL','aircraft_id'=>$plane->id,'posted_by_user_id'=>1,'category'=>'vip'];
 $mission=CharterGeneratorService::generateRandom($options);
+$blockedDuplicate = false;
+try {
+    CharterGeneratorService::generateRandom($options);
+} catch (RuntimeException $error) {
+    $blockedDuplicate = str_contains($error->getMessage(), 'unassigned');
+}
+verify($blockedDuplicate, 'A fixed tail cannot be advertised twice');
+$duplicate = $mission->replicate();
+$duplicate->save();
+CharterGeneratorService::cleanInvalidOrExpired();
+verify($mission->fresh()->status === 'open' && ($duplicate->fresh()->status !== 'open'
+    || $duplicate->fresh()->aircraft_id !== $mission->aircraft_id), 'Review preserves the first valid assignment only');
 verify(str_contains($board->index()->render(),e($mission->title)) && str_contains($board->show($mission->id)->render(),'Reserve charter'),'Charter board and details');
 $booking=app(CharterBooking::class);
 DB::table('opensim_charter_runways')->where('airport_id','EGLL')->update(['closed'=>true]);

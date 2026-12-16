@@ -5,7 +5,7 @@ namespace Modules\OpenSimCharter\Services;
 use App\Models\Aircraft;
 use App\Models\Airport;
 use App\Models\Enums\AircraftStatus;
-use App\Models\Subfleet;
+use Illuminate\Support\Facades\DB;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
@@ -279,9 +279,17 @@ class CharterGeneratorService
     {
         $fleet=self::getFleetAircraft();$fixed=$options['aircraft_id']??null;
         if($fixed&&$fixed!=='any')$fleet=$fleet->where('id',(int)$fixed);
-        if($fleet->isEmpty())throw new \RuntimeException('No requested active aircraft is available for charter generation.');
-        $stations = \Illuminate\Support\Facades\DB::table('opensim_charter_runways')
-            ->where('closed',false)->where('surface','PAVED')->distinct()->pluck('airport_id');
+        $assigned = CharterRequest::open()->whereNotNull('aircraft_id')->pluck('aircraft_id')->flip();
+        $fleet = $fleet->reject(fn ($tail) => $assigned->has($tail->id));
+        if ($fleet->isEmpty()) throw new \RuntimeException('No unassigned aircraft is available for another open charter.');
+        $category = $options['category'] ?? 'all';
+        $fleet = $fleet->filter(function ($aircraft) use ($category) {
+            [$seats, $cargo] = self::capacity($aircraft);
+            if ($category === 'cargo') return $cargo > 0;
+            return $seats > 0 || ($category === 'all' && $cargo > 0);
+        });
+        if ($fleet->isEmpty()) throw new \RuntimeException('No available aircraft has the required passenger or cargo capacity.');
+        $stations = self::stations();
         $origins = !empty($options['origin']) ? [strtoupper($options['origin'])]
             : $stations->intersect($fleet->pluck('airport_id'))->shuffle()->all();
         $destinations = !empty($options['destination']) ? [strtoupper($options['destination'])] : $stations->shuffle()->all();
@@ -294,11 +302,41 @@ class CharterGeneratorService
                 if($from===$to)continue;
                 $suitable=$departing->filter(fn($ac)=>!$screen->issues($ac,$from,$to));
                 if($suitable->isEmpty())continue;
-                $stationed=$suitable->filter(fn($ac)=>strtoupper((string)$ac->airport_id)===$from);
-                return [$from,$to,($stationed->isNotEmpty()?$stationed:$suitable)->random()];
+                return [$from, $to, $suitable->random()];
             }
         }
         throw new \RuntimeException('No suitable aircraft/runway pairing was found for the requested airports. Check runway data and aircraft range/performance profiles.');
+    }
+
+    /** Candidate IDs only. StationData applies local overrides, closures and surface rules. */
+    private static function stations(): Collection
+    {
+        $ids = DB::table('opensim_charter_runways')->where('closed', false)
+            ->where('surface', 'PAVED')->distinct()->pluck('airport_id');
+        $path = storage_path('app/opensim/ourairports-runways.sqlite');
+        if (is_file($path) && extension_loaded('pdo_sqlite')) {
+            $db = new \PDO('sqlite:'.$path, null, null, [
+                \PDO::SQLITE_ATTR_OPEN_FLAGS => \PDO::SQLITE_OPEN_READONLY,
+                \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION,
+            ]);
+            $snapshot = $db->query('SELECT DISTINCT airport FROM runways WHERE closed = 0')
+                ->fetchAll(\PDO::FETCH_COLUMN);
+            $overrides = DB::table('opensim_charter_runways')->distinct()->pluck('airport_id');
+            $ids = $ids->concat(array_diff($snapshot, $overrides->all()));
+        }
+        return $ids->intersect(Airport::whereNotNull('lat')->whereNotNull('lon')->pluck('id'));
+    }
+
+    private static function capacity(Aircraft $aircraft): array
+    {
+        $limits = CharterValidationService::limits($aircraft);
+        $seats = CharterValidationService::freighter($aircraft) ? 0 : (int) $limits['seats'];
+        $cargo = (int) $limits['cargo_kg'];
+        if ($limits['payload_kg'] !== null) {
+            $seats = $limits['passenger_kg'] ? min($seats, (int) floor($limits['payload_kg'] / $limits['passenger_kg'])) : 0;
+            $cargo = min($cargo, $limits['payload_kg']);
+        }
+        return [$seats, $cargo, $limits];
     }
 
     public static function generateRandom(array $options = []): CharterRequest
@@ -314,41 +352,15 @@ class CharterGeneratorService
         $acIcao = $selectedAircraft->icao;
         $subfleetName = $subfleet->name;
         $aircraftType = $selectedAircraft->registration.' · '.$acIcao.' ('.$subfleetName.')';
-        // Detect freighter airframes
-        $isFreighter = false;
-        $nameCheck = strtoupper($subfleetName . ' ' . $acIcao . ' ' . ($subfleet->type ?? ''));
-        if (str_contains($nameCheck, 'CARGO') || str_contains($nameCheck, 'BCF') || str_contains($nameCheck, 'P2F') || str_contains($nameCheck, 'FREIGHT')) {
-            $isFreighter = true;
-        }
-
-        // 5. Resolve Scenario Category
-        $catKey = $options['category'] ?? null;
-        if ($isFreighter) {
-            $catKey = 'cargo';
-        } elseif (!$catKey || !isset(self::$scenarios[$catKey]) || $catKey === 'all') {
-            if (rand(1, 100) <= 85) {
-                $paxCats = ['vip', 'sports', 'medical', 'leisure', 'acmi'];
-                $catKey = $paxCats[array_rand($paxCats)];
-            } else {
-                $catKey = 'cargo';
-            }
+        [$maxPax, $maxCargo, $limits] = self::capacity($selectedAircraft);
+        $catKey = $options['category'] ?? 'all';
+        if ($catKey === 'all') {
+            $catKey = !$maxPax || ($maxCargo && rand(1,100) <= 15)
+                ? 'cargo' : collect(['vip','sports','medical','leisure','acmi'])->random();
         }
         $scenario = self::$scenarios[$catKey];
-
-        // Generate against recorded passenger and cargo limits, never guessed type capacities.
-        if (!$selectedAircraft) { throw new \RuntimeException('No active fleet aircraft is available for mission generation.'); }
-        $limits = CharterValidationService::limits($selectedAircraft);
-        $maxPax = max(0, (int) ($limits['seats'] ?? 0));
-        $maxCargo = max(0, (int) ($limits['cargo_kg'] ?? 0));
-        if (!$maxPax && !$maxCargo) { throw new \RuntimeException('Configure passenger or cargo capacity for the selected aircraft subfleet before generating missions.'); }
-        if (!$maxCargo && $maxPax && empty($options['category'])) { $catKey='vip'; $scenario=self::$scenarios[$catKey]; }
-        if (!$maxPax || $isFreighter) {
-            $catKey = 'cargo';
-            $scenario = self::$scenarios[$catKey];
-        }
         $pax = 0;
-        if ($catKey === 'cargo' && !$maxCargo) { throw new \RuntimeException('The selected subfleet has no recorded cargo capacity for a cargo mission.'); }
-        if ($catKey !== 'cargo' && !$isFreighter) {
+        if ($catKey !== 'cargo') {
             $ranges = ['vip' => [4, 24], 'medical' => [2, 6], 'sports' => [32, 75],
                 'leisure' => [(int) ($maxPax * 0.5), (int) ($maxPax * 0.95)],
                 'acmi' => [(int) ($maxPax * 0.7), $maxPax]];
@@ -363,9 +375,6 @@ class CharterGeneratorService
             $pax = min($pax, (int) floor($limits['payload_kg'] / $limits['passenger_kg']));
             $cargo = min($cargo, max(0, (int) floor($limits['payload_kg'] - $pax * $limits['passenger_kg'])));
         }
-        $qualityIssues = CharterValidationService::issues($dptIcao, $arrIcao, $pax, $cargo, $selectedAircraft);
-        if ($qualityIssues) { throw new \RuntimeException(implode(' ', $qualityIssues)); }
-
         // 7. Pick Titles, Clients, Advisories, and Compute Financial Bounties
         $title = $scenario['titles'][array_rand($scenario['titles'])];
         $descRaw = $scenario['descriptions'][array_rand($scenario['descriptions'])];
@@ -405,7 +414,7 @@ class CharterGeneratorService
         }
 
         // 9. Create CharterRequest
-        $charter = CharterRequest::create([
+        $attributes = [
             'title'             => $title,
             'description'       => $formattedDescription,
             'dpt_airport_id'    => $dptIcao,
@@ -418,9 +427,18 @@ class CharterGeneratorService
             'status'            => 'open',
             'posted_by_user_id' => $posterId,
             'expires_at'        => $expiresAt,
-        ]);
+        ];
 
-        return $charter;
+        return DB::transaction(function () use ($attributes) {
+            $tail = Aircraft::lockForUpdate()->findOrFail($attributes['aircraft_id']);
+            if ($other = CharterValidationService::openAssignment($tail->id)) {
+                throw new \RuntimeException("{$tail->registration} is already assigned to open charter #{$other}.");
+            }
+            $issues = CharterValidationService::issues($attributes['dpt_airport_id'], $attributes['arr_airport_id'],
+                $attributes['pax_count'], $attributes['cargo_kg'], $tail);
+            if ($issues) throw new \RuntimeException(implode(' ', $issues));
+            return CharterRequest::create($attributes);
+        }, 3);
     }
 
     /**
@@ -454,7 +472,7 @@ class CharterGeneratorService
     public static function rotateAndRefresh(int $targetCount = 12, int $forceNew = 0): array
     {
         $cleaned = self::cleanInvalidOrExpired();
-        if (\Illuminate\Support\Facades\DB::table('opensim_charter_runways')->where('closed',false)->where('surface','PAVED')->distinct()->count('airport_id') < 2) {
+        if (self::stations()->count() < 2) {
             return ['cleaned'=>$cleaned,'generated'=>0,'total_open'=>CharterRequest::open()->count()];
         }
 
@@ -505,17 +523,43 @@ class CharterGeneratorService
         return $batch->count();
     }
 
-    /**
-     * Clean up expired open requests and purge invalid/legacy missions
-     */
-    public static function cleanInvalidOrExpired(): int
+    /** Recheck open requests only. Keep the route and load when another local tail fits. */
+    public static function cleanInvalidOrExpired(?int $actor = null): int
     {
-        $expiredCount = CharterRequest::where('status', 'open')
-            ->whereNotNull('expires_at')
-            ->where('expires_at', '<=', Carbon::now())
-            ->update(['status' => 'cancelled']);
+        $retired = CharterRequest::where('status','open')->where('expires_at','<=',now())
+            ->update(['status'=>'cancelled']);
+        $ids = CharterRequest::open()->orderBy('id')->pluck('id');
+        if ($ids->isEmpty()) return $retired;
+        $fleet = self::getFleetAircraft()->groupBy('airport_id');
+        if ($fleet->isEmpty() || self::stations()->count() < 2) return $retired;
 
-        return $expiredCount;
+        foreach ($ids as $id) {
+            $retired += DB::transaction(function () use ($id, $actor, $fleet) {
+                $m = CharterRequest::open()->lockForUpdate()->find($id);
+                if (!$m) return 0;
+                $before = $m->getAttributes();
+                $tails = $fleet->get($m->dpt_airport_id, collect())->pluck('id')->prepend($m->aircraft_id)
+                    ->filter()->unique();
+                foreach ($tails as $tailId) {
+                    $tail = Aircraft::lockForUpdate()->find($tailId);
+                    if (!$tail || $tail->airport_id !== $m->dpt_airport_id) continue;
+                    // The oldest valid assignment keeps its tail. Never take another mission's aircraft.
+                    $owner = CharterValidationService::openAssignment($tail->id);
+                    if ($owner !== null && $owner !== (int) $m->id) continue;
+                    if (CharterValidationService::issues($m->dpt_airport_id, $m->arr_airport_id,
+                        (int)$m->pax_count, (float)$m->cargo_kg, $tail)) continue;
+                    if ((int)$m->aircraft_id === (int)$tail->id) return 0;
+                    $m->update(['aircraft_id'=>$tail->id,
+                        'aircraft_type'=>$tail->registration.' · '.$tail->icao.' ('.$tail->subfleet->name.')']);
+                    if ($actor) app(CharterPolicyService::class)->audit($actor,'mission.reassigned',(string)$id,$before,$m->getAttributes());
+                    return 0;
+                }
+                $m->update(['status'=>'cancelled']);
+                if ($actor) app(CharterPolicyService::class)->audit($actor,'mission.retired',(string)$id,$before,$m->getAttributes());
+                return 1;
+            }, 3);
+        }
+        return $retired;
     }
 
     public static function getCategories(): array

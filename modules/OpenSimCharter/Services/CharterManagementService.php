@@ -14,8 +14,11 @@ class CharterManagementService
             $mission=$id?CharterRequest::where('id',$id)->lockForUpdate()->firstOrFail():new CharterRequest();
             if($id&&!in_array($mission->status,['open','cancelled'],true))$this->fail('This mission is assigned or completed. Its route and assignment are locked.');
             $before=$id?$mission->getAttributes():null;
-            $aircraft=Aircraft::with('subfleet.fares')->where('id',$v['aircraft_id'])->firstOrFail();
+            $aircraft=Aircraft::with('subfleet.fares')->where('id',$v['aircraft_id'])->lockForUpdate()->firstOrFail();
             if($v['status']==='open'){
+                if ($other = CharterValidationService::openAssignment($aircraft->id, $id)) {
+                    $this->fail("{$aircraft->registration} is already assigned to open charter #{$other}. Choose another aircraft.");
+                }
                 $issues=CharterValidationService::issues($v['dpt_airport_id'],$v['arr_airport_id'],$v['pax_count'],$v['cargo_kg'],$aircraft);
                 if($issues)$this->fail(implode(' ',$issues));
             }
@@ -24,7 +27,7 @@ class CharterManagementService
             $v['expires_at']=$expires;$v['aircraft_type']=$aircraft->registration.' • '.$aircraft->icao.' ('.optional($aircraft->subfleet)->name.')';
             if(!$id)$v['posted_by_user_id']=$actor;
             $mission->fill($v);$mission->save();app(CharterPolicyService::class)->audit($actor,$id?'mission.updated':'mission.created',(string)$mission->id,$before,$mission->getAttributes());return $mission;
-        });
+        }, 3);
     }
     public function withdraw(int $actor,int $id):void
     {
