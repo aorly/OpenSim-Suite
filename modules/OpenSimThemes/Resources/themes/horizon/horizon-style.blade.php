@@ -107,5 +107,21 @@ html[data-bs-theme=dark] .hz{--paper:#172334;--sky:#0e1725;--ink:#edf5ff;--quiet
     .hz-top .hz-drop{position:absolute;top:calc(100% + 6px);right:0;width:250px;max-height:70vh;overflow:auto;padding:8px;background:var(--night);border-radius:var(--curve);box-shadow:0 12px 30px #0003}
     .hz-top .hz-menu details[open]>summary{background:#ffffff14}
 }
+/* Seven's report uses fixed 8/4 columns even on a phone. */
+@media (max-width: 991.98px) {
+    [data-hz-page="frontend.pireps.show"] > .row > :is(.col-8,.col-4) {
+        width: 100%;
+        margin-bottom: 1rem;
+    }
+    [data-hz-page="frontend.pireps.show"] .table td {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+    [data-hz-page="frontend.pireps.show"] .list-group-item {
+        flex-wrap: wrap;
+        gap: .375rem;
+        overflow-wrap: anywhere;
+    }
+}
 @endverbatim
 </style>

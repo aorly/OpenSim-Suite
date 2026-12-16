@@ -12,6 +12,19 @@ class OpenSimThemesServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
+        // A ZIP install can arrive after phpVMS has cached its list of themes.
+        // Restore inheritance in memory without rewriting the host's cache.
+        $this->app->booted(function () {
+            if (!$this->app->bound('igaster.themes')) return;
+            $themes = $this->app->make('igaster.themes');
+            if ($themes->exists('horizon') || !$themes->exists('seven')) return;
+            $path = $themes->themes_path('horizon');
+            if (!is_file($path.'/app.blade.php') || !is_readable($path.'/theme.json')) return;
+            $manifest = json_decode(file_get_contents($path.'/theme.json'), true);
+            if (($manifest['name'] ?? null) === 'horizon' && ($manifest['extends'] ?? null) === 'seven') {
+                new \Igaster\LaravelTheme\Theme('horizon', null, null, $themes->find('seven'));
+            }
+        });
         $this->app->singleton('horizon.styles',Library::class);
         app(CapabilityRegistry::class)->register('pilot.themes','OpenSimThemes',app(Library::class));
         $this->loadViewsFrom(__DIR__.'/../Resources/views','opensimthemes');

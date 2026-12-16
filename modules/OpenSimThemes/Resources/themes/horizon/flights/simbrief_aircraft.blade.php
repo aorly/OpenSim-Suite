@@ -41,16 +41,20 @@
             <script>
                 document.getElementById('hz-tail-search').oninput=function(){
                     const filter=this.value.toLowerCase().trim();
-                    for(const group of this.form.querySelectorAll('fieldset')){
+                    for(const group of this.form.querySelectorAll('fieldset.hz-tails')){
                         for(const label of group.querySelectorAll('label')){
                             label.hidden=!label.textContent.toLowerCase().includes(filter);
-                            if(label.hidden) label.querySelector('input').checked=false;
+                            const radio=label.querySelector('input[name="aircraft_id"]');
+                            if(label.hidden && radio.checked){
+                                radio.checked=false;
+                                radio.dispatchEvent(new Event('change',{bubbles:true}));
+                            }
                         }
                         group.hidden=!group.querySelector('label:not([hidden])');
                     }
-                    const empty=!this.form.querySelector('fieldset:not([hidden])');
+                    const empty=!this.form.querySelector('fieldset.hz-tails:not([hidden])');
                     document.getElementById('hz-no-tails').hidden=!empty;
-                    this.form.querySelector('button').disabled=empty;
+                    this.form.querySelector('button[type="submit"]').disabled=empty;
                 };
             </script>
         @endif
