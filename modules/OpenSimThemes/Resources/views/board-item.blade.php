@@ -39,7 +39,7 @@
 ] as $prop=>[$caption,$choices])
 <label>{{ $caption }}<select name="widgets[{{ $id }}][{{ $prop }}]">
 @foreach($choices as $val=>$text)
-<option value="{{ $val }}" @selected(($row[$prop]??'')===$val)>{{ $text }}</option>
+<option value="{{ $val }}" @selected((string)($row[$prop]??'')===(string)$val)>{{ $text }}</option>
 @endforeach
 </select></label>
 @endforeach

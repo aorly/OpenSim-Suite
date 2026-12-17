@@ -11,6 +11,8 @@ class AcarsRule extends Model
     protected $fillable = [
         'rule_key',
         'name',
+        'category',
+        'aircraft_scope',
         'enabled',
         'phases',
         'condition',
@@ -25,6 +27,7 @@ class AcarsRule extends Model
         'enabled' => 'boolean',
         'phases' => 'array',
         'condition' => 'array',
+        'aircraft_scope' => 'array',
         'min_duration_sec' => 'integer',
         'cooldown_sec' => 'integer',
         'points' => 'integer',

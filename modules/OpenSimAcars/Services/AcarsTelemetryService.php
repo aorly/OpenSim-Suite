@@ -81,6 +81,8 @@ class AcarsTelemetryService
             [
                 'user_id' => $user->id,
                 'rules_version' => $payload['rules_version'] ?? null,
+                ...(\Illuminate\Support\Facades\Schema::hasColumn('jgo_acars_flight_telemetry', 'rule_scopes')
+                    ? ['rule_scopes' => app(AcarsRuleService::class)->scopeSnapshot()] : []),
                 'score' => 0,
             ]
         );
@@ -142,6 +144,13 @@ class AcarsTelemetryService
         $summary = $payload['summary'] ?? [];
         $landing = $payload['landing_metrics'] ?? [];
         $ruleEvents = $payload['rule_events'] ?? [];
+        $scopes = \Illuminate\Support\Facades\Schema::hasColumn('jgo_acars_flight_telemetry', 'rule_scopes')
+            ? AcarsFlightTelemetry::where('pirep_id', $pirep->id)->value('rule_scopes') : null;
+        $scopes = is_string($scopes) ? json_decode($scopes, true) : $scopes;
+        $ruleEvents = app(AcarsRuleService::class)->scoredEvents(
+            $ruleEvents, $scopes, $ruleEvents ? Aircraft::find($pirep->aircraft_id) : null
+        );
+        $payload['rule_events'] = $ruleEvents;
         $oooi = $payload['oooi'] ?? [];
 
         $score = 0;

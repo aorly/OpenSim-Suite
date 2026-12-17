@@ -2,6 +2,7 @@
 
 namespace Modules\OpenSimAcars\Http\Controllers\Admin;
 
+use App\Models\Aircraft;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -37,7 +38,9 @@ class AcarsAdminController extends Controller
                 $recordingError = 'This recording could not be inspected. It may be missing, damaged or too large.';
             }
         }
-        $hasRulesTable = Schema::hasTable('jgo_acars_rules') && Schema::hasTable('jgo_acars_navigraph_tokens');
+        $hasRulesTable = Schema::hasTable('jgo_acars_rules') && Schema::hasTable('jgo_acars_navigraph_tokens')
+            && Schema::hasColumn('jgo_acars_rules', 'category') && Schema::hasColumn('jgo_acars_rules', 'aircraft_scope')
+            && Schema::hasColumn('jgo_acars_flight_telemetry', 'rule_scopes');
         $rules = Schema::hasTable('jgo_acars_rules')
             ? AcarsRule::query()->orderBy('sort_order')->orderBy('id')->get()
             : collect();
@@ -60,6 +63,7 @@ class AcarsAdminController extends Controller
             'updates' => ['installed' => (json_decode(file_get_contents(__DIR__.'/../../../module.json'),true)['version'] ?? 'Suite development')],
             'branding' => app(AcarsBranding::class)->read(),
             'rules' => $rules,
+            'fleetAircraft' => Aircraft::orderBy('registration')->get(['id','icao','registration']),
             'catalog' => new AcarsRuleCatalog,
             'manifest' => $this->ruleService->getRuleManifest(),
             'ruleService' => $this->ruleService,
@@ -139,6 +143,7 @@ class AcarsAdminController extends Controller
 
     public function storeRule(Request $request): RedirectResponse
     {
+        if (!Schema::hasColumn('jgo_acars_rules', 'aircraft_scope')) return back()->withErrors(['install'=>'Install the latest ACARS database update before saving scoped rules.']);
         $request->validate(['rule_id'=>'nullable|integer|min:1','revision'=>'nullable|string|size:64']);
         $this->ruleService->save($request->all(), $request->filled('rule_id') ? (int) $request->input('rule_id') : null, $request->input('revision'), $request->user()->id);
         return redirect()->route('opensimacars.admin.index')->with('status', 'Rule saved. New flights receive the updated policy.');
@@ -146,12 +151,13 @@ class AcarsAdminController extends Controller
 
     public function toggleRule(Request $request, AcarsRule $rule): RedirectResponse
     {
+        if (!Schema::hasColumn('jgo_acars_rules', 'aircraft_scope')) return back()->withErrors(['install'=>'Install the latest ACARS database update before changing rule status.']);
         $request->validate(['revision'=>'required|string|size:64']);
         DB::transaction(function () use ($request, $rule) {
             $fresh = AcarsRule::lockForUpdate()->findOrFail($rule->id);
             $this->ruleService->assertRevision($fresh, $request->input('revision'));
             if (!$fresh->enabled) {
-                $this->ruleService->validated(array_merge($fresh->toArray(), ['enabled'=>true,'condition_json'=>json_encode($fresh->condition)]));
+                $this->ruleService->validated(array_merge($fresh->toArray(), ['enabled'=>true,'condition_json'=>json_encode($fresh->condition),'aircraft_scope_json'=>json_encode($fresh->aircraft_scope ?? ['types'=>[], 'aircraft_ids'=>[]])]));
             }
             $fresh->enabled = !$fresh->enabled;
             $fresh->save();

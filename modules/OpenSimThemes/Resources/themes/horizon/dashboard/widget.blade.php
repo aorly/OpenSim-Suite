@@ -12,7 +12,7 @@
                 <p>{{ $nextLeg['status'] }} @if(!empty($nextLeg['note'])) · {{ $nextLeg['note'] }} @endif</p>
                 <a class="btn" href="{{ $nextLeg['url'] }}">{{ $nextLeg['action'] }} ↗</a>
             @else
-            <h1>{{ $item['title'] ?: 'Welcome back,' }}<br>{{ $user->name_private }}</h1>
+            <h1>{{ $item['title'] ?: 'Welcome back,' }}<br><span> {{ $user->name_private }}</span></h1>
             <a class="btn" href="{{ route('frontend.flights.index') }}">Find a flight <i class="bi bi-arrow-up-right"></i></a>
             @endif
             <a class="hz-bids" href="{{ route('frontend.flights.bids') }}">My bids</a>
@@ -68,25 +68,34 @@
 @include('free-route-card',['dispatchTitle'=>$label])
 @break
 @case('last')
-<section class="hz-panel">
-                <div class="hz-line"><h2>{{ $label }}</h2><a href="{{ route('frontend.pireps.index') }}">Logbook ↗</a></div>
-                @if($last_pirep)
-                    <a class="hz-route" href="{{ route('frontend.pireps.show',$last_pirep->id) }}">
-                        {{ $last_pirep->dpt_airport_id }} <span><i class="bi bi-airplane-fill"></i></span> {{ $last_pirep->arr_airport_id }}
-                    </a>
-                    <div class="hz-line"><span>{{ $last_pirep->ident }} · {{ $last_pirep->aircraft?->registration }}</span>
-                        <span>{{ \App\Models\Enums\PirepState::label($last_pirep->state) }}</span>
-                        <a href="{{ route('frontend.pireps.edit',$last_pirep->id) }}">@lang('common.edit')</a>
-                        @if(!empty($activity['flight.telemetry']) && app('router')->has('opensimacars.debrief.show'))
-                            <a href="{{ route('opensimacars.debrief.show',$last_pirep->id) }}">ACARS debrief ↗</a>
-                        @endif
-                        <a href="{{ route('frontend.pireps.show',$last_pirep->id) }}">View report</a>
-                    </div>
-                @else
-                    <p>@lang('dashboard.noreportsyet')</p>
-                    <a class="btn btn-primary" href="{{ route('frontend.pireps.create') }}">@lang('dashboard.fileonenow')</a>
-                @endif
-            </section>
+<section class="hz-panel hz-recent">
+    <div class="hz-line"><h2>{{ $label }}</h2><a href="{{ route('frontend.pireps.index') }}">Logbook ↗</a></div>
+    @if($last_pirep)
+        <div class="hz-log-meta">
+            <strong>{{ $last_pirep->ident }} · {{ $last_pirep->aircraft?->registration ?? '—' }}</strong>
+            <span>{{ $last_pirep->submitted_at ? \Carbon\Carbon::parse($last_pirep->submitted_at)->utc()->format('j M · H:i').' UTC' : '' }}</span>
+        </div>
+        <a class="hz-route" href="{{ route('frontend.pireps.show',$last_pirep->id) }}">
+            {{ $last_pirep->dpt_airport_id }} <span><i class="bi bi-airplane-fill"></i></span> {{ $last_pirep->arr_airport_id }}
+        </a>
+        <dl class="hz-performance">
+            <div><dt>Duration</dt><dd>@minutestotime($last_pirep->flight_time)</dd></div>
+            <div><dt>Landing rate</dt><dd>{{ is_numeric($last_pirep->landing_rate) ? number_format($last_pirep->landing_rate).' fpm' : '—' }}</dd></div>
+            <div><dt>Score</dt><dd>{{ $last_pirep->score ?? '—' }}</dd></div>
+        </dl>
+        <div class="hz-line">
+            <span class="hz-sub">{{ \App\Models\Enums\PirepState::label($last_pirep->state) }}</span>
+            <a href="{{ route('frontend.pireps.edit',$last_pirep->id) }}">@lang('common.edit')</a>
+            <a href="{{ route('frontend.pireps.show',$last_pirep->id) }}">View report</a>
+            @if(!empty($activity['flight.telemetry']) && app('router')->has('opensimacars.debrief.show'))
+                <a class="hz-replay" href="{{ route('opensimacars.debrief.show',$last_pirep->id) }}"><i class="bi bi-play-fill"></i> ACARS debrief</a>
+            @endif
+        </div>
+    @else
+        <p>@lang('dashboard.noreportsyet')</p>
+        <a class="btn btn-primary" href="{{ route('frontend.pireps.create') }}">@lang('dashboard.fileonenow')</a>
+    @endif
+</section>
 @break
 @case('assignments')
 @case('charters')
@@ -107,7 +116,12 @@
 <section class="hz-panel hz-weather">
                 <div class="hz-line"><h2>{{ $label }}</h2><strong>{{ $current_airport }}</strong></div>
                 @if($current_airport)
-                    {{ Widget::Weather(['icao'=>$current_airport]) }}
+                    @php($reportHtml=(string) Widget::Weather(['icao'=>$current_airport]))
+                    @if(trim(strip_tags($reportHtml))!=='')
+                        {!! $reportHtml !!}
+                    @else
+                        <div class="hz-wx-empty"><i aria-hidden="true" class="bi bi-cloud-slash"></i> Weather report unavailable</div>
+                    @endif
                 @else
                     <p>No station assigned yet.</p>
                 @endif

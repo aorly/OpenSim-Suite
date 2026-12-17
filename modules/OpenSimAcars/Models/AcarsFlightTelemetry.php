@@ -12,6 +12,7 @@ class AcarsFlightTelemetry extends Model
         'pirep_id',
         'user_id',
         'rules_version',
+        'rule_scopes',
         'score',
         'oooi',
         'departure_metrics',
@@ -27,5 +28,6 @@ class AcarsFlightTelemetry extends Model
         'departure_metrics' => 'array',
         'landing_metrics' => 'array',
         'rule_events' => 'array',
+        'rule_scopes' => 'array',
     ];
 }

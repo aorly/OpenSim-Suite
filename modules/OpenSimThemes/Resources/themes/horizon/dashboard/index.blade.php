@@ -27,6 +27,12 @@
             foreach($visible as &$entry) if($entry['count']) $entry['count']=10;
             unset($entry);
         }
+        // Imported reports may not have populated phpVMS's last_pirep_id.
+        if (isset($visible['last'])) {
+            $last_pirep=\App\Models\Pirep::query()->with('aircraft')->where('user_id',$user->id)
+                ->whereIn('state',[\App\Models\Enums\PirepState::ACCEPTED,\App\Models\Enums\PirepState::PENDING])
+                ->orderByDesc('submitted_at')->orderByDesc('created_at')->first();
+        }
         $activity=$desk?->summary($user,$current_airport,$last_pirep,array_intersect_key($sources,$visible)) ?? [];
         $nextLeg=array_intersect_key($visible,array_flip(['hero','intro','departures','services']))?$desk?->current($user):null;
         $points=$activity['pilot.points']??null;

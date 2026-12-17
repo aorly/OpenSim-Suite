@@ -26,6 +26,18 @@ verify($rules->seedMissing()>0 && $rules->seedMissing()===0,'Seed ACARS rules ex
 DB::table('jgo_acars_rules')->where('id',1)->update(['enabled'=>true]);
 $manifest=$rules->getRuleManifest();
 verify(count($manifest['rules'])>0,'Enabled rules delivered');
+verify(count($rules->scopeSnapshot())===count($manifest['rules']),'Enabled policies frozen at prefile');
+$policyFixture=['test'=>['name'=>'Stable approach','points'=>-7,'severity'=>'penalty','types'=>['A320'],'aircraft_ids'=>[],'cooldown_sec'=>60]];
+$airframeFixture=new \App\Models\Aircraft();
+$airframeFixture->setRawAttributes(['id'=>44,'icao'=>'A320'],true);
+$eventFixture=['rule_id'=>'test','points'=>500,'severity'=>'reject','rule_name'=>'Forged','triggered_at'=>'2026-01-01T10:00:00Z'];
+$checkedEvents=$rules->scoredEvents([$eventFixture,$eventFixture,['rule_id'=>'unknown','severity'=>'reject'],null],$policyFixture,$airframeFixture);
+verify(count($checkedEvents)===1 && $checkedEvents[0]['points']===-7 && $checkedEvents[0]['severity']==='penalty'
+    && $checkedEvents[0]['rule_name']==='Stable approach','Server enforces policy, cooldown and known rule IDs');
+verify($rules->scoredEvents([$eventFixture],$policyFixture,null)===[],'Scoped rules require an aircraft');
+verify($rules->scoredEvents([$eventFixture],[],$airframeFixture)===[],'An empty prefile snapshot stays empty');
+$airframeFixture->setRawAttributes(['id'=>44,'icao'=>'B738'],true);
+verify($rules->scoredEvents([$eventFixture],$policyFixture,$airframeFixture)===[],'Other aircraft types cannot trigger a scoped rule');
 verify(app(Modules\OpenSimAcars\Services\AcarsAirportGeometryService::class)->getRunways('EGLL')===[],'No fabricated geometry');
 echo "PASS ACARS manifest, duplicate seed and optional geometry.\n";
 

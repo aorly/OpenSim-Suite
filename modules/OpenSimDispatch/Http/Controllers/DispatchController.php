@@ -53,7 +53,42 @@ class DispatchController extends Controller
         $v=$request->validate(['from'=>'required|regex:/^[A-Za-z0-9]{4}$/','to'=>'nullable|regex:/^[A-Za-z0-9]{4}$/|different:from','flight_type'=>'nullable|in:C,H,P,K','aircraft_id'=>'nullable|integer|min:1']);
         $user=$request->user();$from=strtoupper($v['from']);
         $choices=$this->eligibility->choices($user,$from);
-        return response()->json(['aircraft'=>$choices])->header('Cache-Control','private, no-store');
+        if(!$request->boolean('preview_data')) return response()->json(['aircraft'=>$choices])->header('Cache-Control','private, no-store');
+        $context=$this->eligibility->context($user);
+        $positionedPilot=clone $user;$positionedPilot->curr_airport_id=$from;
+        $models=Aircraft::with(['subfleet.fares','subfleet.airline'])->whereIn('id',$choices->pluck('id'))->get()->keyBy('id');
+        $range=class_exists(\Modules\OpenSimCharter\Services\CharterRangeService::class)?app(\Modules\OpenSimCharter\Services\CharterRangeService::class):null;
+        $profiles=[];
+        $choices=$choices->map(function($row)use($models,$context,$positionedPilot,$from,$range,&$profiles){
+            $a=$models[$row['id']];$positioned=clone $a;$positioned->airport_id=$from;
+            // Separate non-location blockers; this does not claim a relocation has occurred.
+            $blocker=$this->eligibility->reason($positionedPilot,$positioned,$from,$context);
+            $fares=$a->subfleet->fares->where('active',true);
+            $profile=$profiles[$a->icao]??= $range?->profile($a);
+            $cargo=(float)$a->subfleet->cargo_capacity;
+            return $row+['blocker'=>$blocker,'group'=>$blocker?'unavailable':($a->airport_id===$from?'local':'remote'),
+                'seats'=>$fares->isEmpty()?null:(int)$fares->where('type',0)->sum(fn($f)=>(int)($f->pivot->capacity??$f->capacity)),
+                'cargo_kg'=>$cargo>0?round((new \App\Support\Units\Mass($cargo,config('phpvms.internal_units.mass','lbs')))->toUnit('kg')):null,
+                'range_nm'=>$profile['range_nm']??null];
+        })->values();
+        $bookingBlocked=!setting('bids.allow_multiple_bids',false)&&Bid::where('user_id',$user->id)->exists();
+        $checks=[];$to=strtoupper($v['to']??'');$selected=$models->get($v['aircraft_id']??0);
+        if($selected && $to){
+            $analysis=$range?->analysis($selected,$from,$to);
+            $known=$analysis && $analysis['limit_nm']!==null && $analysis['distance_nm']!==null;
+            $checks[]=['key'=>'range','label'=>'Planning range','state'=>$known?($analysis['allowed']?'pass':'fail'):'review',
+                'message'=>$known?round($analysis['planning_nm']).' nmi estimated routing / '.round($analysis['limit_nm']).' nmi limit after margin.':'A reviewed range profile or route coordinates are missing. Verify in SimBrief.'];
+            array_push($checks, ...app(\Modules\OpenSimDispatch\Services\FreeRouteRecommendations::class)->runwayChecks($selected,$from,$to));
+            $seats=$choices->firstWhere('id',$selected->id)['seats'];
+            if(($v['flight_type']??'C')==='C' && !$seats)$checks[]=['key'=>'capacity','label'=>'Passenger capacity','state'=>'fail','message'=>'No active passenger fare capacity is configured. Choose another aircraft or operation.'];
+        }
+        $current=app(\Modules\OpenSimCore\Services\CurrentFlightService::class)->query()->where('user_id',$user->id)->orderByDesc('updated_at')->first();
+        return response()->json(['aircraft'=>$choices,'preflight'=>[
+            'checked_at'=>now('UTC')->toIso8601String(),'account_blocker'=>$this->eligibility->pilotReason($positionedPilot,$from,$context),
+            'booking_blocker'=>$bookingBlocked?'You already have a reservation. Keep or cancel it in My bookings before reserving another flight.':null,
+            'current_flight'=>$current?['id'=>$current->id]:null,
+            'checks'=>$checks,
+        ]])->header('Cache-Control','private, no-store');
     }
     public function cancelFlight(Request $request,\App\Services\PirepService $pireps,\App\Services\BidService $bids)
     {
