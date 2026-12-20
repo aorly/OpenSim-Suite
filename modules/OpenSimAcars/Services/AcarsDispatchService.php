@@ -55,6 +55,7 @@ class AcarsDispatchService
         ] : $sbParsed['aircraft'];
 
         return [
+            'cabin_layout' => $this->cabinLayout($resolvedAircraft->subfleet),
             'bid_id' => $bid->id,
             'flight_id' => $flight->id,
             'source' => $flight->flight_type ? strtolower((string) $flight->flight_type) : 'scheduled',
@@ -102,6 +103,43 @@ class AcarsDispatchService
     private function resolveSimBrief(User $user, string $flightId, string $dptIcao, string $arrIcao): ?SimBrief
     {
         // 1. Direct match by flight_id (pre-flight before PIREP consumes flight_id)
+    // The subfleet defines fitted capacity. Flight pricing and booked counts are separate.
+    private function cabinLayout(?\App\Models\Subfleet $subfleet): ?array
+    {
+        if (!$subfleet) return null;
+        $classes = [];
+        $cargo = false;
+        foreach ($subfleet->fares as $fare) {
+            if ($fare->active === false) continue;
+            $capacity = $fare->pivot->capacity;
+            if (!filled($capacity)) $capacity = $fare->capacity;
+            if (is_string($capacity) && str_ends_with($capacity, '%')) {
+                $capacity = floor($fare->capacity * (float) $capacity / 100);
+            }
+            if (!is_numeric($capacity) || $capacity < 1) continue;
+            if ($fare->type === \App\Models\Enums\FareType::CARGO) {
+                $cargo = true;
+                continue;
+            }
+            if ($fare->type !== \App\Models\Enums\FareType::PASSENGER) continue;
+            $name = trim((string) $fare->name);
+            $code = strtoupper(trim((string) $fare->code));
+            $label = match (true) {
+                (bool) preg_match('/\bfirst\b/i', $name) => 'First',
+                (bool) preg_match('/premium economy|economy plus/i', $name) => 'Premium economy',
+                (bool) preg_match('/business|executive/i', $name) => 'Business',
+                (bool) preg_match('/economy|coach/i', $name) => 'Economy',
+                default => ['Y'=>'Economy','W'=>'Premium economy','J'=>'Business','C'=>'Business','F'=>'First'][$code] ?? ($name ?: $code),
+            };
+            if ($label === '') $label = 'Passenger cabin';
+            $classes[$label] = ($classes[$label] ?? 0) + (int) $capacity;
+        }
+        if (!$classes && !$cargo) return null;
+        $rows = [];
+        foreach ($classes as $label => $seats) $rows[] = ['name'=>(string) $label, 'seats'=>$seats];
+        return ['source'=>'subfleet', 'classes'=>$rows, 'cargo_only'=>!$rows && $cargo];
+    }
+
         $direct = SimBrief::query()
             ->with('aircraft')
             ->where('user_id', $user->id)

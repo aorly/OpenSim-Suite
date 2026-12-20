@@ -96,3 +96,23 @@ echo "Booking and travel checks passed.\n";
 } finally {
     DB::rollBack();
 }
+if ($mode==='schedule') {
+    DB::beginTransaction();
+    try {
+        $fleet=App\Models\Aircraft::findOrFail(6)->subfleet;
+        $fleet->fares()->detach();
+        $layout=fn()=>$call('GET','dispatch/active')['dispatch']['aircraft']['cabin_layout'];
+        checkBooking($layout()===null,'Missing cabin configuration');
+        $attach=function($code,$name,$type,$capacity,$override=null)use($fleet){
+            $fare=App\Models\Fare::create(compact('code','name','type','capacity')+['active'=>true,'price'=>10,'cost'=>1]);
+            $fleet->fares()->attach($fare->id,['capacity'=>$override]);
+        };
+        $attach('FRT','Freight',1,2000);
+        checkBooking($layout()['cargo_only']===true,'Cargo-only layout');
+        $attach('ECO','Economy',0,160,135);
+        $attach('BUS','Executive',0,12);
+        $attach('FST','First',0,8,0);
+        checkBooking($layout()===['source'=>'subfleet','classes'=>[['name'=>'Economy','seats'=>135],['name'=>'Business','seats'=>12]],'cargo_only'=>false],'Cabin class and seat overrides');
+        echo "Cabin layout passed\n";
+    } finally { DB::rollBack(); }
+}
